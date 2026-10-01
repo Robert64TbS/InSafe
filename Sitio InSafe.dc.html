@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/modernist-eca27b03-5d8d-44ae-9b9e-178aae4e6f93/styles.css">
+<script src="_ds/modernist-eca27b03-5d8d-44ae-9b9e-178aae4e6f93/_ds_bundle.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+body{margin:0;background:var(--color-bg);color:var(--color-text);font-family:var(--font-body)}
+a{color:var(--color-accent-700)}
+a:hover{color:var(--color-accent-600)}
+.leaflet-tile-pane{filter:grayscale(1) contrast(1.05)}
+.leaflet-container{font-family:var(--font-body);background:var(--color-surface)}
+.leaflet-bar a,.leaflet-bar{border-radius:0 !important}
+</style>
+</helmet>
+
+<div style="min-height:100vh;background:var(--color-bg);color:var(--color-text);font-family:var(--font-body)">
+
+  <header style="position:sticky;top:0;z-index:1000;background:var(--color-bg);border-bottom:2px solid var(--color-divider)">
+    <div style="max-width:1280px;margin:0 auto;padding:12px clamp(16px,4vw,40px);display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px">
+      <a href="#/" style="display:flex;align-items:center;gap:10px;margin-right:auto;text-decoration:none;color:var(--color-text);font-weight:800;font-size:19px;letter-spacing:-0.01em">
+        <span style="width:18px;height:18px;background:var(--color-accent);display:block"></span>
+        <span>InSafe</span>
+      </a>
+      <nav style="display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px">
+        <sc-for list="{{ navItems }}" as="ni" hint-placeholder-count="5">
+          <a href="{{ ni.href }}" style="color:{{ ni.color }};text-decoration:none;font-weight:{{ ni.weight }}" style-hover="color:var(--color-accent)">{{ ni.label }}</a>
+        </sc-for>
+      </nav>
+      <a href="tel:106" style="display:inline-flex;align-items:center;gap:8px;background:var(--color-accent);color:var(--color-bg);text-decoration:none;font-weight:800;font-size:14px;padding:9px 14px" style-hover="background:var(--color-accent-600);color:var(--color-bg)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+        <span>Ambulancia 106</span>
+      </a>
+    </div>
+  </header>
+
+  <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+    <section data-screen-label="Inicio · Hero" style="border-bottom:2px solid var(--color-divider)">
+      <div style="max-width:1280px;margin:0 auto;padding:clamp(32px,6vw,72px) clamp(16px,4vw,40px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(32px,5vw,64px);align-items:end">
+        <div>
+          <div style="font-size:12px;letter-spacing:0.1em;text-transform:uppercase;color:var(--color-accent-700);margin-bottom:20px">Perú · Directorio de emergencias</div>
+          <h1 style="font-size:clamp(40px,6vw,80px);line-height:1.02;letter-spacing:-0.03em;margin:0 0 24px;text-wrap:balance">Ayuda cerca de ti, cuando más la necesitas.</h1>
+          <p style="font-size:clamp(16px,1.6vw,19px);max-width:520px;margin:0 0 32px;text-wrap:pretty">Encuentra hospitales, clínicas, postas, bomberos, comisarías y veterinarias a pocos minutos de donde estás. Sin registrarte, desde tu celular.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:12px">
+            <button onClick="{{ locateAndGo }}" style="display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 18px;background:var(--color-accent);color:var(--color-bg);border:0;font:inherit;font-weight:800;font-size:15px;cursor:pointer" style-hover="background:var(--color-accent-600)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"></polygon></svg>
+              <span>Ver lo que hay cerca</span>
+            </button>
+            <a href="#/directorio" style="display:inline-flex;align-items:center;min-height:48px;padding:0 18px;border:1px solid var(--color-divider);color:var(--color-text);text-decoration:none;font-weight:800;font-size:15px" style-hover="background:var(--color-neutral-200);color:var(--color-text)">Buscar en el directorio</a>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:12px;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:12px;color:var(--color-neutral-700)">Toca para llamar · gratuito</div>
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:2px solid var(--color-text);border-left:2px solid var(--color-text)">
+            <sc-for list="{{ numbers }}" as="n" hint-placeholder-count="6">
+              <a href="{{ n.tel }}" style="display:flex;flex-direction:column;gap:4px;padding:18px 18px 16px;border-right:2px solid var(--color-text);border-bottom:2px solid var(--color-text);text-decoration:none;color:var(--color-text);min-height:132px" style-hover="background:var(--color-accent);color:var(--color-bg)">
+                <span style="font-weight:800;font-size:clamp(40px,4.4vw,60px);line-height:1;letter-spacing:-0.03em">{{ n.num }}</span>
+                <span style="font-weight:800;font-size:15px;margin-top:auto">{{ n.label }}</span>
+                <span style="font-size:12px;opacity:0.75">{{ n.sub }}</span>
+              </a>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="cerca" data-screen-label="Inicio · Cerca de ti" style="border-bottom:2px solid var(--color-divider)">
+      <div style="max-width:1280px;margin:0 auto;padding:clamp(32px,5vw,56px) clamp(16px,4vw,40px)">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;margin-bottom:20px">
+          <div>
+            <h2 style="font-size:clamp(30px,3.6vw,44px);letter-spacing:-0.025em;margin:0 0 8px">Cerca de ti</h2>
+            <div style="display:flex;align-items:center;gap:8px;font-size:14px">
+              <span style="width:10px;height:10px;background:{{ statusColor }};display:block;flex:none"></span>
+              <span>{{ locLabel }}</span>
+            </div>
+          </div>
+          <button onClick="{{ locate }}" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;background:transparent;color:var(--color-text);border:1px solid var(--color-divider);font:inherit;font-weight:800;font-size:14px;cursor:pointer" style-hover="background:var(--color-neutral-200)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"></polygon></svg>
+            <span>{{ locateLabel }}</span>
+          </button>
+        </div>
+        <sc-if value="{{ showNotice }}" hint-placeholder-val="{{ true }}">
+          <div style="font-size:13px;padding:10px 14px;background:var(--color-accent-100);color:var(--color-accent-800);margin-bottom:20px">Propuesta de diseño: el mapa es real, pero los lugares, direcciones y teléfonos son datos de ejemplo generados alrededor de tu ubicación.</div>
+        </sc-if>
+        <div style="display:flex;flex-wrap:wrap;border:1px solid var(--color-divider);margin-bottom:24px;width:fit-content;max-width:100%">
+          <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="9">
+            <button onClick="{{ t.pick }}" style="min-height:44px;padding:0 14px;border:0;border-right:1px solid var(--color-divider);background:{{ t.bg }};color:{{ t.fg }};font:inherit;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:6px" style-hover="opacity:0.85">
+              <span>{{ t.label }}</span>
+              <span style="font-size:11px;opacity:0.7">{{ t.count }}</span>
+            </button>
+          </sc-for>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:24px;align-items:start">
+          <div>
+            <div ref="{{ mapRef }}" style="width:100%;aspect-ratio:1/1;max-height:640px;border:2px solid var(--color-text);background:var(--color-surface)"></div>
+            <div style="font-size:12px;margin-top:10px;color:var(--color-neutral-700)">Toca un número en el mapa para resaltarlo en la lista.</div>
+          </div>
+          <div style="border-top:2px solid var(--color-text)">
+            <sc-for list="{{ visible }}" as="pl" hint-placeholder-count="5">
+              <div onClick="{{ pl.pick }}" style="display:grid;grid-template-columns:36px minmax(0,1fr);gap:14px;padding:16px 12px 16px 0;border-bottom:1px solid var(--color-divider);background:{{ pl.rowBg }};cursor:pointer">
+                <div style="width:30px;height:30px;display:grid;place-items:center;background:{{ pl.bg }};color:var(--color-bg);font-weight:800;font-size:13px;margin-left:6px">{{ pl.n }}</div>
+                <div style="min-width:0">
+                  <div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px">
+                    <a href="{{ pl.href }}" style="font-weight:800;font-size:17px;line-height:1.25;color:var(--color-text);text-decoration:none" style-hover="color:var(--color-accent-700);text-decoration:underline">{{ pl.name }}</a>
+                    <span style="font-weight:800;font-size:15px;white-space:nowrap">{{ pl.dist }}</span>
+                  </div>
+                  <div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">
+                    <span style="font-size:11px;padding:3px 8px;background:var(--color-neutral-200);color:var(--color-neutral-800)">{{ pl.typeLabel }}</span>
+                    <sc-if value="{{ pl.open24 }}" hint-placeholder-val="{{ false }}">
+                      <span style="font-size:11px;padding:3px 8px;background:var(--color-accent-100);color:var(--color-accent-800)">Atiende 24 horas</span>
+                    </sc-if>
+                    <span style="font-size:11px;padding:3px 0;color:var(--color-neutral-700)">{{ pl.times }}</span>
+                  </div>
+                  <div style="font-size:13px;color:var(--color-neutral-700);margin-bottom:10px">{{ pl.address }}</div>
+                  <div style="display:flex;flex-wrap:wrap;gap:8px">
+                    <a href="{{ pl.tel }}" style="display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;background:var(--color-text);color:var(--color-bg);text-decoration:none;font-weight:800;font-size:13px" style-hover="background:var(--color-accent);color:var(--color-bg)">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                      <span>{{ pl.phone }}</span>
+                    </a>
+                    <a href="{{ pl.route }}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:1px solid var(--color-divider);color:var(--color-text);text-decoration:none;font-weight:800;font-size:13px" style-hover="background:var(--color-neutral-200);color:var(--color-text)">Cómo llegar</a>
+                    <a href="{{ pl.href }}" style="display:inline-flex;align-items:center;min-height:40px;padding:0 8px;color:var(--color-accent-700);font-weight:800;font-size:13px;text-decoration:none" style-hover="text-decoration:underline">Ver ficha</a>
+                  </div>
+                </div>
+              </div>
+            </sc-for>
+            <sc-if value="{{ hasMore }}" hint-placeholder-val="{{ false }}">
+              <button onClick="{{ toggleAll }}" style="width:100%;min-height:48px;padding:0 12px;border:0;border-bottom:1px solid var(--color-divider);background:transparent;color:var(--color-accent-700);font:inherit;font-weight:800;font-size:14px;text-align:left;cursor:pointer" style-hover="background:var(--color-accent-100)">{{ moreLabel }}</button>
+            </sc-if>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section data-screen-label="Inicio · Mascotas" style="border-bottom:2px solid var(--color-divider);background:var(--color-surface)">
+      <div style="max-width:1280px;margin:0 auto;padding:clamp(32px,5vw,56px) clamp(16px,4vw,40px);display:flex;flex-wrap:wrap;gap:24px 48px;align-items:start">
+        <div style="flex:1 1 300px">
+          <div style="font-size:12px;letter-spacing:0.1em;text-transform:uppercase;color:var(--color-accent-700);margin-bottom:12px">Mascotas</div>
+          <h2 style="font-size:clamp(30px,3.6vw,44px);letter-spacing:-0.025em;margin:0 0 12px;text-wrap:balance">¿Tu mascota tiene una emergencia?</h2>
+          <p style="font-size:15px;max-width:400px;margin:0 0 20px;color:var(--color-neutral-800);text-wrap:pretty">Veterinarias cercanas, cuáles atienden de noche y qué hacer mientras llegas.</p>
+          <a href="#/mascotas" style="display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 18px;background:var(--color-text);color:var(--color-bg);text-decoration:none;font-weight:800;font-size:15px" style-hover="background:var(--color-accent);color:var(--color-bg)">
+            <span>Ver veterinarias cerca</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+          </a>
+        </div>
+        <div style="flex:2 1 520px;min-width:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:2px;background:var(--color-divider);border:2px solid var(--color-divider)">
+          <sc-for list="{{ vetsTop }}" as="v" hint-placeholder-count="3">
+            <a href="{{ v.href }}" style="background:var(--color-bg);padding:18px;display:flex;flex-direction:column;gap:6px;min-height:150px;text-decoration:none;color:var(--color-text)" style-hover="background:var(--color-neutral-100);color:var(--color-text)">
+              <span style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--color-accent-700)">{{ v.badge }}</span>
+              <span style="font-weight:800;font-size:18px;line-height:1.2">{{ v.name }}</span>
+              <span style="font-size:13px;color:var(--color-neutral-700);margin-top:auto">{{ v.dist }} · {{ v.address }}</span>
+            </a>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+
+    <section data-screen-label="Inicio · Farmacias de turno" style="border-bottom:2px solid var(--color-divider)">
+      <div style="max-width:1280px;margin:0 auto;padding:clamp(32px,5vw,56px) clamp(16px,4vw,40px);display:flex;flex-wrap:wrap;gap:24px 48px">
+        <div style="flex:1 1 280px">
+          <h2 style="font-size:clamp(30px,3.6vw,44px);letter-spacing:-0.025em;margin:0 0 12px">Farmacias de turno</h2>
+          <p style="font-size:15px;max-width:360px;margin:0;color:var(--color-neutral-800);text-wrap:pretty">Boticas y farmacias abiertas ahora cerca de ti, ordenadas por distancia.</p>
+        </div>
+        <div style="flex:3 1 560px;min-width:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:2px;background:var(--color-divider);border:2px solid var(--color-divider)">
+          <sc-for list="{{ pharmacies }}" as="f" hint-placeholder-count="3">
+            <div style="background:var(--color-bg);padding:18px;display:flex;flex-direction:column;gap:6px;min-height:170px">
+              <span style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--color-accent-700)">{{ f.shift }}</span>
+              <span style="font-weight:800;font-size:18px;line-height:1.2">{{ f.name }}</span>
+              <span style="font-size:13px;color:var(--color-neutral-700)">{{ f.address }} · {{ f.dist }}</span>
+              <div style="display:flex;gap:8px;margin-top:auto;padding-top:10px">
+                <a href="{{ f.tel }}" style="display:inline-flex;align-items:center;min-height:40px;padding:0 12px;background:var(--color-text);color:var(--color-bg);text-decoration:none;font-weight:800;font-size:13px" style-hover="background:var(--color-accent);color:var(--color-bg)">Llamar</a>
+                <a href="{{ f.route }}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border:1px solid var(--color-divider);color:var(--color-text);text-decoration:none;font-weight:800;font-size:13px" style-hover="background:var(--color-neutral-200);color:var(--color-text)">Cómo llegar</a>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+
+    <section data-screen-label="Inicio · Cómo funciona" style="border-bottom:2px solid var(--color-divider)">
+      <div style="max-width:1280px;margin:0 auto;padding:clamp(32px,5vw,56px) clamp(16px,4vw,40px)">
+        <h2 style="font-size:clamp(30px,3.6vw,44px);letter-spacing:-0.025em;margin:0 0 28px">Cómo funciona</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));border-top:2px solid var(--color-text)">
+          <div style="padding:20px 24px 8px 0">
+            <div style="font-weight:800;font-size:44px;color:var(--color-accent);line-height:1;margin-bottom:16px">01</div>
+            <div style="font-weight:800;font-size:19px;margin-bottom:6px">Comparte tu ubicación</div>
+            <p style="font-size:15px;margin:0;color:var(--color-neutral-800);text-wrap:pretty">Solo se usa en tu teléfono para calcular distancias. No la guardamos.</p>
+          </div>
+          <div style="padding:20px 24px 8px 0">
+            <div style="font-weight:800;font-size:44px;color:var(--color-accent);line-height:1;margin-bottom:16px">02</div>
+            <div style="font-weight:800;font-size:19px;margin-bottom:6px">Elige lo que necesitas</div>
+            <p style="font-size:15px;margin:0;color:var(--color-neutral-800);text-wrap:pretty">Hospital, clínica, posta, bomberos, comisaría, farmacia o veterinaria. Lo más cercano aparece primero.</p>
+          </div>
+          <div style="padding:20px 24px 8px 0">
+            <div style="font-weight:800;font-size:44px;color:var(--color-accent);line-height:1;margin-bottom:16px">03</div>
+            <div style="font-weight:800;font-size:19px;margin-bottom:6px">Llama o ve directo</div>
+            <p style="font-size:15px;margin:0;color:var(--color-neutral-800);text-wrap:pretty">Con un toque llamas o abres la ruta en tu app de mapas.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="auxilios" data-screen-label="Inicio · Primeros auxilios" style="border-bottom:2px solid var(--color-divider)">
+      <div style="max-width:1280px;margin:0 auto;padding:clamp(32px,5vw,56px) clamp(16px,4vw,40px)">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:24px">
+          <h2 style="font-size:clamp(30px,3.6vw,44px);letter-spacing:-0.025em;margin:0">Primeros auxilios</h2>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px"><span style="font-size:13px;color:var(--color-neutral-700);max-width:420px">Guías breves mientras llega la ayuda. En una emergencia, llama primero al 106.</span><a href="#/primeros-auxilios" style="font-weight:800;font-size:14px;color:var(--color-accent-700)">Ver todas las guías</a></div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px;background:var(--color-divider);border:2px solid var(--color-divider);align-items:start">
+          <sc-for list="{{ guides }}" as="g" hint-placeholder-count="4">
+            <div style="background:var(--color-bg);height:100%">
+              <button onClick="{{ g.toggle }}" style="width:100%;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:20px;border:0;background:{{ g.bg }};color:var(--color-text);font:inherit;text-align:left;cursor:pointer" style-hover="background:var(--color-neutral-200)">
+                <span style="display:flex;flex-direction:column;gap:6px">
+                  <span style="font-weight:800;font-size:19px">{{ g.title }}</span>
+                  <span style="font-size:13px;color:var(--color-neutral-700)">{{ g.sub }}</span>
+                </span>
+                <span style="font-weight:800;font-size:22px;line-height:1;color:var(--color-accent)">{{ g.sign }}</span>
+              </button>
+              <sc-if value="{{ g.open }}" hint-placeholder-val="{{ false }}">
+                <ol style="margin:0;padding:0 20px 20px 40px;font-size:14px;line-height:1.5;display:flex;flex-direction:column;gap:8px">
+                  <sc-for list="{{ g.steps }}" as="s" hint-placeholder-count="4">
+                    <li>{{ s }}</li>
+                  </sc-for>
+                </ol>
+                <a href="{{ g.href }}" style="display:inline-flex;align-items:center;min-height:44px;margin:0 20px 16px;font-weight:800;font-size:14px;color:var(--color-accent-700)">Ver guía completa con video</a>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" data-screen-label="Inicio · Preguntas frecuentes" style="border-bottom:2px solid var(--color-divider)">
+      <div style="max-width:1280px;margin:0 auto;padding:clamp(32px,5vw,56px) clamp(16px,4vw,40px);display:flex;flex-wrap:wrap;gap:24px 48px">
+        <h2 style="flex:1 1 280px;font-size:clamp(30px,3.6vw,44px);letter-spacing:-0.025em;margin:0">Preguntas frecuentes</h2>
+        <div style="flex:3 1 560px;min-width:0;border-top:2px solid var(--color-text)">
+          <sc-for list="{{ faqs }}" as="q" hint-placeholder-count="5">
+            <div style="border-bottom:1px solid var(--color-divider)">
+              <button onClick="{{ q.toggle }}" style="width:100%;display:flex;justify-content:space-between;gap:16px;align-items:center;min-height:60px;padding:14px 0;border:0;background:transparent;color:var(--color-text);font:inherit;font-weight:800;font-size:17px;text-align:left;cursor:pointer" style-hover="color:var(--color-accent-700)">
+                <span>{{ q.q }}</span>
+                <span style="font-size:22px;color:var(--color-accent)">{{ q.sign }}</span>
+              </button>
+              <sc-if value="{{ q.open }}" hint-placeholder-val="{{ false }}">
+                <p style="margin:0 0 18px;font-size:15px;max-width:640px;color:var(--color-neutral-800);text-wrap:pretty">{{ q.a }}</p>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+
+    <section data-screen-label="Inicio · Cierre" style="background:var(--color-accent);color:var(--color-bg)">
+      <div style="max-width:1280px;margin:0 auto;padding:clamp(48px,7vw,96px) clamp(16px,4vw,40px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:32px;align-items:end">
+        <h2 style="font-size:clamp(36px,5.5vw,72px);line-height:1;letter-spacing:-0.03em;margin:0;text-wrap:balance">¿Tu institución no aparece? Regístrala gratis.</h2>
+        <div style="display:flex;flex-direction:column;gap:12px;align-items:flex-start">
+          <p style="font-size:17px;margin:0;max-width:440px">Hospitales, clínicas, postas, compañías de bomberos, comisarías, farmacias y veterinarias de todo el Perú.</p>
+          <a href="#/registrar" style="display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 20px;background:var(--color-text);color:var(--color-bg);text-decoration:none;font-weight:800;font-size:16px" style-hover="background:var(--color-neutral-800);color:var(--color-bg)">
+            <span>Enviar solicitud de registro</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{ isDirectorio }}" hint-placeholder-val="{{ false }}">
+    <section data-screen-label="Directorio" style="border-bottom:2px solid var(--color-divider)">
+      <div style="max-width:1280px;margin:0 auto;padding:clamp(24px,4vw,40px) clamp(16px,4vw,40px) clamp(32px,5vw,56px)">
+        <div style="display:flex;gap:8px;font-size:13px;margin-bottom:20px;color:var(--color-neutral-700)">
+          <a href="#/" style="color:var(--color-neutral-700)">Inicio</a><span>/</span><span>Directorio</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 32px;margin-bottom:28px">
+          <h1 style="font-size:clamp(36px,5vw,64px);line-height:1;letter-spacing:-0.03em;margin:0">Directorio nacional</h1>
+          <span style="font-size:14px;color:var(--color-neutral-700)">{{ dirSummary }}</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:end;padding:16px;background:var(--color-surface);margin-bottom:24px">
+          <label style="flex:2 1 260px;display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--color-neutral-700)">
+            <span>Buscar por nombre o dirección</span>
+            <input value="{{ dirQ }}" onChange="{{ onDirQ }}" placeholder="ej. Hospital Regional" style="min-height:44px;padding:0 12px;font:inherit;font-size:15px;color:var(--color-text);background:var(--color-bg);border:1px solid var(--color-divider);border-radius:0"></input>
+          </label>
+          <label style="flex:1 1 180px;display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--color-neutral-700)">
+            <span>Departamento</span>
+            <select value="{{ dirDept }}" onChange="{{ onDirDept }}" style="min-height:44px;padding:0 10px;font:inherit;font-size:15px;color:var(--color-text);background:var(--color-bg);border:1px solid var(--color-divider);border-radius:0">
+              <option value="">Todo el Perú</option>
+              <sc-for list="{{ dirDepts }}" as="d" hint-placeholder-count="0">
+                <option value="{{ d }}">{{ d }}</option>
+              </sc-for>
+            </select>
+          </label>
+          <label style="flex:1 1 180px;display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--color-neutral-700)">
+            <span>Tipo</span>
+            <select value="{{ dirCat }}" onChange="{{ onDirCat }}" style="min-height:44px;padding:0 10px;font:inherit;font-size:15px;color:var(--color-text);background:var(--color-bg);border:1px solid var(--color-divider);border-radius:0">
+              <option value="">Todos los tipos</option>
+              <sc-for list="{{ typeOptions }}" as="o" hint-placeholder-count="0">
+                <option value="{{ o.k }}">{{ o.label }}</option>
+              </sc-for>
+            </select>
+          </label>
+          <label style="flex:0 0 auto;display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px;cursor:pointer">
+            <input type="checkbox" checked="{{ dir24 }}" onChange="{{ onDir24 }}" style="width:18px;height:18px;accent-color:var(--color-accent)"></input>
+            <span>Solo 24 horas</span>
+          </label>
+          <button onClick="{{ clearDir }}" style="min-height:44px;padding:0 14px;border:1px solid var(--color-divider);background:transparent;color:var(--color-text);font:inherit;font-weight:800;font-size:14px;cursor:pointer" style-hover="background:var(--color-neutral-200)">Limpiar</button>
+        </div>
+        <sc-if value="{{ showNotice }}" hint-placeholder-val="{{ true }}">
+          <div style="font-size:13px;padding:10px 14px;background:var(--color-accent-100);color:var(--color-accent-800);margin-bottom:20px">Datos de ejemplo para la propuesta. La versión final se alimentará de RENIPRESS (SUSALUD), MINSA, CGBVP, PNP y de las solicitudes verificadas.</div>
+        </sc-if>
+        <div style="font-size:13px;color:var(--color-neutral-700);margin-bottom:8px">{{ dirRange }}</div>
+        <div style="border-top:2px solid var(--color-text)">
+          <sc-for list="{{ dirRows }}" as="r" hint-placeholder-count="10">
+            <a href="{{ r.href }}" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:16px 4px;border-bottom:1px solid var(--color-divider);text-decoration:none;color:var(--color-text)" style-hover="background:var(--color-neutral-100);color:var(--color-text)">
+              <span style="flex:3 1 280px;min-width:0;display:flex;flex-direction:column;gap:4px">
+                <span style="font-weight:800;font-size:17px;line-height:1.25">{{ r.name }}</span>
+                <span style="font-size:13px;color:var(--color-neutral-700)">{{ r.address }}</span>
+              </span>
+              <span style="flex:1 1 140px;font-size:14px">{{ r.place }}</span>
+              <span style="flex:1 1 120px;display:flex;flex-wrap:wrap;gap:6px">
+                <span style="font-size:11px;padding:3px 8px;background:var(--color-neutral-200);color:var(--color-neutral-800)">{{ r.typeLabel }}</span>
+                <sc-if value="{{ r.open24 }}" hint-placeholder-val="{{ false }}">
+                  <span style="font-size:11px;padding:3px 8px;background:var(--color-accent-100);color:var(--color-accent-800)">24 h</span>
+                </sc-if>
+              </span>
+              <span style="flex:1 1 130px;font-size:14px;font-weight:800">{{ r.phone }}</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+            </a>
+          </sc-for>
+          <sc-if value="{{ dirEmpty }}" hint-placeholder-val="{{ false }}">
+            <div style="padding:32px 0;font-size:15px">No encontramos resultados con esos filtros.</div>
+          </sc-if>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:0;margin-top:24px;border:1px solid var(--color-divider);width:fit-content;max-width:100%">
+          <sc-for list="{{ pageBtns }}" as="pb" hint-placeholder-count="5">
+            <button onClick="{{ pb.go }}" disabled="{{ pb.disabled }}" style="min-width:44px;min-height:44px;padding:0 12px;border:0;border-right:1px solid var(--color-divider);background:{{ pb.bg }};color:{{ pb.fg }};font:inherit;font-weight:800;font-size:14px;cursor:pointer" style-hover="opacity:0.85">{{ pb.label }}</button>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{ isDetalle }}" hint-placeholder-val="{{ false }}">
+    <section data-screen-label="Ficha de institución" style="border-bottom:2px solid var(--color-divider)">
+      <div style="max-width:1280px;margin:0 auto;padding:clamp(24px,4vw,40px) clamp(16px,4vw,40px) clamp(32px,5vw,56px)">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;font-size:13px;margin-bottom:20px;color:var(--color-neutral-700)">
+          <a href="#/" style="color:var(--color-neutral-700)">Inicio</a><span>/</span><a href="#/directorio" style="color:var(--color-neutral-700)">Directorio</a><span>/</span><span>{{ det.name }}</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:32px 48px;align-items:start">
+          <div>
+            <div style="font-size:12px;letter-spacing:0.1em;text-transform:uppercase;color:var(--color-accent-700);margin-bottom:12px">{{ det.typeLabel }}</div>
+            <h1 style="font-size:clamp(34px,4.6vw,56px);line-height:1.02;letter-spacing:-0.03em;margin:0 0 16px;text-wrap:balance">{{ det.name }}</h1>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:24px">
+              <sc-if value="{{ det.open24 }}" hint-placeholder-val="{{ false }}">
+                <span style="font-size:12px;padding:4px 10px;background:var(--color-accent-100);color:var(--color-accent-800)">Atiende 24 horas</span>
+              </sc-if>
+              <sc-for list="{{ det.seguros }}" as="sg" hint-placeholder-count="0">
+                <span style="font-size:12px;padding:4px 10px;background:var(--color-neutral-200);color:var(--color-neutral-800)">{{ sg }}</span>
+              </sc-for>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:32px">
+              <a href="{{ det.tel }}" style="display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 20px;background:var(--color-accent);color:var(--color-bg);text-decoration:none;font-weight:800;font-size:16px" style-hover="background:var(--color-accent-600);color:var(--color-bg)">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                <span>Llamar {{ det.phone }}</span>
+              </a>
+              <a href="{{ det.route }}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 20px;border:1px solid var(--color-divider);color:var(--color-text);text-decoration:none;font-weight:800;font-size:16px" style-hover="background:var(--color-neutral-200);color:var(--color-text)">Cómo llegar</a>
+            </div>
+            <div style="border-top:2px solid var(--color-text)">
+              <sc-for list="{{ det.rows }}" as="dr" hint-placeholder-count="6">
+                <div style="display:grid;grid-template-columns:minmax(110px,160px) minmax(0,1fr);gap:16px;padding:14px 0;border-bottom:1px solid var(--color-divider);font-size:15px">
+                  <span style="font-size:12px;letter-spacing:0.06em;text-transform:uppercase;color:var(--color-neutral-700);padding-top:2px">{{ dr.k }}</span>
+                  <span>{{ dr.v }}</span>
+                </div>
+              </sc-for>
+            </div>
+            <p style="font-size:13px;color:var(--color-neutral-700);margin:16px 0 0;text-wrap:pretty">Información referencial. Si no es una emergencia, llama antes de ir para confirmar horarios y servicios.</p>
+          </div>
+          <div>
+            <div ref="{{ mapRef }}" style="width:100%;height:clamp(320px,50vw,520px);border:2px solid var(--color-text);background:var(--color-surface)"></div>
+            <sc-if value="{{ hasNearbyInst }}" hint-placeholder-val="{{ false }}">
+              <div style="margin-top:32px">
+                <div style="font-weight:800;font-size:19px;margin-bottom:12px">También cerca</div>
+                <div style="border-top:2px solid var(--color-text)">
+                  <sc-for list="{{ nearbyInst }}" as="ni2" hint-placeholder-count="3">
+                    <a href="{{ ni2.href }}" style="display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--color-divider);text-decoration:none;color:var(--color-text)" style-hover="color:var(--color-accent-700)">
+                      <span style="display:flex;flex-direction:column;gap:2px">
+                        <span style="font-weight:800;font-size:15px">{{ ni2.name }}</span>
+                        <span style="font-size:12px;color:var(--color-neutral-700)">{{ ni2.typeLabel }}</span>
+                      </span>
+                      <span style="font-weight:800;font-size:14px;white-space:nowrap">{{ ni2.dist }}</span>
+                    </a>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-if>
+          </div>
+        </div>
+      </div>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{ isMascotas }}" hint-placeholder-val="{{ false }}">
+    <section data-screen-label="Mascotas" style="border-bottom:2px solid var(--color-divider)">
+      <div style="max-width:1280px;margin:0 auto;padding:clamp(24px,4vw,40px) clamp(16px,4vw,40px) clamp(32px,5vw,56px)">
+        <div style="display:flex;gap:8px;font-size:13px;margin-bottom:20px;color:var(--color-neutral-700)">
+          <a href="#/" style="color:var(--color-neutral-700)">Inicio</a><span>/</span><span>Mascotas</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px 64px;align-items:end;margin-bottom:clamp(28px,4vw,48px)">
+          <h1 style="font-size:clamp(40px,6vw,80px);line-height:1;letter-spacing:-0.03em;margin:0;text-wrap:balance">Emergencias para tu mascota</h1>
+          <div>
+            <p style="font-size:clamp(16px,1.6vw,19px);margin:0 0 20px;max-width:480px;text-wrap:pretty">Veterinarias cerca de ti, cuáles atienden las 24 horas y qué hacer mientras llegas.</p>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px">
+              <button onClick="{{ locate }}" style="display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 18px;background:var(--color-accent);color:var(--color-bg);border:0;font:inherit;font-weight:800;font-size:15px;cursor:pointer" style-hover="background:var(--color-accent-600)">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"></polygon></svg>
+                <span>{{ locateLabel }}</span>
+              </button>
+              <span style="display:flex;align-items:center;gap:8px;font-size:13px">
+                <span style="width:10px;height:10px;background:{{ statusColor }};display:block;flex:none"></span>
+                <span>{{ locLabel }}</span>
+              </span>
+            </div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:24px;align-items:start">
+          <div ref="{{ mapRef }}" style="width:100%;aspect-ratio:1/1;max-height:560px;border:2px solid var(--color-text);background:var(--color-surface)"></div>
+          <div style="border-top:2px solid var(--color-text)">
+            <sc-for list="{{ vets }}" as="pl" hint-placeholder-count="4">
+              <div onClick="{{ pl.pick }}" style="display:grid;grid-template-columns:36px minmax(0,1fr);gap:14px;padding:16px 12px 16px 0;border-bottom:1px solid var(--color-divider);background:{{ pl.rowBg }};cursor:pointer">
+                <div style="width:30px;height:30px;display:grid;place-items:center;background:{{ pl.bg }};color:var(--color-bg);font-weight:800;font-size:13px;margin-left:6px">{{ pl.n }}</div>
+                <div style="min-width:0">
+                  <div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px">
+                    <a href="{{ pl.href }}" style="font-weight:800;font-size:17px;line-height:1.25;color:var(--color-text);text-decoration:none" style-hover="color:var(--color-accent-700);text-decoration:underline">{{ pl.name }}</a>
+                    <span style="font-weight:800;font-size:15px;white-space:nowrap">{{ pl.dist }}</span>
+                  </div>
+                  <div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">
+                    <sc-if value="{{ pl.open24 }}" hint-placeholder-val="{{ false }}">
+                      <span style="font-size:11px;padding:3px 8px;background:var(--color-accent-100);color:var(--color-accent-800)">Atiende 24 horas</span>
+                    </sc-if>
+                    <span style="font-size:11px;padding:3px 0;color:var(--color-neutral-700)">{{ pl.times }}</span>
+                  </div>
+                  <div style="font-size:13px;color:var(--color-neutral-700);margin-bottom:10px">{{ pl.address }}</div>
+                  <div style="display:flex;flex-wrap:wrap;gap:8px">
+                    <a href="{{ pl.tel }}" style="display:inline-flex;align-items:center;min-height:40px;padding:0 12px;background:var(--color-text);color:var(--color-bg);text-decoration:none;font-weight:800;font-size:13px" style-hover="background:var(--color-accent);color:var(--color-bg)">Llamar {{ pl.phone }}</a>
+                    <a href="{{ pl.route }}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border:1px solid var(--color-divider);color:var(--color-text);text-decoration:none;font-weight:800;font-size:13px" style-hover="background:var(--color-neutral-200);color:var(--color-text)">Cómo llegar</a>
+                  </div>
+                </div>
+              </div>
+            </sc-for>
+            <a href="#/directorio" onClick="{{ goVetDir }}" style="display:flex;align-items:center;min-height:48px;padding:0 4px;border-bottom:1px solid var(--color-divider);color:var(--color-accent-700);font-weight:800;font-size:14px;text-decoration:none" style-hover="background:var(--color-accent-100)">Buscar veterinarias en todo el Perú</a>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section data-screen-label="Mascotas · Guías" style="border-bottom:2px solid var(--color-divider)">
+      <div style="max-width:1280px;margin:0 auto;padding:clamp(32px,5vw,56px) clamp(16px,4vw,40px)">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:24px">
+          <h2 style="font-size:clamp(30px,3.6vw,44px);letter-spacing:-0.025em;margin:0">Mientras llegas al veterinario</h2>
+          <span style="font-size:13px;color:var(--color-neutral-700);max-width:420px">Orientación básica. No reemplaza la atención de un médico veterinario.</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px;background:var(--color-divider);border:2px solid var(--color-divider);align-items:start">
+          <sc-for list="{{ petGuides }}" as="g" hint-placeholder-count="4">
+            <div style="background:var(--color-bg);height:100%">
+              <button onClick="{{ g.toggle }}" style="width:100%;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:20px;border:0;background:{{ g.bg }};color:var(--color-text);font:inherit;text-align:left;cursor:pointer" style-hover="background:var(--color-neutral-200)">
+                <span style="display:flex;flex-direction:column;gap:6px">
+                  <span style="font-weight:800;font-size:19px">{{ g.title }}</span>
+                  <span style="font-size:13px;color:var(--color-neutral-700)">{{ g.sub }}</span>
+                </span>
+                <span style="font-weight:800;font-size:22px;line-height:1;color:var(--color-accent)">{{ g.sign }}</span>
+              </button>
+              <sc-if value="{{ g.open }}" hint-placeholder-val="{{ false }}">
+                <ol style="margin:0;padding:0 20px 20px 40px;font-size:14px;line-height:1.5;display:flex;flex-direction:column;gap:8px">
+                  <sc-for list="{{ g.steps }}" as="s" hint-placeholder-count="4">
+                    <li>{{ s }}</li>
+                  </sc-for>
+                </ol>
+                <a href="{{ g.href }}" style="display:inline-flex;align-items:center;min-height:44px;margin:0 20px 16px;font-weight:800;font-size:14px;color:var(--color-accent-700)">Ver guía completa con video</a>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{ isRegistrar }}" hint-placeholder-val="{{ false }}">
+    <section data-screen-label="Registrar institución" style="border-bottom:2px solid var(--color-divider)">
+      <div style="max-width:1280px;margin:0 auto;padding:clamp(24px,4vw,40px) clamp(16px,4vw,40px) clamp(32px,5vw,56px)">
+        <div style="display:flex;gap:8px;font-size:13px;margin-bottom:20px;color:var(--color-neutral-700)">
+          <a href="#/" style="color:var(--color-neutral-700)">Inicio</a><span>/</span><span>Registrar institución</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:40px 64px;align-items:start">
+          <div style="flex:1 1 320px">
+            <h1 style="font-size:clamp(36px,5vw,64px);line-height:1;letter-spacing:-0.03em;margin:0 0 16px;text-wrap:balance">Registra una institución</h1>
+            <p style="font-size:16px;margin:0 0 32px;max-width:440px;color:var(--color-neutral-800);text-wrap:pretty">Si representas a una institución o conoces una que falta, envíanos sus datos. Publicar es gratuito.</p>
+            <div style="border-top:2px solid var(--color-text)">
+              <div style="display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;padding:16px 0;border-bottom:1px solid var(--color-divider)">
+                <span style="font-weight:800;font-size:24px;color:var(--color-accent)">01</span>
+                <span><strong style="display:block;font-size:16px;margin-bottom:2px">Envías la solicitud</strong><span style="font-size:14px;color:var(--color-neutral-700)">Con los datos de atención y de contacto.</span></span>
+              </div>
+              <div style="display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;padding:16px 0;border-bottom:1px solid var(--color-divider)">
+                <span style="font-weight:800;font-size:24px;color:var(--color-accent)">02</span>
+                <span><strong style="display:block;font-size:16px;margin-bottom:2px">Verificamos</strong><span style="font-size:14px;color:var(--color-neutral-700)">Contrastamos con registros oficiales y llamamos al teléfono indicado.</span></span>
+              </div>
+              <div style="display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;padding:16px 0;border-bottom:1px solid var(--color-divider)">
+                <span style="font-weight:800;font-size:24px;color:var(--color-accent)">03</span>
+                <span><strong style="display:block;font-size:16px;margin-bottom:2px">Publicamos</strong><span style="font-size:14px;color:var(--color-neutral-700)">Te avisamos por correo cuando la ficha esté en línea.</span></span>
+              </div>
+            </div>
+          </div>
+
+          <div style="flex:2 1 520px;min-width:0">
+            <sc-if value="{{ formDone }}" hint-placeholder-val="{{ false }}">
+              <div style="border:2px solid var(--color-text);padding:clamp(24px,4vw,40px)">
+                <div style="font-size:12px;letter-spacing:0.1em;text-transform:uppercase;color:var(--color-accent-700);margin-bottom:12px">Solicitud recibida</div>
+                <div style="font-weight:800;font-size:clamp(28px,3.4vw,40px);line-height:1.1;margin-bottom:12px">Gracias. Tu número de solicitud es {{ folio }}.</div>
+                <p style="font-size:15px;margin:0 0 24px;color:var(--color-neutral-800);max-width:520px">Te escribiremos a {{ formEmail }} cuando terminemos la verificación.</p>
+                <button onClick="{{ resetForm }}" style="min-height:48px;padding:0 18px;border:1px solid var(--color-divider);background:transparent;color:var(--color-text);font:inherit;font-weight:800;font-size:15px;cursor:pointer" style-hover="background:var(--color-neutral-200)">Enviar otra solicitud</button>
+              </div>
+            </sc-if>
+            <sc-if value="{{ formOpen }}" hint-placeholder-val="{{ true }}">
+              <form onSubmit="{{ submitForm }}" style="display:flex;flex-direction:column;gap:28px">
+                <fieldset style="border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:12px">
+                  <legend style="font-weight:800;font-size:19px;padding:0;margin-bottom:12px">Tipo de solicitud</legend>
+                  <label style="display:flex;align-items:center;gap:10px;font-size:15px;cursor:pointer;min-height:32px">
+                    <input type="radio" name="rol" checked="{{ rolRep }}" onChange="{{ setRolRep }}" style="width:18px;height:18px;accent-color:var(--color-accent)"></input>
+                    <span>Represento a la institución</span>
+                  </label>
+                  <label style="display:flex;align-items:center;gap:10px;font-size:15px;cursor:pointer;min-height:32px">
+                    <input type="radio" name="rol" checked="{{ rolSug }}" onChange="{{ setRolSug }}" style="width:18px;height:18px;accent-color:var(--color-accent)"></input>
+                    <span>Quiero sugerir una institución que no aparece</span>
+                  </label>
+                </fieldset>
+
+                <fieldset style="border:0;border-top:2px solid var(--color-text);margin:0;padding:20px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px">
+                  <legend style="font-weight:800;font-size:19px;padding:0 12px 0 0">Datos de la institución</legend>
+                  <label style="display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--color-neutral-700)">
+                    <span>Tipo de institución *</span>
+                    <select onChange="{{ set.tipo }}" style="min-height:44px;padding:0 10px;font:inherit;font-size:15px;color:var(--color-text);background:var(--color-surface);border:1px solid var(--color-divider);border-radius:0">
+                      <option value="">Selecciona</option>
+                      <sc-for list="{{ typeOptions }}" as="o" hint-placeholder-count="0">
+                        <option value="{{ o.k }}">{{ o.label }}</option>
+                      </sc-for>
+                    </select>
+                  </label>
+                  <label style="display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--color-neutral-700)">
+                    <span>Nombre de la institución *</span>
+                    <input onChange="{{ set.nombre }}" style="min-height:44px;padding:0 12px;font:inherit;font-size:15px;color:var(--color-text);background:var(--color-surface);border:1px solid var(--color-divider);border-radius:0"></input>
+                  </label>
+                  <label style="display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--color-neutral-700)">
+                    <span>RUC</span>
+                    <input inputMode="numeric" maxLength="11" onChange="{{ set.ruc }}" style="min-height:44px;padding:0 12px;font:inherit;font-size:15px;color:var(--color-text);background:var(--color-surface);border:1px solid var(--color-divider);border-radius:0"></input>
+                  </label>
+                  <label style="display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--color-neutral-700)">
+                    <span>Código RENIPRESS (centros de salud)</span>
+                    <input onChange="{{ set.renipress }}" style="min-height:44px;padding:0 12px;font:inherit;font-size:15px;color:var(--color-text);background:var(--color-surface);border:1px solid var(--color-divider);border-radius:0"></input>
+                  </label>
+                  <label style="display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--color-neutral-700)">
+                    <span>Departamento *</span>
+                    <select onChange="{{ set.depto }}" style="min-height:44px;padding:0 10px;font:inherit;font-size:15px;color:var(--color-text);background:var(--color-surface);border:1px solid var(--color-divider);border-radius:0">
+                      <option value="">Selecciona</option>
+                      <sc-for list="{{ allDepts }}" as="d" hint-placeholder-count="0">
+                        <option value="{{ d }}">{{ d }}</option>
+                      </sc-for>
+                    </select>
+                  </label>
+                  <label style="display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--color-neutral-700)">
+                    <span>Provincia y distrito</span>
+                    <input onChange="{{ set.distrito }}" placeholder="ej. Lima, San Juan de Lurigancho" style="min-height:44px;padding:0 12px;font:inherit;font-size:15px;color:var(--color-text);background:var(--color-surface);border:1px solid var(--color-divider);border-radius:0"></input>
+                  </label>
+                  <label style="grid-column:1/-1;display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--color-neutral-700)">
+                    <span>Dirección *</span>
+                    <input onChange="{{ set.direccion }}" style="min-height:44px;padding:0 12px;font:inherit;font-size:15px;color:var(--color-text);background:var(--color-surface);border:1px solid var(--color-divider);border-radius:0"></input>
+                  </label>
+                  <label style="display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--color-neutral-700)">
+                    <span>Teléfono de atención *</span>
+                    <input type="tel" onChange="{{ set.telefono }}" style="min-height:44px;padding:0 12px;font:inherit;font-size:15px;color:var(--color-text);background:var(--color-surface);border:1px solid var(--color-divider);border-radius:0"></input>
+                  </label>
+                  <label style="display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--color-neutral-700)">
+                    <span>Teléfono de emergencias</span>
+                    <input type="tel" onChange="{{ set.telEmergencia }}" style="min-height:44px;padding:0 12px;font:inherit;font-size:15px;color:var(--color-text);background:var(--color-surface);border:1px solid var(--color-divider);border-radius:0"></input>
+                  </label>
+                  <label style="display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--color-neutral-700)">
+                    <span>Horario de atención</span>
+                    <input onChange="{{ set.horario }}" placeholder="ej. Lun a sáb, 8:00 a. m. – 8:00 p. m." style="min-height:44px;padding:0 12px;font:inherit;font-size:15px;color:var(--color-text);background:var(--color-surface);border:1px solid var(--color-divider);border-radius:0"></input>
+                  </label>
+                  <label style="display:flex;align-items:center;gap:10px;font-size:15px;cursor:pointer;min-height:44px;align-self:end">
+                    <input type="checkbox" onChange="{{ setCheck.atiende24 }}" style="width:18px;height:18px;accent-color:var(--color-accent)"></input>
+                    <span>Atiende las 24 horas</span>
+                  </label>
+                </fieldset>
+
+                <fieldset style="border:0;border-top:2px solid var(--color-text);margin:0;padding:20px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px">
+                  <legend style="font-weight:800;font-size:19px;padding:0 12px 0 0">Tus datos de contacto</legend>
+                  <label style="display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--color-neutral-700)">
+                    <span>Nombres y apellidos *</span>
+                    <input onChange="{{ set.contacto }}" style="min-height:44px;padding:0 12px;font:inherit;font-size:15px;color:var(--color-text);background:var(--color-surface);border:1px solid var(--color-divider);border-radius:0"></input>
+                  </label>
+                  <label style="display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--color-neutral-700)">
+                    <span>Cargo</span>
+                    <input onChange="{{ set.cargo }}" style="min-height:44px;padding:0 12px;font:inherit;font-size:15px;color:var(--color-text);background:var(--color-surface);border:1px solid var(--color-divider);border-radius:0"></input>
+                  </label>
+                  <label style="display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--color-neutral-700)">
+                    <span>Correo electrónico *</span>
+                    <input type="email" onChange="{{ set.email }}" style="min-height:44px;padding:0 12px;font:inherit;font-size:15px;color:var(--color-text);background:var(--color-surface);border:1px solid var(--color-divider);border-radius:0"></input>
+                  </label>
+                  <label style="display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--color-neutral-700)">
+                    <span>Celular</span>
+                    <input type="tel" onChange="{{ set.celular }}" style="min-height:44px;padding:0 12px;font:inherit;font-size:15px;color:var(--color-text);background:var(--color-surface);border:1px solid var(--color-divider);border-radius:0"></input>
+                  </label>
+                </fieldset>
+
+                <div style="display:flex;flex-direction:column;gap:12px;border-top:2px solid var(--color-text);padding-top:20px">
+                  <label style="display:flex;align-items:flex-start;gap:10px;font-size:14px;cursor:pointer">
+                    <input type="checkbox" onChange="{{ setCheck.veraz }}" style="width:18px;height:18px;margin-top:2px;flex:none;accent-color:var(--color-accent)"></input>
+                    <span>Declaro que la información enviada es verdadera. *</span>
+                  </label>
+                  <label style="display:flex;align-items:flex-start;gap:10px;font-size:14px;cursor:pointer">
+                    <input type="checkbox" onChange="{{ setCheck.privacidad }}" style="width:18px;height:18px;margin-top:2px;flex:none;accent-color:var(--color-accent)"></input>
+                    <span>He leído y acepto la <a href="#/privacidad">Política de privacidad</a> y el <a href="#/aviso-legal">Aviso legal</a>. *</span>
+                  </label>
+                </div>
+
+                <sc-if value="{{ hasErrors }}" hint-placeholder-val="{{ false }}">
+                  <div style="padding:12px 14px;background:var(--color-accent-100);color:var(--color-accent-800);font-size:14px">Completa los campos obligatorios: {{ errorText }}.</div>
+                </sc-if>
+
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px">
+                  <button type="submit" style="display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 22px;background:var(--color-accent);color:var(--color-bg);border:0;font:inherit;font-weight:800;font-size:16px;cursor:pointer" style-hover="background:var(--color-accent-600)">
+                    <span>Enviar solicitud</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+                  </button>
+                  <span style="font-size:12px;color:var(--color-neutral-700)">* Campos obligatorios</span>
+                </div>
+              </form>
+            </sc-if>
+          </div>
+        </div>
+      </div>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{ isPrivacidad }}" hint-placeholder-val="{{ false }}">
+    <section data-screen-label="Política de privacidad" style="border-bottom:2px solid var(--color-divider)">
+      <div style="max-width:1280px;margin:0 auto;padding:clamp(24px,4vw,40px) clamp(16px,4vw,40px) clamp(40px,6vw,72px)">
+        <div style="display:flex;gap:8px;font-size:13px;margin-bottom:20px;color:var(--color-neutral-700)">
+          <a href="#/" style="color:var(--color-neutral-700)">Inicio</a><span>/</span><span>Política de privacidad</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:32px 64px;align-items:start">
+          <div style="flex:1 1 280px">
+            <h1 style="font-size:clamp(36px,5vw,60px);line-height:1;letter-spacing:-0.03em;margin:0 0 16px">Política de privacidad</h1>
+            <div style="font-size:13px;color:var(--color-neutral-700);margin-bottom:16px">Última actualización: 1 de octubre de 2026</div>
+            <div style="font-size:13px;padding:10px 14px;background:var(--color-accent-100);color:var(--color-accent-800);max-width:340px">Borrador referencial. Debe revisarlo un abogado antes de publicarse. Los textos entre corchetes son datos por completar.</div>
+            <a href="#/aviso-legal" style="display:inline-block;margin-top:20px;font-weight:800;font-size:14px">Ver Aviso legal</a>
+          </div>
+          <div style="flex:2 1 560px;min-width:0;max-width:760px;font-size:16px;line-height:1.6;border-top:2px solid var(--color-text)">
+            <h3 style="font-size:20px;margin:24px 0 8px">1. Quiénes somos</h3>
+            <p style="margin:0 0 12px">InSafe es un directorio informativo operado por [razón social], con RUC [número] y domicilio en [dirección]. Para cualquier consulta sobre tus datos escríbenos a [correo de privacidad].</p>
+            <h3 style="font-size:20px;margin:24px 0 8px">2. Qué datos tratamos</h3>
+            <p style="margin:0 0 12px"><strong>Ubicación.</strong> Si nos das permiso, el navegador nos indica tu ubicación aproximada. Se usa solo en tu dispositivo para ordenar los resultados por distancia; no se envía a nuestros servidores ni se almacena.</p>
+            <p style="margin:0 0 12px"><strong>Formulario de registro.</strong> Nombre, cargo, correo y celular de la persona de contacto, y los datos de la institución que se solicita publicar.</p>
+            <p style="margin:0 0 12px"><strong>Datos de uso.</strong> Estadísticas agregadas sobre páginas visitadas y tipo de dispositivo, que no permiten identificarte.</p>
+            <h3 style="font-size:20px;margin:24px 0 8px">3. Para qué los usamos</h3>
+            <p style="margin:0 0 12px">Para verificar y publicar las instituciones del directorio, comunicarnos contigo sobre tu solicitud y mejorar el funcionamiento del sitio. No usamos tus datos con fines publicitarios.</p>
+            <h3 style="font-size:20px;margin:24px 0 8px">4. Base legal</h3>
+            <p style="margin:0 0 12px">Tratamos los datos conforme a la Ley N.° 29733, Ley de Protección de Datos Personales, y su reglamento. Al enviar el formulario nos das tu consentimiento para tratar los datos indicados con las finalidades descritas.</p>
+            <h3 style="font-size:20px;margin:24px 0 8px">5. Con quién los compartimos</h3>
+            <p style="margin:0 0 12px">No vendemos ni cedemos tus datos. Trabajamos con proveedores de alojamiento web y de mapas que procesan información técnica para que el sitio funcione. Al abrir una ruta o un mapa externo, se aplican las políticas de ese servicio.</p>
+            <h3 style="font-size:20px;margin:24px 0 8px">6. Cuánto tiempo los conservamos</h3>
+            <p style="margin:0 0 12px">Los datos de contacto de una solicitud se conservan mientras la ficha esté publicada o hasta que pidas su eliminación. Las solicitudes no aprobadas se eliminan a los [plazo] meses.</p>
+            <h3 style="font-size:20px;margin:24px 0 8px">7. Tus derechos</h3>
+            <p style="margin:0 0 12px">Puedes ejercer tus derechos de acceso, rectificación, cancelación y oposición escribiendo a [correo de privacidad]. Si consideras que no fueron atendidos, puedes presentar un reclamo ante la Autoridad Nacional de Protección de Datos Personales del Ministerio de Justicia y Derechos Humanos.</p>
+            <h3 style="font-size:20px;margin:24px 0 8px">8. Cookies</h3>
+            <p style="margin:0 0 12px">Usamos solo las cookies técnicas necesarias para que el sitio funcione y recuerde tus preferencias. No usamos cookies publicitarias.</p>
+            <h3 style="font-size:20px;margin:24px 0 8px">9. Cambios</h3>
+            <p style="margin:0">Si modificamos esta política, publicaremos la nueva versión en esta página con su fecha de actualización.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{ isAviso }}" hint-placeholder-val="{{ false }}">
+    <section data-screen-label="Aviso legal" style="border-bottom:2px solid var(--color-divider)">
+      <div style="max-width:1280px;margin:0 auto;padding:clamp(24px,4vw,40px) clamp(16px,4vw,40px) clamp(40px,6vw,72px)">
+        <div style="display:flex;gap:8px;font-size:13px;margin-bottom:20px;color:var(--color-neutral-700)">
+          <a href="#/" style="color:var(--color-neutral-700)">Inicio</a><span>/</span><span>Aviso legal</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:32px 64px;align-items:start">
+          <div style="flex:1 1 280px">
+            <h1 style="font-size:clamp(36px,5vw,60px);line-height:1;letter-spacing:-0.03em;margin:0 0 16px">Aviso legal</h1>
+            <div style="font-size:13px;color:var(--color-neutral-700);margin-bottom:16px">Última actualización: 1 de octubre de 2026</div>
+            <div style="font-size:13px;padding:10px 14px;background:var(--color-accent-100);color:var(--color-accent-800);max-width:340px">Borrador referencial. Debe revisarlo un abogado antes de publicarse. Los textos entre corchetes son datos por completar.</div>
+            <a href="#/privacidad" style="display:inline-block;margin-top:20px;font-weight:800;font-size:14px">Ver Política de privacidad</a>
+          </div>
+          <div style="flex:2 1 560px;min-width:0;max-width:760px;font-size:16px;line-height:1.6;border-top:2px solid var(--color-text)">
+            <div style="margin:24px 0 8px;padding:16px 18px;background:var(--color-text);color:var(--color-bg);font-weight:800;font-size:17px;line-height:1.4">InSafe no presta servicios de salud ni de emergencia. Si tu vida o la de otra persona está en riesgo, llama directamente al 106 (SAMU), 116 (Bomberos) o 105 (Policía).</div>
+            <h3 style="font-size:20px;margin:24px 0 8px">1. Titular del sitio</h3>
+            <p style="margin:0 0 12px">Este sitio es operado por [razón social], con RUC [número] y domicilio en [dirección]. Contacto: [correo].</p>
+            <h3 style="font-size:20px;margin:24px 0 8px">2. Naturaleza del servicio</h3>
+            <p style="margin:0 0 12px">InSafe es un directorio informativo y gratuito de instituciones públicas y privadas. No tiene relación contractual con las instituciones listadas, salvo que se indique lo contrario.</p>
+            <h3 style="font-size:20px;margin:24px 0 8px">3. Exactitud de la información</h3>
+            <p style="margin:0 0 12px">Los datos provienen de fuentes públicas y de las propias instituciones. Procuramos mantenerlos actualizados y mostramos la fecha de última verificación de cada ficha, pero teléfonos, horarios y servicios pueden cambiar sin aviso.</p>
+            <h3 style="font-size:20px;margin:24px 0 8px">4. Limitación de responsabilidad</h3>
+            <p style="margin:0 0 12px">No somos responsables de la atención que brinden las instituciones listadas, ni de los daños derivados de información desactualizada o de interrupciones del sitio.</p>
+            <h3 style="font-size:20px;margin:24px 0 8px">5. Guías de primeros auxilios</h3>
+            <p style="margin:0 0 12px">Las guías para personas y mascotas son orientativas. No sustituyen una capacitación formal ni la atención de un profesional de la salud o de un médico veterinario.</p>
+            <h3 style="font-size:20px;margin:24px 0 8px">6. Enlaces a terceros</h3>
+            <p style="margin:0 0 12px">El sitio enlaza a servicios externos de mapas y rutas. Su uso se rige por las condiciones de cada proveedor.</p>
+            <h3 style="font-size:20px;margin:24px 0 8px">7. Propiedad intelectual</h3>
+            <p style="margin:0 0 12px">El diseño, los textos y la marca de InSafe pertenecen a su titular. Los nombres y logotipos de las instituciones pertenecen a sus respectivos dueños.</p>
+            <h3 style="font-size:20px;margin:24px 0 8px">8. Ley aplicable</h3>
+            <p style="margin:0">Este aviso se rige por las leyes de la República del Perú. Cualquier controversia se someterá a los jueces y tribunales de [ciudad].</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{ isAuxList }}" hint-placeholder-val="{{ false }}">
+    <section data-screen-label="Primeros auxilios" style="border-bottom:2px solid var(--color-divider)">
+      <div style="max-width:1280px;margin:0 auto;padding:clamp(24px,4vw,40px) clamp(16px,4vw,40px) clamp(32px,5vw,56px)">
+        <div style="display:flex;gap:8px;font-size:13px;margin-bottom:20px;color:var(--color-neutral-700)">
+          <a href="#/" style="color:var(--color-neutral-700)">Inicio</a><span>/</span><span>Primeros auxilios</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px 64px;align-items:end;margin-bottom:32px">
+          <h1 style="font-size:clamp(40px,6vw,80px);line-height:1;letter-spacing:-0.03em;margin:0">Primeros auxilios</h1>
+          <div>
+            <p style="font-size:clamp(16px,1.6vw,19px);margin:0 0 16px;max-width:480px;text-wrap:pretty">Guías paso a paso con video e ilustraciones. Úsalas mientras llega la ayuda; no reemplazan una capacitación.</p>
+            <a href="tel:106" style="display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 18px;background:var(--color-accent);color:var(--color-bg);text-decoration:none;font-weight:800;font-size:15px" style-hover="background:var(--color-accent-600);color:var(--color-bg)">En una emergencia, llama al 106</a>
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;border:1px solid var(--color-divider);margin-bottom:24px;width:fit-content;max-width:100%">
+          <sc-for list="{{ auxTabs }}" as="t" hint-placeholder-count="3">
+            <button onClick="{{ t.pick }}" style="min-height:44px;padding:0 16px;border:0;border-right:1px solid var(--color-divider);background:{{ t.bg }};color:{{ t.fg }};font:inherit;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:6px" style-hover="opacity:0.85">
+              <span>{{ t.label }}</span>
+              <span style="font-size:11px;opacity:0.7">{{ t.count }}</span>
+            </button>
+          </sc-for>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:2px;background:var(--color-divider);border:2px solid var(--color-divider)">
+          <sc-for list="{{ auxCards }}" as="c" hint-placeholder-count="8">
+            <a href="{{ c.href }}" style="background:var(--color-bg);display:flex;flex-direction:column;text-decoration:none;color:var(--color-text)" style-hover="background:var(--color-neutral-100);color:var(--color-text)">
+              <div style="position:relative;width:100%;aspect-ratio:16/9;background:repeating-linear-gradient(135deg,var(--color-neutral-200) 0 10px,var(--color-surface) 10px 20px);display:flex;align-items:flex-end;padding:10px"><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:0.04em;background:var(--color-bg);padding:3px 6px">VIDEO · {{ c.title }}</span></div>
+              <span style="padding:16px 18px 20px;display:flex;flex-direction:column;gap:6px">
+                <span style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--color-accent-700)">{{ c.catLabel }}</span>
+                <span style="font-weight:800;font-size:19px;line-height:1.2">{{ c.title }}</span>
+                <span style="font-size:13px;color:var(--color-neutral-700)">{{ c.sub }}</span>
+              </span>
+            </a>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{ isGuia }}" hint-placeholder-val="{{ false }}">
+    <section data-screen-label="Guía de primeros auxilios" style="border-bottom:2px solid var(--color-divider)">
+      <div style="max-width:1280px;margin:0 auto;padding:clamp(24px,4vw,40px) clamp(16px,4vw,40px) clamp(32px,5vw,56px)">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;font-size:13px;margin-bottom:20px;color:var(--color-neutral-700)">
+          <a href="#/" style="color:var(--color-neutral-700)">Inicio</a><span>/</span><a href="#/primeros-auxilios" style="color:var(--color-neutral-700)">Primeros auxilios</a><span>/</span><span>{{ gd.title }}</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:40px 56px;align-items:start">
+          <div style="flex:3 1 560px;min-width:0">
+            <div style="font-size:12px;letter-spacing:0.1em;text-transform:uppercase;color:var(--color-accent-700);margin-bottom:12px">{{ gd.catLabel }}</div>
+            <h1 style="font-size:clamp(36px,5vw,64px);line-height:1;letter-spacing:-0.03em;margin:0 0 12px">{{ gd.title }}</h1>
+            <p style="font-size:18px;margin:0 0 28px;color:var(--color-neutral-800)">{{ gd.sub }}</p>
+            <div style="position:relative;border:2px solid var(--color-text)">
+              <div style="position:relative;width:100%;aspect-ratio:16/9;background:repeating-linear-gradient(135deg,var(--color-neutral-200) 0 10px,var(--color-surface) 10px 20px);display:flex;align-items:flex-end;padding:10px"><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:0.04em;background:var(--color-bg);padding:3px 6px">VIDEO · {{ gd.title }} · demostración paso a paso (60–90 s)</span></div>
+              <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:72px;height:72px;background:var(--color-accent);display:grid;place-items:center">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="var(--color-bg)"><polygon points="7 4 20 12 7 20 7 4"></polygon></svg>
+              </div>
+            </div>
+            <h2 style="font-size:clamp(26px,3vw,36px);letter-spacing:-0.02em;margin:40px 0 20px">Paso a paso</h2>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:24px;border-top:2px solid var(--color-text);padding-top:20px">
+              <sc-for list="{{ gd.steps }}" as="st" hint-placeholder-count="4">
+                <div style="display:flex;flex-direction:column;gap:12px">
+                  <div style="position:relative;width:100%;aspect-ratio:4/3;background:repeating-linear-gradient(135deg,var(--color-neutral-200) 0 10px,var(--color-surface) 10px 20px);display:flex;align-items:flex-end;padding:10px"><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:0.04em;background:var(--color-bg);padding:3px 6px">ILUSTRACIÓN · PASO {{ st.n }}</span></div>
+                  <div style="display:grid;grid-template-columns:40px minmax(0,1fr);gap:8px">
+                    <span style="font-weight:800;font-size:28px;line-height:1;color:var(--color-accent)">{{ st.n }}</span>
+                    <span style="font-size:15px;line-height:1.5">{{ st.text }}</span>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+          <aside style="flex:1 1 280px;min-width:0;display:flex;flex-direction:column;gap:24px;position:sticky;top:90px">
+            <div style="border:2px solid var(--color-accent);padding:20px">
+              <div style="font-weight:800;font-size:19px;margin-bottom:8px">{{ gd.callTitle }}</div>
+              <p style="font-size:15px;margin:0 0 16px">{{ gd.call }}</p>
+              <a href="{{ gd.callHref }}" style="display:flex;align-items:center;min-height:48px;padding:0 16px;background:var(--color-accent);color:var(--color-bg);text-decoration:none;font-weight:800;font-size:15px" style-hover="background:var(--color-accent-600);color:var(--color-bg)">{{ gd.callCta }}</a>
+            </div>
+            <div style="border-top:2px solid var(--color-text);padding-top:16px">
+              <div style="font-weight:800;font-size:17px;margin-bottom:10px">Evita</div>
+              <ul style="margin:0;padding:0 0 0 18px;font-size:14px;line-height:1.5;display:flex;flex-direction:column;gap:6px">
+                <sc-for list="{{ gd.dont }}" as="dn" hint-placeholder-count="2">
+                  <li>{{ dn }}</li>
+                </sc-for>
+              </ul>
+            </div>
+            <div style="border-top:1px solid var(--color-divider);padding-top:14px;font-size:12px;color:var(--color-neutral-700)">Contenido referencial. Validación pendiente por [entidad o profesional de salud]. Última revisión: [fecha].</div>
+          </aside>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:48px;border-top:2px solid var(--color-divider);padding-top:16px">
+          <a href="{{ gd.prevHref }}" style="display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--color-text);min-height:44px" style-hover="color:var(--color-accent-700)">
+            <span style="font-size:12px;color:var(--color-neutral-700)">← Anterior</span>
+            <span style="font-weight:800;font-size:16px">{{ gd.prevTitle }}</span>
+          </a>
+          <a href="{{ gd.nextHref }}" style="display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--color-text);min-height:44px" style-hover="color:var(--color-accent-700)">
+            <span style="font-size:12px;color:var(--color-neutral-700)">Siguiente →</span>
+            <span style="font-weight:800;font-size:16px">{{ gd.nextTitle }}</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </sc-if>
+
+  <footer style="border-top:2px solid var(--color-divider)">
+    <div style="max-width:1280px;margin:0 auto;padding:clamp(32px,5vw,48px) clamp(16px,4vw,40px) 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:32px">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px">
+          <span style="width:16px;height:16px;background:var(--color-accent);display:block"></span>
+          <span>InSafe</span>
+        </div>
+        <span style="font-size:13px;color:var(--color-neutral-700);max-width:240px">Directorio de servicios de emergencia del Perú.</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;font-size:14px">
+        <span style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--color-neutral-700);margin-bottom:4px">Explorar</span>
+        <a href="#/cerca" style="color:var(--color-text);text-decoration:none" style-hover="color:var(--color-accent)">Cerca de ti</a>
+        <a href="#/directorio" style="color:var(--color-text);text-decoration:none" style-hover="color:var(--color-accent)">Directorio nacional</a>
+        <a href="#/mascotas" style="color:var(--color-text);text-decoration:none" style-hover="color:var(--color-accent)">Mascotas</a>
+        <a href="#/primeros-auxilios" style="color:var(--color-text);text-decoration:none" style-hover="color:var(--color-accent)">Primeros auxilios</a>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;font-size:14px">
+        <span style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--color-neutral-700);margin-bottom:4px">Instituciones</span>
+        <a href="#/registrar" style="color:var(--color-text);text-decoration:none" style-hover="color:var(--color-accent)">Registrar institución</a>
+        <a href="#/faq" style="color:var(--color-text);text-decoration:none" style-hover="color:var(--color-accent)">Preguntas frecuentes</a>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;font-size:14px">
+        <span style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--color-neutral-700);margin-bottom:4px">Legal</span>
+        <a href="#/privacidad" style="color:var(--color-text);text-decoration:none" style-hover="color:var(--color-accent)">Política de privacidad</a>
+        <a href="#/aviso-legal" style="color:var(--color-text);text-decoration:none" style-hover="color:var(--color-accent)">Aviso legal</a>
+      </div>
+    </div>
+    <div style="max-width:1280px;margin:0 auto;padding:16px clamp(16px,4vw,40px) 32px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:12px;color:var(--color-neutral-700);border-top:1px solid var(--color-divider)">
+      <span>InSafe · Propuesta de diseño</span>
+      <span>Mapa © colaboradores de OpenStreetMap · © CARTO</span>
+    </div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;avisoDatos&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;}}">
+const LIMA = { lat: -12.0516, lon: -77.0347 };
+const TYPES = { hospital: 'Hospital', clinica: 'Clínica', policlinico: 'Policlínico', posta: 'Posta médica', bomberos: 'Bomberos', comisaria: 'Comisaría', farmacia: 'Farmacia', veterinaria: 'Veterinaria' };
+const ALL_DEPTS = ['Amazonas', 'Áncash', 'Apurímac', 'Arequipa', 'Ayacucho', 'Cajamarca', 'Callao', 'Cusco', 'Huancavelica', 'Huánuco', 'Ica', 'Junín', 'La Libertad', 'Lambayeque', 'Lima', 'Loreto', 'Madre de Dios', 'Moquegua', 'Pasco', 'Piura', 'Puno', 'San Martín', 'Tacna', 'Tumbes', 'Ucayali'];
+const SAMPLE = [
+  ['hospital', 'Hospital General de Referencia', 0.9, -1.2, true, '(01) 418-2200', 'Av. Los Próceres 1240'],
+  ['hospital', 'Hospital Materno Infantil', -1.5, 0.6, true, '(01) 433-0550', 'Jr. Ayacucho 860'],
+  ['clinica', 'Clínica San Gabriel', 0.4, 0.5, true, '(01) 512-3030', 'Av. Arequipa 2150'],
+  ['clinica', 'Clínica Santa Lucía', -0.7, -0.9, false, '(01) 471-9020', 'Calle Las Begonias 315'],
+  ['policlinico', 'Policlínico Municipal', 1.2, 0.3, false, '(01) 425-1188', 'Av. Grau 540'],
+  ['policlinico', 'Policlínico del Seguro', -0.3, 1.4, false, '(01) 330-4410', 'Jr. Junín 1022'],
+  ['posta', 'Posta Médica Villa Sol', -1.1, -0.2, false, '(01) 381-7765', 'Mz. B Lote 12, AA.HH. Villa Sol'],
+  ['posta', 'Centro de Salud Los Pinos', 0.2, -1.7, false, '(01) 290-6612', 'Av. Los Pinos 455'],
+  ['bomberos', 'Compañía de Bomberos N.° 24', 0.7, 1.1, true, '(01) 427-0041', 'Av. Colonial 1730'],
+  ['comisaria', 'Comisaría del Distrito', -0.5, 0.2, true, '(01) 424-6060', 'Jr. Lampa 980'],
+  ['farmacia', 'Botica Central', 0.25, -0.3, true, '(01) 456-1200', 'Av. Abancay 310'],
+  ['farmacia', 'Farmacia La Salud', -0.9, 1.0, false, '(01) 332-8890', 'Jr. Cusco 744'],
+  ['farmacia', 'Botica Familiar', 1.4, -0.6, false, '(01) 476-2015', 'Av. Brasil 1655'],
+  ['veterinaria', 'Clínica Veterinaria Huellitas', 0.6, -0.4, true, '(01) 445-7720', 'Av. Salaverry 980'],
+  ['veterinaria', 'Veterinaria San Roque', -0.4, -1.1, false, '(01) 362-1408', 'Jr. Huancavelica 512'],
+  ['veterinaria', 'Centro Veterinario Cuatro Patas', 1.1, 0.9, false, '(01) 471-3355', 'Av. Petit Thouars 2210'],
+  ['veterinaria', 'Hospital Veterinario Amigo Fiel', -1.3, 1.5, true, '(01) 436-0099', 'Av. Venezuela 1870']
+];
+const SHIFTS = ['De turno · abierta toda la noche', 'Abierta hasta las 11:00 p. m.', 'Abierta hasta las 10:00 p. m.'];
+const NUMBERS = [
+  ['106', 'Ambulancia SAMU', 'Urgencias médicas'],
+  ['116', 'Bomberos', 'Incendios y rescates'],
+  ['105', 'Policía Nacional', 'Emergencias policiales'],
+  ['117', 'EsSalud', 'Ambulancia para asegurados'],
+  ['113', 'Línea de salud', 'Orientación · opción 5: salud mental'],
+  ['100', 'Línea 100', 'Violencia familiar y sexual']
+];
+const GUIDES = [
+  ['rcp', 'RCP en adultos', 'La persona no responde ni respira', ['Llama al 106 o pide a alguien que llame.', 'Coloca a la persona boca arriba sobre una superficie firme.', 'Pon tus manos al centro del pecho y presiona fuerte, unas 2 veces por segundo.', 'No te detengas hasta que llegue ayuda o la persona respire.'], 'Siempre. Llama antes de empezar o pide a alguien que llame mientras haces las compresiones.', ['Detener las compresiones para revisar si respira cada pocos segundos.', 'Hacer RCP sobre una cama o superficie blanda.']],
+  ['atragantamiento', 'Atragantamiento', 'No puede hablar, toser ni respirar', ['Pregúntale si se está atragantando.', 'Párate detrás y rodea su cintura con tus brazos.', 'Puño sobre el ombligo, empuja hacia adentro y arriba con fuerza.', 'Repite hasta que expulse el objeto. Si pierde el conocimiento, llama al 106 e inicia RCP.'], 'Si no logra expulsar el objeto, pierde el conocimiento o le cuesta respirar después.', ['Dar golpes en la espalda si la persona tose con fuerza: déjala toser.', 'Meter los dedos a ciegas en su boca.']],
+  ['quemaduras', 'Quemaduras', 'Por fuego, líquidos calientes o sol', ['Enfría la zona con agua corriente durante 20 minutos.', 'Retira anillos o ropa que no esté pegada a la piel.', 'Cubre con un paño limpio o film plástico, sin apretar.', 'Busca atención médica si la quemadura es grande o profunda.'], 'Si la quemadura es extensa, afecta cara, manos o genitales, o es por electricidad o químicos.', ['Aplicar pasta dental, aceite, mantequilla o hielo.', 'Reventar las ampollas.']],
+  ['hemorragias', 'Hemorragias', 'Sangrado abundante por una herida', ['Presiona la herida con un paño limpio, sin soltar.', 'Si el paño se empapa, pon otro encima y sigue presionando.', 'Mantén a la persona abrigada y acostada.', 'Llama al 106 si el sangrado no se detiene.'], 'Si el sangrado es abundante, sale a chorros o no se detiene tras 10 minutos de presión.', ['Retirar el paño empapado para mirar la herida.', 'Sacar objetos clavados en la herida.']],
+  ['convulsiones', 'Convulsiones', 'Movimientos bruscos e involuntarios', ['Aleja objetos con los que pueda golpearse.', 'Protege su cabeza con algo blando.', 'Cuando terminen los movimientos, ponla de lado.', 'Quédate a su lado hasta que se recupere por completo.'], 'Si la convulsión dura más de 5 minutos, se repite, o es la primera vez que le ocurre.', ['Sujetarla o intentar detener los movimientos.', 'Poner objetos o los dedos en su boca.']],
+  ['desmayo', 'Desmayo', 'Pierde el conocimiento por un momento', ['Acuéstala boca arriba.', 'Eleva sus piernas unos 30 cm.', 'Afloja la ropa ajustada y busca aire fresco.', 'Cuando despierte, deja que se incorpore despacio.'], 'Si no recupera el conocimiento en un minuto, no respira con normalidad o se golpeó la cabeza.', ['Darle agua o comida mientras está inconsciente.', 'Levantarla de golpe.']],
+  ['fracturas', 'Fracturas', 'Dolor intenso, deformidad o no puede mover', ['No muevas la zona lesionada.', 'Inmovilízala con algo rígido, sin intentar enderezarla.', 'Aplica frío envuelto en un paño.', 'Lleva a la persona a un centro de salud.'], 'Si el hueso está expuesto, hay mucho sangrado o sospechas lesión en cuello o espalda.', ['Intentar acomodar el hueso.', 'Mover a la persona si sospechas lesión en la columna.']],
+  ['intoxicacion', 'Intoxicación', 'Tragó, inhaló o tocó una sustancia tóxica', ['Aléjala de la sustancia y busca aire fresco.', 'Identifica qué fue, cuánto y hace cuánto tiempo.', 'Guarda el envase para mostrarlo.', 'Llama al 106 o a la línea 113 para recibir indicaciones.'], 'Si tiene dificultad para respirar, convulsiona, está somnolienta o tragó un producto corrosivo.', ['Provocar el vómito.', 'Darle leche, aceite u otros remedios caseros.']]
+];
+const PET_GUIDES = [
+  ['mascota-golpe-de-calor', 'Golpe de calor', 'Jadeo intenso, babeo, debilidad', ['Llévala a la sombra o a un lugar fresco.', 'Moja su cuerpo con agua fresca, no helada.', 'Ofrécele agua en pequeñas cantidades.', 'Ve al veterinario aunque parezca recuperarse.'], 'Siempre. El golpe de calor puede dañar órganos aunque tu mascota parezca estar mejor.', ['Usar agua helada o hielo.', 'Dejarla cubierta con toallas mojadas por mucho tiempo.']],
+  ['mascota-intoxicacion', 'Intoxicación', 'Comió veneno, medicinas o alimentos tóxicos', ['Aleja el producto y guarda el envase.', 'No le provoques el vómito sin indicación veterinaria.', 'Llama a la veterinaria y di qué comió y hace cuánto.', 'Trasládala de inmediato.'], 'Siempre, de inmediato. Llama mientras vas en camino.', ['Darle leche, aceite o sal.', 'Esperar a que aparezcan síntomas.']],
+  ['mascota-atropello', 'Atropello o caída', 'Golpe fuerte, cojea o no se levanta', ['Acércate con calma: puede morder por dolor.', 'Muévela sobre una manta o tabla, sin doblar su columna.', 'Presiona las heridas con un paño limpio.', 'Ve directo a una veterinaria 24 horas.'], 'Siempre. Puede tener lesiones internas aunque no se vean.', ['Levantarla de las patas o del cuello.', 'Darle analgésicos para personas.']],
+  ['mascota-atoro', 'Atoro', 'Se ahoga, tose o se toca la boca', ['Abre su boca y mira si ves el objeto.', 'Retíralo solo si es fácil; no metas los dedos a ciegas.', 'Si no respira o pierde el conocimiento, ve de inmediato a la veterinaria más cercana.'], 'Si no logras retirar el objeto o le cuesta respirar.', ['Jalar hilos o cuerdas que salen de su boca.', 'Meter los dedos a ciegas.']]
+];
+const FAQS = [
+  ['¿Guardan mi ubicación?', 'No. Tu ubicación se usa solo en tu dispositivo para calcular qué lugares están más cerca. No se envía ni se almacena.'],
+  ['¿Las llamadas a los números de emergencia tienen costo?', 'No. Los números de emergencia como 105, 106 y 116 son gratuitos desde cualquier teléfono fijo o celular, incluso sin saldo.'],
+  ['¿De dónde salen los datos?', 'De registros públicos como RENIPRESS de SUSALUD, el MINSA, el Cuerpo General de Bomberos y la Policía Nacional, y de solicitudes verificadas de las propias instituciones. Cada ficha muestra cuándo se verificó por última vez.'],
+  ['¿Cómo agrego una institución que no aparece?', 'Desde la página Registrar institución. Verificamos los datos y te avisamos por correo cuando la ficha esté publicada.'],
+  ['¿Funciona sin internet?', 'Los números de emergencia quedan guardados en tu teléfono la primera vez que entras. Para ver lugares cercanos y rutas necesitas conexión.']
+];
+const DEPTS = [
+  ['Lima', 'Lima', -12.0464, -77.0428, '01'], ['Arequipa', 'Arequipa', -16.409, -71.5375, '054'], ['Cusco', 'Cusco', -13.5319, -71.9675, '084'],
+  ['La Libertad', 'Trujillo', -8.1116, -79.0288, '044'], ['Piura', 'Piura', -5.1945, -80.6328, '073'], ['Lambayeque', 'Chiclayo', -6.7714, -79.8409, '074'],
+  ['Junín', 'Huancayo', -12.0651, -75.2049, '064'], ['Loreto', 'Iquitos', -3.7437, -73.2516, '065'], ['Puno', 'Puno', -15.8402, -70.0219, '051'],
+  ['Ica', 'Ica', -14.0678, -75.7286, '056'], ['Áncash', 'Huaraz', -9.5278, -77.5278, '043'], ['San Martín', 'Tarapoto', -6.4825, -76.3733, '042']
+];
+const SEGUROS = { hospital: ['SIS', 'EsSalud'], clinica: ['Privado', 'EPS'], policlinico: ['EsSalud'], posta: ['SIS'], bomberos: [], comisaria: [], farmacia: [], veterinaria: [] };
+const SERVICIOS = { hospital: 'Emergencia, hospitalización, cirugía, pediatría, ginecología', clinica: 'Emergencia, consulta externa, laboratorio, imágenes', policlinico: 'Medicina general, odontología, laboratorio', posta: 'Medicina general, vacunación, control prenatal', bomberos: 'Incendios, rescate, emergencias médicas, materiales peligrosos', comisaria: 'Denuncias, patrullaje, auxilio', farmacia: 'Venta de medicamentos, toma de presión', veterinaria: 'Emergencias, consulta, cirugía, vacunación' };
+
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function buildDirectory() {
+  const r = rng(42), pick = a => a[Math.floor(r() * a.length)];
+  const saints = ['Santa Rosa', 'San José', 'San Juan Bautista', 'Virgen del Carmen', 'Santa María', 'San Martín de Porres', 'La Esperanza', 'Santa Ana'];
+  const barrios = ['Los Pinos', 'El Porvenir', 'Villa María', 'San Pedro', 'Las Flores', 'Santa Elena', 'Nueva Esperanza', 'Buenos Aires'];
+  const calles = ['Av. Grau', 'Jr. Bolívar', 'Av. Los Incas', 'Calle Real', 'Av. Mariscal Castilla', 'Jr. Lima', 'Av. Sánchez Cerro', 'Jr. Unión', 'Av. Huáscar'];
+  const out = [];
+  DEPTS.forEach(([dept, city, lat, lon, code]) => {
+    const plan = [
+      ['hospital', `Hospital Regional de ${city}`, true], ['hospital', `Hospital de Apoyo ${pick(saints)}`, true],
+      ['clinica', `Clínica ${pick(saints)}`, true], ['clinica', `Clínica ${pick(barrios)}`, false],
+      ['policlinico', `Policlínico ${pick(['Municipal', 'Central', 'del Norte', 'del Sur'])} de ${city}`, false],
+      ['posta', `Puesto de Salud ${pick(barrios)}`, false], ['posta', `Centro de Salud ${pick(barrios)}`, false],
+      ['bomberos', `Compañía de Bomberos N.° ${10 + Math.floor(r() * 180)}`, true], ['comisaria', `Comisaría ${pick(barrios)}`, true],
+      ['farmacia', `Botica ${pick(saints)}`, r() > 0.5], ['veterinaria', `Veterinaria ${pick(['Huellitas', 'Patitas', 'San Roque', 'Amigo Fiel', 'Cuatro Patas'])}`, r() > 0.6]
+    ];
+    plan.forEach(([type, name, open24]) => {
+      const n = () => Math.floor(100 + r() * 900);
+      out.push({
+        id: 'd' + out.length, type, name, open24, dept, city,
+        lat: lat + (r() - 0.5) * 0.06, lon: lon + (r() - 0.5) * 0.06,
+        address: `${pick(calles)} ${Math.floor(100 + r() * 1900)}, ${city}`,
+        phone: code === '01' ? `(01) ${n()}-${Math.floor(1000 + r() * 9000)}` : `(${code}) ${n()} ${n()}`,
+        verified: `${1 + Math.floor(r() * 28)}/0${1 + Math.floor(r() * 9)}/2026`
+      });
+    });
+  });
+  return out;
+}
+const DIRECTORY = buildDirectory();
+const PAGE_SIZE = 10;
+
+function hav(a, b) {
+  const R = 6371, rr = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * rr, dLon = (b.lon - a.lon) * rr;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rr) * Math.cos(b.lat * rr) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+const fmt = d => d < 1 ? Math.round(d * 100) * 10 + ' m' : d.toFixed(1).replace('.', ',') + ' km';
+const routeUrl = p => `https://www.google.com/maps/dir/?api=1&destination=${p.lat.toFixed(5)},${p.lon.toFixed(5)}`;
+const telOf = p => 'tel:' + p.replace(/[^0-9]/g, '');
+const EMPTY_FORM = { rol: 'rep', atiende24: false, veraz: false, privacidad: false };
+
+class Component extends DCLogic {
+  state = { page: 'home', detId: null, pos: LIMA, status: 'default', acc: null, cat: 'todos', sel: null, showAll: false, guide: null, petGuide: null, faq: 0,
+    auxTab: 'todas', dirQ: '', dirDept: '', dirCat: '', dir24: false, dirPage: 0, form: { ...EMPTY_FORM }, errors: [], folio: null };
+
+  componentDidMount() {
+    this.onHash = () => this.route();
+    window.addEventListener('hashchange', this.onHash);
+    this.route();
+  }
+  componentWillUnmount() { window.removeEventListener('hashchange', this.onHash); if (this.map) this.map.remove(); }
+  componentDidUpdate() { this.syncMap(); }
+
+  route() {
+    const h = (location.hash || '').replace(/^#\/?/, '');
+    const [seg, arg] = h.split('/');
+    const anchors = { cerca: 'cerca', auxilios: 'auxilios', faq: 'faq' };
+    let page = 'home', detId = null, anchor = null;
+    if (anchors[seg]) anchor = anchors[seg];
+    else if (seg === 'directorio') page = 'directorio';
+    else if (seg === 'institucion' && arg) { page = 'detalle'; detId = arg; }
+    else if (seg === 'mascotas') page = 'mascotas';
+    else if (seg === 'primeros-auxilios') { if (arg) { page = 'guia'; detId = arg; } else page = 'auxlist'; }
+    else if (seg === 'registrar') page = 'registrar';
+    else if (seg === 'privacidad') page = 'privacidad';
+    else if (seg === 'aviso-legal') page = 'aviso';
+    this.setState({ page, detId, sel: null }, () => {
+      setTimeout(() => {
+        const el = anchor && document.getElementById(anchor);
+        window.scrollTo({ top: el ? el.getBoundingClientRect().top + window.scrollY - 70 : 0, behavior: anchor ? 'smooth' : 'auto' });
+      }, 30);
+    });
+  }
+
+  locate = () => {
+    if (!navigator.geolocation) { this.setState({ status: 'denied' }); return; }
+    this.setState({ status: 'loading' });
+    navigator.geolocation.getCurrentPosition(
+      p => this.setState({ pos: { lat: p.coords.latitude, lon: p.coords.longitude }, acc: Math.round(p.coords.accuracy), status: 'ok' }),
+      () => this.setState({ status: 'denied', pos: LIMA }),
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+    );
+  };
+
+  mapRef = el => {
+    if (el) { this.mapEl = el; this.initMap(); }
+    else { if (this.map) { this.map.remove(); this.map = null; } this.mapEl = null; this.fitKey = null; }
+  };
+  initMap() {
+    if (!window.L) { setTimeout(() => { if (this.mapEl && !this.map) this.initMap(); }, 150); return; }
+    if (this.map || !this.mapEl) return;
+    const L = window.L;
+    this.map = L.map(this.mapEl, { scrollWheelZoom: false });
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { subdomains: 'abcd', maxZoom: 19, attribution: '© OpenStreetMap © CARTO' }).addTo(this.map);
+    this.layer = L.layerGroup().addTo(this.map);
+    this.fitKey = null;
+    this.syncMap();
+    setTimeout(() => this.map && this.map.invalidateSize(), 200);
+  }
+  syncMap() {
+    const m = this._mapModel, L = window.L;
+    if (!this.map || !m || !L) return;
+    this.layer.clearLayers();
+    const pts = [];
+    m.markers.forEach(k => {
+      const icon = L.divIcon({ className: '', iconSize: [30, 30], iconAnchor: [15, 15],
+        html: `<div style="width:30px;height:30px;display:grid;place-items:center;box-sizing:border-box;background:${k.sel ? 'var(--color-accent)' : 'var(--color-text)'};color:var(--color-bg);border:2px solid var(--color-bg);font:800 13px/1 Archivo,sans-serif">${k.n}</div>` });
+      const mk = L.marker([k.lat, k.lon], { icon, zIndexOffset: k.sel ? 1000 : 0 }).addTo(this.layer);
+      mk.bindTooltip(k.name, { direction: 'top', offset: [0, -14] });
+      if (k.id) mk.on('click', () => this.setState({ sel: k.id }));
+      pts.push([k.lat, k.lon]);
+    });
+    if (m.user) {
+      const icon = L.divIcon({ className: '', iconSize: [20, 20], iconAnchor: [10, 10],
+        html: '<div style="width:20px;height:20px;box-sizing:border-box;background:var(--color-accent);border:3px solid var(--color-bg);box-shadow:0 0 0 2px var(--color-accent)"></div>' });
+      L.marker([m.user.lat, m.user.lon], { icon, zIndexOffset: 2000 }).bindTooltip('Tú estás aquí', { direction: 'top', offset: [0, -10] }).addTo(this.layer);
+      pts.push([m.user.lat, m.user.lon]);
+    }
+    if (this.fitKey !== m.key && pts.length) {
+      this.fitKey = m.key;
+      if (pts.length > 1) this.map.fitBounds(pts, { padding: [36, 36], maxZoom: 16 }); else this.map.setView(pts[0], 16);
+    }
+  }
+
+  renderVals() {
+    const s = this.state, pos = s.pos;
+    const kmLat = 1 / 110.574, kmLon = 1 / (111.32 * Math.cos(pos.lat * Math.PI / 180));
+    const near = SAMPLE.map(([type, name, dx, dy, open24, phone, address], i) => {
+      const lat = pos.lat + dy * kmLat, lon = pos.lon + dx * kmLon;
+      return { id: 'n' + i, type, name, open24, phone, address, lat, lon, d: hav(pos, { lat, lon }), dept: 'Lima', city: 'Lima', verified: '15/09/2026' };
+    }).sort((a, b) => a.d - b.d);
+    const nearNoVet = near.filter(p => p.type !== 'veterinaria');
+    const vetsNear = near.filter(p => p.type === 'veterinaria');
+    const filtered = s.cat === 'todos' ? nearNoVet : near.filter(p => p.type === s.cat);
+    const shown = s.showAll ? filtered : filtered.slice(0, 5);
+    const pick = id => () => this.setState({ sel: s.sel === id ? null : id });
+    const pinBg = id => s.sel === id ? 'var(--color-accent)' : 'var(--color-text)';
+    const listItem = (p, i) => ({
+      n: i + 1, name: p.name, typeLabel: TYPES[p.type], open24: p.open24, address: p.address, phone: p.phone,
+      tel: telOf(p.phone), route: routeUrl(p), dist: fmt(p.d), href: '#/institucion/' + p.id,
+      times: `${Math.max(1, Math.round(p.d * 1000 / 80))} min a pie · ${Math.max(1, Math.round(p.d * 1000 / 300))} min en auto`,
+      bg: pinBg(p.id), rowBg: s.sel === p.id ? 'var(--color-accent-100)' : 'transparent', pick: pick(p.id)
+    });
+
+    const page = s.page;
+    const tabDefs = [['todos', 'Todos'], ['hospital', 'Hospitales'], ['clinica', 'Clínicas'], ['policlinico', 'Policlínicos'], ['posta', 'Postas'], ['bomberos', 'Bomberos'], ['comisaria', 'Comisarías'], ['farmacia', 'Farmacias'], ['veterinaria', 'Veterinarias']];
+    const statusMap = {
+      default: ['Mostrando Lima Centro como ejemplo', 'var(--color-neutral-500)'],
+      loading: ['Buscando tu ubicación…', 'var(--color-accent-400)'],
+      ok: [`Tu ubicación actual${s.acc ? ` (precisión ±${s.acc} m)` : ''}`, 'var(--color-accent)'],
+      denied: ['No pudimos acceder a tu ubicación. Mostramos Lima Centro.', 'var(--color-neutral-700)']
+    };
+
+    // directory
+    const q = s.dirQ.trim().toLowerCase();
+    const dirAll = DIRECTORY.filter(p => (!s.dirDept || p.dept === s.dirDept) && (!s.dirCat || p.type === s.dirCat) && (!s.dir24 || p.open24) && (!q || (p.name + ' ' + p.address).toLowerCase().includes(q)));
+    const pages = Math.max(1, Math.ceil(dirAll.length / PAGE_SIZE));
+    const cur = Math.min(s.dirPage, pages - 1);
+    const dirSlice = dirAll.slice(cur * PAGE_SIZE, cur * PAGE_SIZE + PAGE_SIZE);
+    const goPage = i => () => { this.setState({ dirPage: i }); window.scrollTo({ top: 0 }); };
+    const pageBtns = [{ label: '←', go: goPage(Math.max(0, cur - 1)), disabled: cur === 0, bg: 'transparent', fg: 'var(--color-text)' }];
+    for (let i = 0; i < pages; i++) {
+      if (pages > 7 && i > 0 && i < pages - 1 && Math.abs(i - cur) > 1) { if (pageBtns[pageBtns.length - 1].label !== '…') pageBtns.push({ label: '…', go: () => {}, disabled: true, bg: 'transparent', fg: 'var(--color-neutral-600)' }); continue; }
+      pageBtns.push({ label: String(i + 1), go: goPage(i), disabled: false, bg: i === cur ? 'var(--color-text)' : 'transparent', fg: i === cur ? 'var(--color-bg)' : 'var(--color-text)' });
+    }
+    pageBtns.push({ label: '→', go: goPage(Math.min(pages - 1, cur + 1)), disabled: cur >= pages - 1, bg: 'transparent', fg: 'var(--color-text)' });
+    const setDir = (k, fn) => e => this.setState({ [k]: fn(e), dirPage: 0 });
+
+    // detail
+    let det = null, nearbyInst = [];
+    if (page === 'detalle') {
+      const p = [...DIRECTORY, ...near].find(x => x.id === s.detId);
+      if (p) {
+        det = {
+          ...p, typeLabel: TYPES[p.type], seguros: SEGUROS[p.type], tel: telOf(p.phone), route: routeUrl(p),
+          rows: [
+            { k: 'Dirección', v: p.address },
+            { k: 'Ubicación', v: `${p.city}, ${p.dept}` },
+            { k: 'Horario', v: p.open24 ? 'Lunes a domingo, 24 horas' : 'Lunes a sábado, 8:00 a. m. – 8:00 p. m.' },
+            { k: 'Teléfono', v: p.phone },
+            { k: 'Servicios', v: SERVICIOS[p.type] },
+            { k: 'Verificado', v: p.verified }
+          ]
+        };
+        const pool = p.id[0] === 'n' ? near : DIRECTORY.filter(x => x.dept === p.dept);
+        nearbyInst = pool.filter(x => x.id !== p.id).map(x => ({ ...x, dd: hav(p, x) })).sort((a, b) => a.dd - b.dd).slice(0, 4)
+          .map(x => ({ name: x.name, typeLabel: TYPES[x.type], dist: fmt(x.dd), href: '#/institucion/' + x.id }));
+      }
+    }
+    if (page === 'detalle' && !det) det = { name: 'Institución no encontrada', typeLabel: '', seguros: [], rows: [], tel: '', route: '', phone: '', open24: false };
+
+    // map model
+    const user = s.status !== 'default' || true ? pos : null;
+    if (page === 'home') this._mapModel = { key: `home|${s.cat}|${pos.lat}|${pos.lon}`, user, markers: filtered.map((p, i) => ({ id: p.id, n: i + 1, lat: p.lat, lon: p.lon, name: p.name, sel: s.sel === p.id })) };
+    else if (page === 'mascotas') this._mapModel = { key: `pet|${pos.lat}|${pos.lon}`, user, markers: vetsNear.map((p, i) => ({ id: p.id, n: i + 1, lat: p.lat, lon: p.lon, name: p.name, sel: s.sel === p.id })) };
+    else if (page === 'detalle' && det && det.lat) this._mapModel = { key: `det|${det.id}`, user: det.id[0] === 'n' ? pos : null, markers: [{ id: null, n: '+', lat: det.lat, lon: det.lon, name: det.name, sel: true }] };
+    else this._mapModel = null;
+
+    // form
+    const f = s.form;
+    const setField = k => e => { const v = e.target.value; this.setState(st => ({ form: { ...st.form, [k]: v } })); };
+    const setChk = k => e => { const v = e.target.checked; this.setState(st => ({ form: { ...st.form, [k]: v } })); };
+    const REQ = [['tipo', 'tipo de institución'], ['nombre', 'nombre'], ['depto', 'departamento'], ['direccion', 'dirección'], ['telefono', 'teléfono'], ['contacto', 'nombres y apellidos'], ['email', 'correo'], ['veraz', 'declaración'], ['privacidad', 'aceptación de la política']];
+
+    const navDefs = [['Cerca de ti', '#/cerca', 'home'], ['Directorio', '#/directorio', 'directorio'], ['Mascotas', '#/mascotas', 'mascotas'], ['Primeros auxilios', '#/primeros-auxilios', 'auxlist'], ['Registrar', '#/registrar', 'registrar']];
+
+    const ALLG = [...GUIDES.map(g => [...g, 'personas']), ...PET_GUIDES.map(g => [...g, 'mascotas'])].map(([slug, title, sub, steps, call, dont, cat]) => ({ slug, title, sub, steps, call, dont, cat, catLabel: cat === 'personas' ? 'Personas' : 'Mascotas', href: '#/primeros-auxilios/' + slug }));
+    let gd = { title: '', sub: '', catLabel: '', steps: [], dont: [], call: '', callTitle: '', callCta: '', callHref: '', prevHref: '', nextHref: '', prevTitle: '', nextTitle: '' };
+    if (page === 'guia') {
+      const gi = Math.max(0, ALLG.findIndex(g => g.slug === s.detId)), g = ALLG[gi];
+      const pv = ALLG[(gi - 1 + ALLG.length) % ALLG.length], nx = ALLG[(gi + 1) % ALLG.length];
+      const pet = g.cat === 'mascotas';
+      gd = { ...g, steps: g.steps.map((t, i) => ({ n: i + 1, text: t })),
+        callTitle: pet ? 'Ve al veterinario si…' : 'Llama al 106 si…', callCta: pet ? 'Ver veterinarias cerca' : 'Llamar al 106', callHref: pet ? '#/mascotas' : 'tel:106',
+        prevHref: pv.href, prevTitle: pv.title, nextHref: nx.href, nextTitle: nx.title };
+    }
+    return {
+      isAuxList: page === 'auxlist', isGuia: page === 'guia', gd,
+      auxTabs: [['todas', 'Todas'], ['personas', 'Personas'], ['mascotas', 'Mascotas']].map(([k, label]) => ({ label, count: k === 'todas' ? ALLG.length : ALLG.filter(g => g.cat === k).length, bg: s.auxTab === k ? 'var(--color-text)' : 'transparent', fg: s.auxTab === k ? 'var(--color-bg)' : 'var(--color-text)', pick: () => this.setState({ auxTab: k }) })),
+      auxCards: ALLG.filter(g => s.auxTab === 'todas' || g.cat === s.auxTab),
+      isHome: page === 'home', isDirectorio: page === 'directorio', isDetalle: page === 'detalle', isMascotas: page === 'mascotas',
+      isRegistrar: page === 'registrar', isPrivacidad: page === 'privacidad', isAviso: page === 'aviso',
+      showNotice: this.props.avisoDatos ?? true,
+      navItems: navDefs.map(([label, href, p]) => ({ label, href, color: (p === page || (page === 'detalle' && p === 'directorio') || (page === 'guia' && p === 'auxlist')) ? 'var(--color-accent-700)' : 'var(--color-text)', weight: p === page ? 800 : 400 })),
+      numbers: NUMBERS.map(([num, label, sub]) => ({ num, label, sub, tel: 'tel:' + num })),
+      mapRef: this.mapRef,
+      locate: () => this.locate(),
+      locateAndGo: () => { this.locate(); const el = document.getElementById('cerca'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 70, behavior: 'smooth' }); },
+      locateLabel: s.status === 'ok' ? 'Actualizar ubicación' : s.status === 'loading' ? 'Buscando…' : 'Usar mi ubicación',
+      locLabel: statusMap[s.status][0], statusColor: statusMap[s.status][1],
+      tabs: tabDefs.map(([k, label]) => ({ label, count: k === 'todos' ? nearNoVet.length : near.filter(p => p.type === k).length, bg: s.cat === k ? 'var(--color-text)' : 'transparent', fg: s.cat === k ? 'var(--color-bg)' : 'var(--color-text)', pick: () => this.setState({ cat: k, sel: null, showAll: false }) })),
+      visible: shown.map(listItem),
+      hasMore: filtered.length > 5,
+      moreLabel: s.showAll ? 'Ver menos' : `Ver los ${filtered.length} resultados`,
+      toggleAll: () => this.setState({ showAll: !s.showAll }),
+      vetsTop: vetsNear.slice(0, 3).map(p => ({ name: p.name, address: p.address, dist: fmt(p.d), href: '#/institucion/' + p.id, badge: p.open24 ? 'Atiende 24 horas' : 'Veterinaria' })),
+      vets: vetsNear.map(listItem),
+      goVetDir: () => this.setState({ dirCat: 'veterinaria', dirDept: '', dirQ: '', dir24: false, dirPage: 0 }),
+      pharmacies: near.filter(p => p.type === 'farmacia').map((p, i) => ({ name: p.name, address: p.address, dist: fmt(p.d), shift: SHIFTS[i] || SHIFTS[2], tel: telOf(p.phone), route: routeUrl(p) })),
+      guides: GUIDES.slice(0, 4).map(([slug, title, sub, steps], i) => ({ title, sub, steps, href: '#/primeros-auxilios/' + slug, open: s.guide === i, sign: s.guide === i ? '–' : '+', bg: s.guide === i ? 'var(--color-neutral-200)' : 'var(--color-bg)', toggle: () => this.setState({ guide: s.guide === i ? null : i }) })),
+      petGuides: PET_GUIDES.slice(0, 4).map(([slug, title, sub, steps], i) => ({ title, sub, steps, href: '#/primeros-auxilios/' + slug, open: s.petGuide === i, sign: s.petGuide === i ? '–' : '+', bg: s.petGuide === i ? 'var(--color-neutral-200)' : 'var(--color-bg)', toggle: () => this.setState({ petGuide: s.petGuide === i ? null : i }) })),
+      faqs: FAQS.map(([qq, a], i) => ({ q: qq, a, open: s.faq === i, sign: s.faq === i ? '–' : '+', toggle: () => this.setState({ faq: s.faq === i ? null : i }) })),
+
+      dirQ: s.dirQ, dirDept: s.dirDept, dirCat: s.dirCat, dir24: s.dir24,
+      onDirQ: setDir('dirQ', e => e.target.value), onDirDept: setDir('dirDept', e => e.target.value), onDirCat: setDir('dirCat', e => e.target.value), onDir24: setDir('dir24', e => e.target.checked),
+      clearDir: () => this.setState({ auxTab: 'todas', dirQ: '', dirDept: '', dirCat: '', dir24: false, dirPage: 0 }),
+      dirDepts: DEPTS.map(d => d[0]).sort((a, b) => a.localeCompare(b, 'es')),
+      typeOptions: Object.entries(TYPES).map(([k, label]) => ({ k, label })),
+      dirSummary: `${DIRECTORY.length} instituciones en ${DEPTS.length} departamentos`,
+      dirRange: dirAll.length ? `Mostrando ${cur * PAGE_SIZE + 1}–${cur * PAGE_SIZE + dirSlice.length} de ${dirAll.length} resultados` : '0 resultados',
+      dirRows: dirSlice.map(p => ({ name: p.name, address: p.address, place: `${p.city}, ${p.dept}`, typeLabel: TYPES[p.type], open24: p.open24, phone: p.phone, href: '#/institucion/' + p.id })),
+      dirEmpty: dirAll.length === 0,
+      pageBtns,
+
+      det: det || { name: '', typeLabel: '', seguros: [], rows: [] },
+      nearbyInst, hasNearbyInst: nearbyInst.length > 0,
+
+      allDepts: ALL_DEPTS,
+      set: Object.fromEntries(['tipo', 'nombre', 'ruc', 'renipress', 'depto', 'distrito', 'direccion', 'telefono', 'telEmergencia', 'horario', 'contacto', 'cargo', 'email', 'celular'].map(k => [k, setField(k)])),
+      setCheck: { atiende24: setChk('atiende24'), veraz: setChk('veraz'), privacidad: setChk('privacidad') },
+      rolRep: f.rol === 'rep', rolSug: f.rol === 'sug',
+      setRolRep: () => this.setState(st => ({ form: { ...st.form, rol: 'rep' } })),
+      setRolSug: () => this.setState(st => ({ form: { ...st.form, rol: 'sug' } })),
+      hasErrors: s.errors.length > 0, errorText: s.errors.join(', '),
+      submitForm: e => {
+        e.preventDefault();
+        const errs = REQ.filter(([k]) => !f[k] || (typeof f[k] === 'string' && !f[k].trim())).map(([, l]) => l);
+        if (f.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email) && !errs.includes('correo')) errs.push('correo válido');
+        if (errs.length) { this.setState({ errors: errs }); return; }
+        this.setState({ errors: [], folio: 'SOL-2026-' + String(Math.floor(10000 + Math.random() * 90000)) });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
+      formDone: !!s.folio, formOpen: !s.folio, folio: s.folio, formEmail: f.email || '',
+      resetForm: () => this.setState({ folio: null, form: { ...EMPTY_FORM }, errors: [] })
+    };
+  }
+}
+</script>
+</body>
+</html>
