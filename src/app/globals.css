@@ -1,0 +1,387 @@
+@import './modernist.css';
+
+/* ── Tokens propios de InSafe (se suman a los de Modernist; no los reemplazan) ── */
+:root {
+  /* Rojo de acción: el acento de marca bajado un paso para que el texto claro encima pase WCAG AA.
+     --color-accent (#ec3013) da 3,76:1 con --color-bg; este da 4,6:1. Úsalo en rellenos que llevan texto.
+     El acento puro queda para marca, números grandes, bordes e iconos. */
+  --color-action: #d4270c;
+  --color-action-hover: var(--color-accent-700);
+  --color-action-active: var(--color-accent-800);
+
+  /* Escala tipográfica: etiqueta · metadato · cuerpo. Nada por debajo de 13 px. */
+  --text-label: 0.8125rem;
+  --text-meta: 0.875rem;
+  --text-body: 1rem;
+
+  /* Largo de línea cómodo para prosa. */
+  --measure: 65ch;
+
+  /* Alto de la cabecera fija; los anclajes lo descuentan. */
+  --header-h: 70px;
+
+  /* Marcadores del mapa por tipo de lugar: tonos tierra apagados, tomados de la paleta del ejemplo
+     "amazon-locations" de CARTO y ajustados para que el número encima pase 4,5:1. El rojo de acción
+     queda reservado para el lugar seleccionado y para la posición del usuario. */
+  --type-hospital: #75445c;
+  --type-clinica: #4c4e8f;
+  --type-policlinico: #4f6b82;
+  --type-posta: #6b6845;
+  --type-bomberos: #9a4f43;
+  --type-comisaria: #3f5f58;
+  --type-farmacia: #d5a75b;
+  --type-farmacia-fg: #201e1d; /* la mostaza es clara: lleva texto oscuro */
+  --type-veterinaria: #8a6532;
+}
+
+html {
+  scroll-padding-top: calc(var(--header-h) + 8px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+}
+
+a {
+  color: var(--color-accent-700);
+}
+a:hover {
+  color: var(--color-accent-800);
+}
+
+/* Leaflet */
+/* Mapa base apagado: casi sin color y con un matiz cálido que casa con el fondo del sitio, para que los
+   marcadores sean lo único con color. Los marcadores llevan contorno oscuro de 2 px para separarse del fondo;
+   se probó con el mapa a todo color y con un mapa totalmente plano, y ambos funcionaban peor. */
+.leaflet-tile-pane {
+  filter: grayscale(0.9) sepia(0.06) brightness(1.01) contrast(0.98);
+}
+.leaflet-container {
+  font-family: var(--font-body);
+  background: var(--color-surface);
+}
+.leaflet-bar a,
+.leaflet-bar {
+  border-radius: 0 !important;
+}
+
+/* Contenedor del mapa y sus controles. `isolation: isolate` encierra los z-index internos de Leaflet (hasta 1000)
+   para que el mapa nunca se pinte por encima de la cabecera fija. */
+.map-box {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  background: var(--color-surface);
+}
+.map-canvas {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--color-text);
+  background: var(--color-surface);
+}
+.map-box:fullscreen .map-canvas {
+  border: 0;
+}
+.map-ctl {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1001;
+  display: flex;
+  flex-direction: column;
+}
+.map-btn {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  border: 2px solid var(--color-text);
+  cursor: pointer;
+}
+.map-btn + .map-btn { margin-top: -2px; }
+.map-btn:hover { background: var(--color-neutral-200); }
+.map-btn:active { background: var(--color-neutral-300); }
+.map-btn:disabled { opacity: 0.45; cursor: progress; }
+/* Los botones de zoom de Leaflet con la misma forma que los nuestros. */
+.leaflet-bar { border: 2px solid var(--color-text) !important; box-shadow: none !important; }
+.leaflet-bar a {
+  width: 40px !important;
+  height: 40px !important;
+  line-height: 38px !important;
+  color: var(--color-text) !important;
+  background: var(--color-bg) !important;
+  border-bottom: 2px solid var(--color-text) !important;
+}
+.leaflet-bar a:last-child { border-bottom: 0 !important; }
+.leaflet-bar a:hover { background: var(--color-neutral-200) !important; }
+@media (pointer: coarse) {
+  .map-btn { width: 44px; height: 44px; }
+  .leaflet-bar a { width: 44px !important; height: 44px !important; line-height: 42px !important; }
+}
+
+/* Layout */
+.container {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding-left: clamp(16px, 4vw, 40px);
+  padding-right: clamp(16px, 4vw, 40px);
+}
+.section {
+  border-bottom: 2px solid var(--color-divider);
+}
+.anchor {
+  scroll-margin-top: calc(var(--header-h) + 8px);
+}
+.pad-section {
+  padding-top: clamp(32px, 5vw, 56px);
+  padding-bottom: clamp(32px, 5vw, 56px);
+}
+.pad-page {
+  padding-top: clamp(24px, 4vw, 40px);
+  padding-bottom: clamp(32px, 5vw, 56px);
+}
+/* Barra lateral fija solo cuando hay sitio para dos columnas; apilada, taparía el texto. */
+@media (min-width: 960px) {
+  .sticky-md {
+    position: sticky;
+    top: calc(var(--header-h) + 20px);
+  }
+}
+/* Dos columnas que se apilan solas: titular a un lado, texto al otro. */
+.split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  align-items: end;
+}
+
+/* Tipografía recurrente */
+.eyebrow {
+  font-size: var(--text-label);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-accent-700);
+}
+.h-section {
+  font-size: clamp(30px, 3.6vw, 44px);
+  letter-spacing: -0.025em;
+  margin: 0 0 8px;
+}
+.h-page {
+  font-size: clamp(36px, 5vw, 64px);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+.h-hero {
+  font-size: clamp(40px, 6vw, 80px);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  margin: 0;
+  text-wrap: balance;
+}
+.lead {
+  font-size: clamp(16px, 1.6vw, 19px);
+  text-wrap: pretty;
+}
+.muted {
+  color: var(--color-neutral-700);
+}
+.meta {
+  font-size: var(--text-meta);
+}
+.prose {
+  max-width: var(--measure);
+  text-wrap: pretty;
+}
+
+/* Botones y enlaces con estado hover y pressed (reemplazan style-hover) */
+.b {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font: inherit;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  border: 0;
+}
+.b-sm { min-height: 44px; padding: 8px 12px; font-size: var(--text-meta); gap: 6px; }
+.b-md { min-height: 44px; padding: 8px 16px; font-size: var(--text-meta); gap: 8px; }
+.b-lg { min-height: 48px; padding: 10px 18px; font-size: var(--text-body); }
+.b-xl { min-height: 52px; padding: 12px 20px; font-size: var(--text-body); }
+.b-red { background: var(--color-action); color: var(--color-bg); }
+.b-red:hover { background: var(--color-action-hover); color: var(--color-bg); }
+.b-red:active { background: var(--color-action-active); }
+.b-dark { background: var(--color-text); color: var(--color-bg); }
+.b-dark:hover { background: var(--color-action); color: var(--color-bg); }
+.b-dark:active { background: var(--color-action-active); }
+.b-ink { background: var(--color-text); color: var(--color-bg); }
+.b-ink:hover { background: var(--color-neutral-800); color: var(--color-bg); }
+.b-ink:active { background: var(--color-neutral-900); }
+.b-line { background: transparent; color: var(--color-text); border: 1px solid var(--color-divider); }
+.b-line:hover { background: var(--color-neutral-200); color: var(--color-text); }
+.b-line:active { background: var(--color-neutral-300); }
+.b-text { background: transparent; color: var(--color-accent-700); }
+.b-text:hover { background: var(--color-accent-100); color: var(--color-accent-800); }
+.b-text:active { background: var(--color-accent-200); }
+.link-ink { color: var(--color-text); text-decoration: none; }
+.link-ink:hover { color: var(--color-accent-700); }
+.link-muted { color: var(--color-neutral-700); }
+.hover-red:hover { color: var(--color-accent-700); }
+.hover-neutral:hover { background: var(--color-neutral-100); color: var(--color-text); }
+.hover-dim:hover { opacity: 0.85; }
+
+/* Objetivo táctil de 44 px para enlaces sueltos (nav, migas, pie). */
+.tap {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.num-card { text-decoration: none; background: transparent; color: var(--color-text); }
+.num-card:hover { background: var(--color-action); color: var(--color-bg); }
+.num-sub { font-size: var(--text-meta); opacity: 0.8; }
+.num-card:hover .num-sub { opacity: 1; }
+
+/* Etiquetas */
+.chip {
+  font-size: var(--text-label);
+  padding: 3px 8px;
+  background: var(--color-neutral-200);
+  color: var(--color-neutral-800);
+}
+.chip-red {
+  font-size: var(--text-label);
+  padding: 3px 8px;
+  background: var(--color-accent-100);
+  color: var(--color-accent-800);
+}
+.notice {
+  font-size: var(--text-meta);
+  padding: 10px 14px;
+  background: var(--color-accent-100);
+  color: var(--color-accent-800);
+}
+
+/* Campos de formulario (16 px: iOS no hace zoom al enfocar) */
+.f-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.f-label {
+  font-size: var(--text-meta);
+  color: var(--color-neutral-700);
+}
+.f-input {
+  min-height: 44px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: var(--text-body);
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-divider);
+  border-radius: 0;
+}
+select.f-input {
+  padding: 0 10px;
+}
+.f-input[aria-invalid='true'] {
+  border-color: var(--color-accent-700);
+  border-width: 2px;
+}
+.f-error {
+  font-size: var(--text-meta);
+  color: var(--color-accent-700);
+  font-weight: 600;
+}
+.f-check {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-accent);
+}
+
+/* Cuadrículas de 2 px */
+.grid-rule {
+  display: grid;
+  gap: 2px;
+  background: var(--color-divider);
+  border: 2px solid var(--color-divider);
+}
+.grid-rule > * {
+  background: var(--color-bg);
+}
+
+/* Marcador de posición para video/ilustración (solo si NEXT_PUBLIC_MEDIA_PLACEHOLDERS=true) */
+.ph {
+  position: relative;
+  width: 100%;
+  background: repeating-linear-gradient(135deg, var(--color-neutral-200) 0 10px, var(--color-surface) 10px 20px);
+  display: flex;
+  align-items: flex-end;
+  padding: 10px;
+}
+.ph > span {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: var(--text-label);
+  letter-spacing: 0.04em;
+  background: var(--color-bg);
+  padding: 3px 6px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Cabecera: en pantallas angostas el menú se pliega y el botón de emergencia queda siempre a la vista. */
+.site-nav { display: flex; flex-wrap: wrap; gap: 0 16px; font-size: var(--text-meta); }
+.nav-toggle { display: none; }
+.call-short { display: none; }
+@media (max-width: 719px) {
+  .nav-toggle { display: inline-flex; }
+  .call-long { display: none; }
+  .call-short { display: inline; }
+  .site-nav {
+    display: none;
+    order: 3;
+    flex-basis: 100%;
+    flex-direction: column;
+    gap: 0;
+    border-top: 1px solid var(--color-divider);
+    margin: 0 calc(clamp(16px, 4vw, 40px) * -1);
+    padding: 0 clamp(16px, 4vw, 40px);
+  }
+  .site-nav[data-open='true'] { display: flex; }
+  .site-nav a {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    font-size: var(--text-body);
+    border-bottom: 1px solid var(--color-divider);
+  }
+}
+
+/* En pantallas táctiles, que los enlaces sueltos midan lo mismo que un botón. */
+@media (pointer: coarse) {
+  .tap-coarse {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}

@@ -1,0 +1,119 @@
+'use client';
+
+import { useMemo, useState } from 'react';
+import { SHOW_DATA_NOTICE } from '@/data/content';
+import { buildNear } from '@/lib/near';
+import { TYPE_COLOR } from '@/lib/typeColors';
+import { LocateIcon } from './Icons';
+import { useAutoLocate, useLocation, useLocationLabels } from './LocationProvider';
+import { MapView, type MapMarker } from './MapView';
+import { Notice } from './Notice';
+import { PlaceRow } from './PlaceRow';
+import { Section } from './Section';
+
+const TABS = [
+  ['todos', 'Todos'],
+  ['hospital', 'Hospitales'],
+  ['clinica', 'Clínicas'],
+  ['policlinico', 'Policlínicos'],
+  ['posta', 'Postas'],
+  ['bomberos', 'Bomberos'],
+  ['comisaria', 'Comisarías'],
+  ['farmacia', 'Farmacias'],
+  ['veterinaria', 'Veterinarias']
+] as const;
+
+export function NearYou() {
+  const { pos, locate } = useLocation();
+  const { label, color, locateLabel } = useLocationLabels();
+  useAutoLocate();
+  const [cat, setCat] = useState<string>('todos');
+  const [sel, setSel] = useState<string | null>(null);
+  const [showAll, setShowAll] = useState(false);
+
+  const near = useMemo(() => buildNear(pos), [pos]);
+  const nearNoVet = useMemo(() => near.filter((p) => p.type !== 'veterinaria'), [near]);
+  const filtered = cat === 'todos' ? nearNoVet : near.filter((p) => p.type === cat);
+  const shown = showAll ? filtered : filtered.slice(0, 5);
+
+  const markers = useMemo<MapMarker[]>(
+    () => filtered.map((p, i) => ({ id: p.id, n: i + 1, lat: p.lat, lon: p.lon, name: p.name, sel: sel === p.id, color: TYPE_COLOR[p.type] })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [near, cat, sel]
+  );
+
+  return (
+    <Section id="cerca" pad="section">
+      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', gap: 16, marginBottom: 20 }}>
+        <div>
+          <h2 className="h-section">Cerca de ti</h2>
+          <div role="status" className="meta" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span style={{ width: 10, height: 10, background: color, display: 'block', flex: 'none' }} />
+            <span>{label}</span>
+          </div>
+        </div>
+        <button type="button" onClick={locate} className="b b-md b-line">
+          <LocateIcon size={16} />
+          <span>{locateLabel}</span>
+        </button>
+      </div>
+      {SHOW_DATA_NOTICE && (
+        <Notice style={{ marginBottom: 20 }}>
+          Versión de prueba: el mapa es real, pero los lugares, direcciones y teléfonos son datos de ejemplo generados alrededor de tu ubicación. No llames a estos números ni te guíes por estos lugares.
+        </Notice>
+      )}
+      <div role="group" aria-label="Tipo de lugar" style={{ display: 'flex', flexWrap: 'wrap', border: '1px solid var(--color-divider)', marginBottom: 24, width: 'fit-content', maxWidth: '100%' }}>
+        {TABS.map(([k, text]) => {
+          const on = cat === k;
+          const count = k === 'todos' ? nearNoVet.length : near.filter((p) => p.type === k).length;
+          return (
+            <button
+              key={k}
+              type="button"
+              aria-pressed={on}
+              onClick={() => {
+                setCat(k);
+                setSel(null);
+                setShowAll(false);
+              }}
+              className="hover-dim"
+              style={{ minHeight: 44, padding: '0 14px', border: 0, borderRight: '1px solid var(--color-divider)', background: on ? 'var(--color-text)' : 'transparent', color: on ? 'var(--color-bg)' : 'var(--color-text)', font: 'inherit', fontSize: 'var(--text-meta)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}
+            >
+              {k !== 'todos' && <span aria-hidden style={{ width: 10, height: 10, flex: 'none', background: `var(--type-${k})`, border: '1px solid var(--color-bg)' }} />}
+              <span>{text}</span>
+              <span style={{ fontSize: 'var(--text-label)', opacity: 0.8 }}>{count}</span>
+            </button>
+          );
+        })}
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,380px),1fr))', gap: 24, alignItems: 'start' }}>
+        <div>
+          <MapView
+            label="Mapa de lugares cercanos"
+            markers={markers}
+            user={pos}
+            fitKey={`home|${cat}|${pos.lat}|${pos.lon}`}
+            onSelect={(id) => setSel((s) => (s === id ? null : id))}
+            style={{ aspectRatio: '1/1', maxHeight: 640 }}
+          />
+          <div className="muted meta" style={{ marginTop: 10 }}>Toca un número en el mapa para resaltarlo en la lista.</div>
+        </div>
+        <div style={{ borderTop: '2px solid var(--color-text)' }}>
+          {shown.map((p, i) => (
+            <PlaceRow key={p.id} place={p} n={i + 1} selected={sel === p.id} onPick={() => setSel(sel === p.id ? null : p.id)} />
+          ))}
+          {filtered.length > 5 && (
+            <button
+              type="button"
+              onClick={() => setShowAll(!showAll)}
+              className="b b-text"
+              style={{ width: '100%', minHeight: 48, padding: '8px 12px', borderBottom: '1px solid var(--color-divider)', fontSize: 'var(--text-meta)', textAlign: 'left' }}
+            >
+              {showAll ? 'Ver menos' : `Ver los ${filtered.length} resultados`}
+            </button>
+          )}
+        </div>
+      </div>
+    </Section>
+  );
+}
