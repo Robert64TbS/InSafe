@@ -1,4 +1,5 @@
 import { DEPTS } from "@/data/content";
+import { idLugar } from "./ids";
 import type { Place, PlaceType } from "./types";
 
 function rng(seed: number) {
@@ -11,7 +12,12 @@ function rng(seed: number) {
   };
 }
 
-function buildDirectory(): Place[] {
+/**
+ * Directorio de EJEMPLO: instituciones inventadas alrededor de cada capital, con semilla fija
+ * para que siempre salgan las mismas. Solo lo usa scripts/generar-datos-ejemplo.ts; la app lee
+ * los JSON publicados en /datos. Los datos reales los generará el pipeline de la Fase 2.
+ */
+export function generarDirectorioEjemplo(): Place[] {
   const r = rng(42);
   const pick = <T>(a: T[]): T => a[Math.floor(r() * a.length)];
   const saints = [
@@ -75,7 +81,7 @@ function buildDirectory(): Place[] {
     plan.forEach(([type, name, open24]) => {
       const n = () => Math.floor(100 + r() * 900);
       out.push({
-        id: "d" + out.length,
+        id: idLugar(dept, out.length),
         type,
         name,
         open24,
@@ -88,11 +94,11 @@ function buildDirectory(): Place[] {
           code === "01"
             ? `(01) ${n()}-${Math.floor(1000 + r() * 9000)}`
             : `(${code}) ${n()} ${n()}`,
-        verified: `${1 + Math.floor(r() * 28)}/0${1 + Math.floor(r() * 9)}/2026`,
+        verified: "",
+        fuente: "ejemplo",
       });
     });
   });
   return out;
 }
 
-export const DIRECTORY: Place[] = buildDirectory();

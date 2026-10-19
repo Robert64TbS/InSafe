@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest';
+import { ordenarPorDistancia } from './cercania';
+import { generarDirectorioEjemplo } from './directorioEjemplo';
+import { fmt, hav } from './format';
+import { departamentoDeId, slugDepartamento } from './ids';
+import type { Place } from './types';
+
+const POS = { lat: -12.0464, lon: -77.0428 };
+const enKm = (id: string, kmNorte: number): Place => ({
+  id,
+  type: 'farmacia',
+  name: id,
+  open24: false,
+  dept: 'Lima',
+  city: 'Lima',
+  address: '',
+  phone: '',
+  verified: '',
+  fuente: 'ejemplo',
+  lat: POS.lat + kmNorte / 110.574,
+  lon: POS.lon
+});
+
+describe('hav y fmt', () => {
+  it('mide distancias en km y las escribe al estilo peruano', () => {
+    expect(hav(POS, POS)).toBe(0);
+    expect(hav({ lat: 0, lon: 0 }, { lat: 1, lon: 0 })).toBeCloseTo(111.19, 1);
+    expect(fmt(0.39)).toBe('390 m');
+    expect(fmt(1.53)).toBe('1,5 km');
+  });
+});
+
+describe('ordenarPorDistancia', () => {
+  it('ordena del más cercano al más lejano y descarta lo que queda fuera del radio', () => {
+    const r = ordenarPorDistancia(POS, [enKm('lejos', 30), enKm('medio', 5), enKm('cerca', 1)], 25);
+    expect(r.map((p) => p.id)).toEqual(['cerca', 'medio']);
+    expect(r[0].d).toBeCloseTo(1, 1);
+  });
+
+  it('no repite un lugar que llega desde dos celdas', () => {
+    const p = enKm('repetido', 2);
+    expect(ordenarPorDistancia(POS, [p, p])).toHaveLength(1);
+  });
+});
+
+describe('datos de ejemplo', () => {
+  it('cada id es único y apunta al archivo de su departamento (la ficha depende de esto)', () => {
+    const lugares = generarDirectorioEjemplo();
+    expect(new Set(lugares.map((p) => p.id)).size).toBe(lugares.length);
+    for (const p of lugares) expect(departamentoDeId(p.id), p.id).toBe(slugDepartamento(p.dept));
+  });
+});

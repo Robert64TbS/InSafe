@@ -51,12 +51,9 @@ function validate(f: FormState): Errors {
   return e;
 }
 
-const legend = { fontWeight: 800, fontSize: 19, padding: '0 12px 0 0' } as const;
-const grid = { border: 0, borderTop: '2px solid var(--color-text)', margin: 0, padding: '20px 0 0', display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,240px),1fr))', gap: 16 } as const;
-
 function Field({ label, id, error, wide, children }: { label: string; id: string; error?: string; wide?: boolean; children: ReactNode }) {
   return (
-    <div className="f-field" style={wide ? { gridColumn: '1/-1' } : undefined}>
+    <div className={wide ? 'f-field campo-ancho' : 'f-field'}>
       <label htmlFor={id} className="f-label">{label}</label>
       {children}
       {error && (
@@ -102,13 +99,13 @@ export function RegisterForm() {
 
   if (sent) {
     return (
-      <div style={{ border: '2px solid var(--color-text)', padding: 'clamp(24px,4vw,40px)' }}>
-        <p className="eyebrow" style={{ margin: '0 0 12px' }}>Versión de prueba</p>
-        <div role="status" style={{ fontWeight: 800, fontSize: 'clamp(28px,3.4vw,40px)', lineHeight: 1.1, marginBottom: 12 }}>Tu solicitud no se envió.</div>
-        <p className="prose" style={{ margin: '0 0 24px', color: 'var(--color-neutral-800)' }}>
+      <div className="confirmacion">
+        <p className="eyebrow">Versión de prueba</p>
+        <div role="status" className="confirmacion-titulo">Tu solicitud no se envió.</div>
+        <p className="prose">
           Este formulario todavía no guarda ni envía datos, así que nadie recibió la información de {f.nombre.trim() || 'tu institución'}. Cuando el sitio esté en línea, aquí verás tu número de solicitud y te escribiremos a {f.email.trim()}.
         </p>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+        <div className="fila">
           <Link href="/" className="b b-lg b-dark">Volver al inicio</Link>
           <button
             type="button"
@@ -127,23 +124,23 @@ export function RegisterForm() {
   }
 
   return (
-    <form onSubmit={submit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
+    <form onSubmit={submit} noValidate className="formulario">
       <Notice>Versión de prueba: este formulario todavía no envía datos. Puedes recorrerlo para ver cómo funcionará.</Notice>
 
-      <fieldset style={{ border: 0, margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-        <legend style={{ fontWeight: 800, fontSize: 19, padding: 0, marginBottom: 8 }}>Tipo de solicitud</legend>
-        <label style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 'var(--text-body)', cursor: 'pointer', minHeight: 44 }}>
+      <fieldset className="grupo-opciones">
+        <legend className="leyenda">Tipo de solicitud</legend>
+        <label className="opcion">
           <input type="radio" name="rol" checked={f.rol === 'rep'} onChange={() => setF((s) => ({ ...s, rol: 'rep' }))} className="f-check" />
           <span>Represento a la institución</span>
         </label>
-        <label style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 'var(--text-body)', cursor: 'pointer', minHeight: 44 }}>
+        <label className="opcion">
           <input type="radio" name="rol" checked={f.rol === 'sug'} onChange={() => setF((s) => ({ ...s, rol: 'sug' }))} className="f-check" />
           <span>Quiero sugerir una institución que no aparece</span>
         </label>
       </fieldset>
 
-      <fieldset style={grid}>
-        <legend style={legend}>Datos de la institución</legend>
+      <fieldset className="grupo-campos">
+        <legend className="leyenda">Datos de la institución</legend>
         <Field label="Tipo de institución *" id="f-tipo" error={errors.tipo}>
           <select name="tipo" value={f.tipo} onChange={text('tipo')} className="f-input" {...aria('f-tipo', errors.tipo, true)}>
             <option value="">Selecciona</option>
@@ -184,14 +181,14 @@ export function RegisterForm() {
         <Field label="Horario de atención" id="f-horario">
           <input name="horario" value={f.horario} onChange={text('horario')} placeholder="ej. Lun a sáb, 8:00 a. m. – 8:00 p. m." className="f-input" id="f-horario" />
         </Field>
-        <label style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 'var(--text-body)', cursor: 'pointer', minHeight: 44, alignSelf: 'end' }}>
+        <label className="opcion opcion-al-final">
           <input type="checkbox" name="atiende24" checked={f.atiende24} onChange={check('atiende24')} className="f-check" />
           <span>Atiende las 24 horas</span>
         </label>
       </fieldset>
 
-      <fieldset style={grid}>
-        <legend style={legend}>Tus datos de contacto</legend>
+      <fieldset className="grupo-campos">
+        <legend className="leyenda">Tus datos de contacto</legend>
         <Field label="Nombres y apellidos *" id="f-contacto" error={errors.contacto}>
           <input name="contacto" value={f.contacto} onChange={text('contacto')} autoComplete="name" className="f-input" {...aria('f-contacto', errors.contacto, true)} />
         </Field>
@@ -206,31 +203,31 @@ export function RegisterForm() {
         </Field>
       </fieldset>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, borderTop: '2px solid var(--color-text)', paddingTop: 20 }}>
+      <div className="grupo-opciones regla-arriba" style={{ paddingTop: 20 }}>
         <div>
-          <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, fontSize: 'var(--text-body)', cursor: 'pointer', minHeight: 44 }}>
-            <input type="checkbox" name="veraz" checked={f.veraz} onChange={check('veraz')} className="f-check" style={{ marginTop: 3, flex: 'none' }} {...aria('f-veraz', errors.veraz, true)} />
+          <label className="opcion opcion-larga">
+            <input type="checkbox" name="veraz" checked={f.veraz} onChange={check('veraz')} className="f-check" {...aria('f-veraz', errors.veraz, true)} />
             <span>Declaro que la información enviada es verdadera. *</span>
           </label>
-          {errors.veraz && <span id="f-veraz-err" className="f-error" style={{ display: 'block', marginLeft: 28 }}>{errors.veraz}</span>}
+          {errors.veraz && <span id="f-veraz-err" className="f-error f-error-opcion">{errors.veraz}</span>}
         </div>
         <div>
-          <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, fontSize: 'var(--text-body)', cursor: 'pointer', minHeight: 44 }}>
-            <input type="checkbox" name="privacidad" checked={f.privacidad} onChange={check('privacidad')} className="f-check" style={{ marginTop: 3, flex: 'none' }} {...aria('f-privacidad', errors.privacidad, true)} />
+          <label className="opcion opcion-larga">
+            <input type="checkbox" name="privacidad" checked={f.privacidad} onChange={check('privacidad')} className="f-check" {...aria('f-privacidad', errors.privacidad, true)} />
             <span>
               He leído y acepto la <Link href="/privacidad">Política de privacidad</Link> y el <Link href="/aviso-legal">Aviso legal</Link>. *
             </span>
           </label>
-          {errors.privacidad && <span id="f-privacidad-err" className="f-error" style={{ display: 'block', marginLeft: 28 }}>{errors.privacidad}</span>}
+          {errors.privacidad && <span id="f-privacidad-err" className="f-error f-error-opcion">{errors.privacidad}</span>}
         </div>
       </div>
 
       {errorKeys.length > 0 && (
-        <div ref={summaryRef} tabIndex={-1} role="alert" className="notice" style={{ padding: '12px 14px', outlineOffset: 2 }}>
-          <strong style={{ display: 'block', marginBottom: 6 }}>
+        <div ref={summaryRef} tabIndex={-1} role="alert" className="notice resumen-errores">
+          <strong>
             {errorKeys.length === 1 ? 'Falta corregir 1 campo para enviar:' : `Faltan por corregir ${errorKeys.length} campos para enviar:`}
           </strong>
-          <ul style={{ margin: 0, paddingLeft: 18 }}>
+          <ul>
             {errorKeys.map((k) => (
               <li key={k}>
                 <a
@@ -248,8 +245,8 @@ export function RegisterForm() {
         </div>
       )}
 
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px 20px' }}>
-        <button type="submit" className="b b-xl b-red" style={{ padding: '12px 22px' }}>
+      <div className="formulario-envio">
+        <button type="submit" className="b b-xl b-dark">
           <span>Enviar solicitud</span>
           <ArrowIcon />
         </button>

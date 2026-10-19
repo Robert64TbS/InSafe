@@ -1,9 +1,12 @@
 'use client';
 
+import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { SHOW_DATA_NOTICE } from '@/data/content';
-import { buildNear } from '@/lib/near';
+import { useCercanos } from '@/hooks/useDatos';
+import { RADIO_CERCA_KM } from '@/lib/celdas';
 import { TYPE_COLOR } from '@/lib/typeColors';
+import { EstadoCarga } from './EstadoCarga';
 import { LocateIcon } from './Icons';
 import { useAutoLocate, useLocation, useLocationLabels } from './LocationProvider';
 import { MapView, type MapMarker } from './MapView';
@@ -24,14 +27,15 @@ const TABS = [
 ] as const;
 
 export function NearYou() {
-  const { pos, locate } = useLocation();
+  const { pos, locate, status } = useLocation();
   const { label, color, locateLabel } = useLocationLabels();
   useAutoLocate();
   const [cat, setCat] = useState<string>('todos');
   const [sel, setSel] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
 
-  const near = useMemo(() => buildNear(pos), [pos]);
+  const [carga, reintentar] = useCercanos();
+  const near = useMemo(() => (carga.estado === 'listo' ? carga.datos : []), [carga]);
   const nearNoVet = useMemo(() => near.filter((p) => p.type !== 'veterinaria'), [near]);
   const filtered = cat === 'todos' ? nearNoVet : near.filter((p) => p.type === cat);
   const shown = showAll ? filtered : filtered.slice(0, 5);
@@ -41,6 +45,34 @@ export function NearYou() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [near, cat, sel]
   );
+
+  const hayLugares = carga.estado === 'listo' && near.length > 0;
+  const aviso =
+    carga.estado === 'error' ? (
+      <EstadoCarga estado="error" tipoError={carga.tipo} onReintentar={reintentar} que="los lugares cercanos" />
+    ) : carga.estado === 'listo' && near.length === 0 ? (
+      <EstadoCarga
+        estado="vacio"
+        que="los lugares cercanos"
+        vacio={
+          <>
+            <p className="estado-titulo">{`No tenemos lugares registrados a menos de ${RADIO_CERCA_KM} km de ${status === 'ok' ? 'ti' : 'Lima Centro'}.`}</p>
+            <p className="muted prose">
+              {status === 'ok' ? 'Busca por departamento en el directorio o, en una emergencia, llama al 106.' : 'Comparte tu ubicación para buscar cerca de ti, o busca por departamento en el directorio.'}
+            </p>
+            <div className="fila">
+              {status !== 'ok' && (
+                <button type="button" onClick={locate} className="b b-md b-dark">
+                  <LocateIcon size={16} />
+                  <span>Usar mi ubicación</span>
+                </button>
+              )}
+              <Link href="/directorio" className="b b-md b-line">Buscar en el directorio</Link>
+            </div>
+          </>
+        }
+      />
+    ) : null;
 
   return (
     <Section id="cerca" pad="section">
@@ -59,46 +91,57 @@ export function NearYou() {
       </div>
       {SHOW_DATA_NOTICE && (
         <Notice style={{ marginBottom: 20 }}>
-          Versión de prueba: el mapa es real, pero los lugares, direcciones y teléfonos son datos de ejemplo generados alrededor de tu ubicación. No llames a estos números ni te guíes por estos lugares.
+          Versión de prueba: el mapa es real, pero los lugares, direcciones y teléfonos son datos de ejemplo. No llames a estos números ni te guíes por estos lugares.
         </Notice>
       )}
-      <div role="group" aria-label="Tipo de lugar" style={{ display: 'flex', flexWrap: 'wrap', border: '1px solid var(--color-divider)', marginBottom: 24, width: 'fit-content', maxWidth: '100%' }}>
-        {TABS.map(([k, text]) => {
-          const on = cat === k;
-          const count = k === 'todos' ? nearNoVet.length : near.filter((p) => p.type === k).length;
-          return (
-            <button
-              key={k}
-              type="button"
-              aria-pressed={on}
-              onClick={() => {
-                setCat(k);
-                setSel(null);
-                setShowAll(false);
-              }}
-              className="hover-dim"
-              style={{ minHeight: 44, padding: '0 14px', border: 0, borderRight: '1px solid var(--color-divider)', background: on ? 'var(--color-text)' : 'transparent', color: on ? 'var(--color-bg)' : 'var(--color-text)', font: 'inherit', fontSize: 'var(--text-meta)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}
-            >
-              {k !== 'todos' && <span aria-hidden style={{ width: 10, height: 10, flex: 'none', background: `var(--type-${k})`, border: '1px solid var(--color-bg)' }} />}
-              <span>{text}</span>
-              <span style={{ fontSize: 'var(--text-label)', opacity: 0.8 }}>{count}</span>
-            </button>
-          );
-        })}
-      </div>
+      {/* Sin lugares cerca o con error, el aviso va antes del mapa: en móvil, después quedaría fuera de la vista. */}
+      {aviso && <div className="regla-arriba" style={{ marginBottom: 24 }}>{aviso}</div>}
+      {hayLugares && (
+        <div role="group" aria-label="Tipo de lugar" className="segmentos" style={{ marginBottom: 24 }}>
+          {TABS.map(([k, text]) => {
+            const on = cat === k;
+            const count = k === 'todos' ? nearNoVet.length : near.filter((p) => p.type === k).length;
+            return (
+              <button
+                key={k}
+                type="button"
+                aria-pressed={on}
+                onClick={() => {
+                  setCat(k);
+                  setSel(null);
+                  setShowAll(false);
+                }}
+                className="segmento"
+              >
+                {k !== 'todos' && <span aria-hidden className="segmento-color" style={{ background: `var(--type-${k})` }} />}
+                <span>{text}</span>
+                <span className="segmento-cuenta">{count}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,380px),1fr))', gap: 24, alignItems: 'start' }}>
         <div>
           <MapView
             label="Mapa de lugares cercanos"
             markers={markers}
             user={pos}
-            fitKey={`home|${cat}|${pos.lat}|${pos.lon}`}
+            fitKey={`home|${cat}|${pos.lat}|${pos.lon}|${carga.estado}`}
             onSelect={(id) => setSel((s) => (s === id ? null : id))}
             style={{ aspectRatio: '1/1', maxHeight: 640 }}
           />
-          <div className="muted meta" style={{ marginTop: 10 }}>Toca un número en el mapa para resaltarlo en la lista.</div>
+          {hayLugares && <div className="muted meta" style={{ marginTop: 10 }}>Toca un número en el mapa para resaltarlo en la lista.</div>}
         </div>
-        <div style={{ borderTop: '2px solid var(--color-text)' }}>
+        <div className={hayLugares || carga.estado === 'cargando' ? 'regla-arriba' : undefined}>
+          {carga.estado === 'cargando' && <EstadoCarga estado="cargando" que="los lugares cercanos" filas={5} />}
+          {hayLugares && filtered.length === 0 && (
+            <EstadoCarga
+              estado="vacio"
+              que="los lugares cercanos"
+              vacio={<p className="estado-titulo">{`No hay ${(TABS.find(([k]) => k === cat)?.[1] ?? 'lugares').toLowerCase()} registrados a menos de ${RADIO_CERCA_KM} km.`}</p>}
+            />
+          )}
           {shown.map((p, i) => (
             <PlaceRow key={p.id} place={p} n={i + 1} selected={sel === p.id} onPick={() => setSel(sel === p.id ? null : p.id)} />
           ))}
@@ -107,7 +150,7 @@ export function NearYou() {
               type="button"
               onClick={() => setShowAll(!showAll)}
               className="b b-text"
-              style={{ width: '100%', minHeight: 48, padding: '8px 12px', borderBottom: '1px solid var(--color-divider)', fontSize: 'var(--text-meta)', textAlign: 'left' }}
+              style={{ width: '100%', minHeight: 48, padding: '8px 12px', borderBottom: 'var(--borde)', fontSize: 'var(--text-meta)', textAlign: 'left' }}
             >
               {showAll ? 'Ver menos' : `Ver los ${filtered.length} resultados`}
             </button>

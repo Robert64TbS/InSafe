@@ -77,8 +77,8 @@ export function useLocation(): LocationState {
 
 const STATUS_TEXT = (acc: number | null): Record<LocStatus, [string, string]> => ({
   default: ['Mostrando Lima Centro como ejemplo', 'var(--color-neutral-600)'],
-  loading: ['Buscando tu ubicación…', 'var(--color-action)'],
-  ok: [`Tu ubicación actual${acc ? ` (precisión ±${acc} m)` : ''}`, 'var(--color-accent)'],
+  loading: ['Buscando tu ubicación…', 'var(--color-neutral-500)'],
+  ok: [`Tu ubicación actual${acc ? ` (precisión ±${acc} m)` : ''}`, 'var(--color-text)'],
   denied: ['No pudimos acceder a tu ubicación. Mostramos Lima Centro.', 'var(--color-neutral-700)']
 });
 

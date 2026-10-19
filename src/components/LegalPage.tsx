@@ -23,9 +23,9 @@ export function LegalPage({ title, crumb, otherHref, otherLabel, children }: Pro
           <Notice style={{ maxWidth: 340 }}>
             Borrador referencial. Debe revisarlo un abogado antes de publicarse. Los textos entre corchetes son datos por completar.
           </Notice>
-          <Link href={otherHref} className="tap" style={{ marginTop: 12, fontWeight: 800, fontSize: 'var(--text-meta)' }}>{otherLabel}</Link>
+          <Link href={otherHref} className="tap" style={{ marginTop: 12, fontWeight: 700, fontSize: 'var(--text-meta)' }}>{otherLabel}</Link>
         </div>
-        <div className="legal-body" style={{ flex: '2 1 560px', minWidth: 0, fontSize: 'var(--text-body)', lineHeight: 1.6, borderTop: '2px solid var(--color-text)' }}>{children}</div>
+        <div className="legal-body" style={{ flex: '2 1 560px', minWidth: 0, fontSize: 'var(--text-body)', lineHeight: 1.6, borderTop: 'var(--borde)' }}>{children}</div>
       </div>
     </Section>
   );

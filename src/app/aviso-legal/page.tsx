@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function AvisoLegalPage() {
   return (
     <LegalPage title="Aviso legal" crumb="Aviso legal" otherHref="/privacidad" otherLabel="Ver Política de privacidad">
-      <div style={{ margin: '24px 0 8px', padding: '16px 18px', background: 'var(--color-text)', color: 'var(--color-bg)', fontWeight: 800, fontSize: 17, lineHeight: 1.4 }}>
+      <div style={{ margin: '24px 0 8px', padding: '16px 18px', background: 'var(--color-text)', color: 'var(--color-bg)', fontWeight: 700, fontSize: 17, lineHeight: 1.4 }}>
         InSafe no presta servicios de salud ni de emergencia. Si tu vida o la de otra persona está en riesgo, llama directamente al 106 (SAMU), 116 (Bomberos) o 105 (Policía).
       </div>
       <H>1. Titular del sitio</H>

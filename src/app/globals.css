@@ -6,8 +6,19 @@
      --color-accent (#ec3013) da 3,76:1 con --color-bg; este da 4,6:1. Úsalo en rellenos que llevan texto.
      El acento puro queda para marca, números grandes, bordes e iconos. */
   --color-action: #d4270c;
-  --color-action-hover: var(--color-accent-700);
-  --color-action-active: var(--color-accent-800);
+  /* Fijos en ambos temas: las rampas se invierten en oscuro y el hover quedaría claro bajo texto blanco. */
+  --color-action-hover: #ae1800;
+  --color-action-active: #7c1405;
+  /* Texto sobre rojo de acción: blanco en ambos temas (5,0:1). */
+  --color-on-action: #ffffff;
+
+  /* Bordes. Regla general: 1 px suave. El de 2 px oscuro solo para encabezados de sección o el bloque principal. */
+  --color-borde: color-mix(in srgb, var(--color-text) 20%, transparent);
+  /* Bordes de controles (campos, botones de línea, controles del mapa): 3:1 con el fondo, como pide WCAG. */
+  --color-borde-control: var(--color-neutral-600);
+  --borde: 1px solid var(--color-borde);
+  --borde-control: 1px solid var(--color-borde-control);
+  --borde-fuerte: 2px solid var(--color-text);
 
   /* Escala tipográfica: etiqueta · metadato · cuerpo. Nada por debajo de 13 px. */
   --text-label: 0.8125rem;
@@ -21,13 +32,15 @@
   --header-h: 70px;
 
   /* Marcadores del mapa por tipo de lugar: tonos tierra apagados, tomados de la paleta del ejemplo
-     "amazon-locations" de CARTO y ajustados para que el número encima pase 4,5:1. El rojo de acción
-     queda reservado para el lugar seleccionado y para la posición del usuario. */
+     "amazon-locations" de CARTO y ajustados para que el número encima pase 4,5:1. Ninguno puede parecerse
+     al rojo de urgencia; el lugar seleccionado y la posición del usuario van en el tono oscuro del texto.
+     Son iguales en ambos temas: el mapa oscuro es lo bastante apagado para que se lean. */
+  --type-fg: #ffffff;
   --type-hospital: #75445c;
   --type-clinica: #4c4e8f;
   --type-policlinico: #4f6b82;
   --type-posta: #6b6845;
-  --type-bomberos: #9a4f43;
+  --type-bomberos: #b35c14; /* naranja quemado (antes #9a4f43, demasiado cerca del rojo); 4,7:1 con blanco */
   --type-comisaria: #3f5f58;
   --type-farmacia: #d5a75b;
   --type-farmacia-fg: #201e1d; /* la mostaza es clara: lleva texto oscuro */
@@ -50,11 +63,19 @@ body {
   font-family: var(--font-body);
 }
 
+/* Enlaces en el tono del texto, subrayados: el rojo queda para urgencias. */
 a {
-  color: var(--color-accent-700);
+  color: var(--color-text);
+  text-decoration-thickness: 1px;
 }
 a:hover {
-  color: var(--color-accent-800);
+  color: var(--color-neutral-700);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  a, .b, .chip, .map-btn, .hover-neutral, .hover-ink, .segmento, .link-ink, .num-card, .f-input {
+    transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease, opacity 120ms ease;
+  }
 }
 
 /* Leaflet */
@@ -64,14 +85,42 @@ a:hover {
 .leaflet-tile-pane {
   filter: grayscale(0.9) sepia(0.06) brightness(1.01) contrast(0.98);
 }
+/* En oscuro se invierten las teselas claras (sirve con cualquier proveedor) y se bajan para que no deslumbren. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .leaflet-tile-pane {
+    filter: invert(1) hue-rotate(180deg) grayscale(0.85) brightness(0.85) contrast(0.9);
+  }
+}
+:root[data-theme='dark'] .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) grayscale(0.85) brightness(0.85) contrast(0.9);
+}
 .leaflet-container {
   font-family: var(--font-body);
   background: var(--color-surface);
 }
+.leaflet-container .leaflet-control-attribution {
+  background: color-mix(in srgb, var(--color-bg) 80%, transparent);
+  color: var(--color-neutral-700);
+}
+.leaflet-container .leaflet-control-attribution a {
+  color: var(--color-neutral-800);
+}
+.leaflet-tooltip {
+  background: var(--color-bg);
+  color: var(--color-text);
+  border: var(--borde);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+}
+.leaflet-tooltip-top::before {
+  border-top-color: var(--color-bg);
+}
 .leaflet-bar a,
 .leaflet-bar {
-  border-radius: 0 !important;
+  border-radius: var(--radius-md) !important;
 }
+.leaflet-bar a:first-child { border-radius: var(--radius-md) var(--radius-md) 0 0 !important; }
+.leaflet-bar a:last-child { border-radius: 0 0 var(--radius-md) var(--radius-md) !important; }
 
 /* Contenedor del mapa y sus controles. `isolation: isolate` encierra los z-index internos de Leaflet (hasta 1000)
    para que el mapa nunca se pinte por encima de la cabecera fija. */
@@ -80,15 +129,20 @@ a:hover {
   inset: 0;
   isolation: isolate;
   background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
 }
 .map-canvas {
   position: absolute;
   inset: 0;
-  border: 2px solid var(--color-text);
+  border: var(--borde-control);
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
 }
+.map-box:fullscreen,
 .map-box:fullscreen .map-canvas {
   border: 0;
+  border-radius: var(--radius-md);
 }
 .map-ctl {
   position: absolute;
@@ -97,6 +151,7 @@ a:hover {
   z-index: 1001;
   display: flex;
   flex-direction: column;
+  gap: 6px;
 }
 .map-btn {
   width: 40px;
@@ -106,22 +161,23 @@ a:hover {
   padding: 0;
   background: var(--color-bg);
   color: var(--color-text);
-  border: 2px solid var(--color-text);
+  border: var(--borde-control);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
   cursor: pointer;
 }
-.map-btn + .map-btn { margin-top: -2px; }
 .map-btn:hover { background: var(--color-neutral-200); }
 .map-btn:active { background: var(--color-neutral-300); }
 .map-btn:disabled { opacity: 0.45; cursor: progress; }
 /* Los botones de zoom de Leaflet con la misma forma que los nuestros. */
-.leaflet-bar { border: 2px solid var(--color-text) !important; box-shadow: none !important; }
+.leaflet-bar { border: var(--borde-control) !important; box-shadow: var(--shadow-sm) !important; }
 .leaflet-bar a {
   width: 40px !important;
   height: 40px !important;
   line-height: 38px !important;
   color: var(--color-text) !important;
   background: var(--color-bg) !important;
-  border-bottom: 2px solid var(--color-text) !important;
+  border-bottom: var(--borde) !important;
 }
 .leaflet-bar a:last-child { border-bottom: 0 !important; }
 .leaflet-bar a:hover { background: var(--color-neutral-200) !important; }
@@ -134,11 +190,12 @@ a:hover {
 .container {
   max-width: 1280px;
   margin: 0 auto;
-  padding-left: clamp(16px, 4vw, 40px);
-  padding-right: clamp(16px, 4vw, 40px);
+  /* Con viewport-fit=cover, en horizontal el contenido no se mete bajo el notch. */
+  padding-left: max(clamp(16px, 4vw, 40px), env(safe-area-inset-left, 0px));
+  padding-right: max(clamp(16px, 4vw, 40px), env(safe-area-inset-right, 0px));
 }
 .section {
-  border-bottom: 2px solid var(--color-divider);
+  border-bottom: var(--borde);
 }
 .anchor {
   scroll-margin-top: calc(var(--header-h) + 8px);
@@ -170,7 +227,7 @@ a:hover {
   font-size: var(--text-label);
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--color-accent-700);
+  color: var(--color-neutral-700);
 }
 .h-section {
   font-size: clamp(30px, 3.6vw, 44px);
@@ -211,36 +268,37 @@ a:hover {
   align-items: center;
   gap: 10px;
   font: inherit;
-  font-weight: 800;
+  font-weight: 700;
   text-decoration: none;
   cursor: pointer;
   border: 0;
+  border-radius: var(--radius-md);
 }
 .b-sm { min-height: 44px; padding: 8px 12px; font-size: var(--text-meta); gap: 6px; }
 .b-md { min-height: 44px; padding: 8px 16px; font-size: var(--text-meta); gap: 8px; }
 .b-lg { min-height: 48px; padding: 10px 18px; font-size: var(--text-body); }
 .b-xl { min-height: 52px; padding: 12px 20px; font-size: var(--text-body); }
-.b-red { background: var(--color-action); color: var(--color-bg); }
-.b-red:hover { background: var(--color-action-hover); color: var(--color-bg); }
+.b-red { background: var(--color-action); color: var(--color-on-action); }
+.b-red:hover { background: var(--color-action-hover); color: var(--color-on-action); }
 .b-red:active { background: var(--color-action-active); }
 .b-dark { background: var(--color-text); color: var(--color-bg); }
-.b-dark:hover { background: var(--color-action); color: var(--color-bg); }
-.b-dark:active { background: var(--color-action-active); }
-.b-ink { background: var(--color-text); color: var(--color-bg); }
-.b-ink:hover { background: var(--color-neutral-800); color: var(--color-bg); }
-.b-ink:active { background: var(--color-neutral-900); }
-.b-line { background: transparent; color: var(--color-text); border: 1px solid var(--color-divider); }
+.b-dark:hover { background: var(--color-neutral-800); color: var(--color-bg); }
+.b-dark:active { background: var(--color-neutral-700); }
+/* Botón sobre una banda en tono de texto (fondo invertido). */
+.b-inverso { background: var(--color-bg); color: var(--color-text); }
+.b-inverso:hover { background: var(--color-neutral-200); color: var(--color-text); }
+.b-inverso:active { background: var(--color-neutral-300); }
+.b-line { background: transparent; color: var(--color-text); border: var(--borde-control); }
 .b-line:hover { background: var(--color-neutral-200); color: var(--color-text); }
 .b-line:active { background: var(--color-neutral-300); }
-.b-text { background: transparent; color: var(--color-accent-700); }
-.b-text:hover { background: var(--color-accent-100); color: var(--color-accent-800); }
-.b-text:active { background: var(--color-accent-200); }
+.b-text { background: transparent; color: var(--color-text); text-decoration: underline; text-underline-offset: 3px; }
+.b-text:hover { background: var(--color-neutral-100); color: var(--color-text); }
+.b-text:active { background: var(--color-neutral-200); }
 .link-ink { color: var(--color-text); text-decoration: none; }
-.link-ink:hover { color: var(--color-accent-700); }
+.link-ink:hover { color: var(--color-text); text-decoration: underline; text-underline-offset: 3px; }
 .link-muted { color: var(--color-neutral-700); }
-.hover-red:hover { color: var(--color-accent-700); }
+.hover-ink:hover { background: var(--color-neutral-100); color: var(--color-text); }
 .hover-neutral:hover { background: var(--color-neutral-100); color: var(--color-text); }
-.hover-dim:hover { opacity: 0.85; }
 
 /* Objetivo táctil de 44 px para enlaces sueltos (nav, migas, pie). */
 .tap {
@@ -250,26 +308,31 @@ a:hover {
 }
 
 .num-card { text-decoration: none; background: transparent; color: var(--color-text); }
-.num-card:hover { background: var(--color-action); color: var(--color-bg); }
+/* Los números de emergencia sí son urgencia: hover en rojo. */
+.num-card:hover { background: var(--color-action); color: var(--color-on-action); }
 .num-sub { font-size: var(--text-meta); opacity: 0.8; }
 .num-card:hover .num-sub { opacity: 1; }
 
-/* Etiquetas */
-.chip {
+/* Etiquetas. .chip-red solo para información crítica ("Atiende 24 horas"). */
+.chip,
+.chip-red {
   font-size: var(--text-label);
   padding: 3px 8px;
+  border-radius: var(--radius-sm);
+}
+.chip {
   background: var(--color-neutral-200);
   color: var(--color-neutral-800);
 }
 .chip-red {
-  font-size: var(--text-label);
-  padding: 3px 8px;
   background: var(--color-accent-100);
   color: var(--color-accent-800);
 }
+/* Aviso crítico (datos de ejemplo, "no llames a este número"): por eso va en rojo. */
 .notice {
   font-size: var(--text-meta);
   padding: 10px 14px;
+  border-radius: var(--radius-md);
   background: var(--color-accent-100);
   color: var(--color-accent-800);
 }
@@ -290,10 +353,13 @@ a:hover {
   font: inherit;
   font-size: var(--text-body);
   color: var(--color-text);
+  caret-color: var(--color-text);
   background: var(--color-surface);
-  border: 1px solid var(--color-divider);
-  border-radius: 0;
+  border: var(--borde-control);
+  border-radius: var(--radius-md);
 }
+textarea.f-input,
+.f-area { min-height: 110px; padding: 10px 12px; resize: vertical; line-height: 1.5; }
 select.f-input {
   padding: 0 10px;
 }
@@ -309,15 +375,17 @@ select.f-input {
 .f-check {
   width: 18px;
   height: 18px;
-  accent-color: var(--color-accent);
+  accent-color: var(--color-text);
 }
 
-/* Cuadrículas de 2 px */
+/* Cuadrícula con líneas de 1 px entre celdas (el hueco deja ver el fondo de borde). */
 .grid-rule {
   display: grid;
-  gap: 2px;
-  background: var(--color-divider);
-  border: 2px solid var(--color-divider);
+  gap: 1px;
+  background: var(--color-borde);
+  border: var(--borde);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
 }
 .grid-rule > * {
   background: var(--color-bg);
@@ -331,6 +399,8 @@ select.f-input {
   display: flex;
   align-items: flex-end;
   padding: 10px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
 }
 .ph > span {
   font-family: ui-monospace, Menlo, monospace;
@@ -349,33 +419,133 @@ select.f-input {
   white-space: nowrap;
 }
 
-/* Cabecera: en pantallas angostas el menú se pliega y el botón de emergencia queda siempre a la vista. */
-.site-nav { display: flex; flex-wrap: wrap; gap: 0 16px; font-size: var(--text-meta); }
-.nav-toggle { display: none; }
+/* Cabecera. En escritorio lleva la navegación; en móvil (< 720 px) solo logo y "Llamar 106",
+   y la navegación pasa a la barra inferior. */
+.site-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; font-size: var(--text-meta); }
+.site-nav a[aria-current='page'] { font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
 .call-short { display: none; }
+.selector-tema { width: 44px; justify-content: center; padding: 0; }
+
+/* Barra inferior (móvil). */
+:root {
+  --barra-alto: 58px;
+}
+.barra-inferior { display: none; }
 @media (max-width: 719px) {
-  .nav-toggle { display: inline-flex; }
+  .site-nav { display: none; }
   .call-long { display: none; }
   .call-short { display: inline; }
-  .site-nav {
-    display: none;
-    order: 3;
-    flex-basis: 100%;
-    flex-direction: column;
-    gap: 0;
-    border-top: 1px solid var(--color-divider);
-    margin: 0 calc(clamp(16px, 4vw, 40px) * -1);
-    padding: 0 clamp(16px, 4vw, 40px);
+
+  .barra-inferior {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1000;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+    background: var(--color-bg);
+    border-top: var(--borde);
   }
-  .site-nav[data-open='true'] { display: flex; }
-  .site-nav a {
-    display: flex;
-    align-items: center;
-    min-height: 48px;
-    font-size: var(--text-body);
-    border-bottom: 1px solid var(--color-divider);
-  }
+  /* El final de cada página no queda tapado por la barra. */
+  body { padding-bottom: calc(var(--barra-alto) + env(safe-area-inset-bottom, 0px)); }
 }
+.pestana {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: var(--barra-alto);
+  padding: 6px 2px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--color-neutral-700);
+  font: inherit;
+  font-size: var(--text-label);
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.pestana:hover { color: var(--color-text); }
+.pestana-icono {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 28px;
+  border-radius: 14px;
+}
+.pestana:hover .pestana-icono { background: var(--color-neutral-100); }
+/* Activa: negrita y píldora gris, nunca rojo (el rojo es solo para urgencias). */
+.pestana[aria-current='page'],
+.pestana[aria-expanded='true'] { color: var(--color-text); font-weight: 700; }
+.pestana[aria-current='page'] .pestana-icono,
+.pestana[aria-expanded='true'] .pestana-icono { background: var(--color-neutral-200); }
+.pestana:focus-visible { outline-offset: -4px; }
+
+/* Hoja "Más": se abre desde abajo, sobre un velo. */
+.hoja-velo {
+  position: fixed;
+  inset: 0;
+  z-index: 1090;
+  background: color-mix(in srgb, #000 45%, transparent);
+}
+.hoja {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1100;
+  max-height: 85dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px max(16px, env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  background: var(--color-bg);
+  border-radius: 16px 16px 0 0;
+  box-shadow: var(--shadow-lg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hoja { animation: hoja-entra 220ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .hoja-velo { animation: velo-entra 220ms ease-out; }
+}
+@keyframes hoja-entra { from { transform: translateY(100%); } }
+@keyframes velo-entra { from { opacity: 0; } }
+.hoja-asa { width: 36px; height: 4px; margin: 4px auto 10px; border-radius: 2px; background: var(--color-neutral-300); }
+.hoja-cabecera { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.hoja-cabecera .h-bloque { margin: 0; }
+.hoja-cerrar {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+}
+.hoja-cerrar:hover { background: var(--color-neutral-100); }
+.hoja-lista { border-top: var(--borde); }
+.hoja-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 0 4px;
+  border-bottom: var(--borde);
+  color: var(--color-text);
+  font-size: var(--text-body);
+  text-decoration: none;
+}
+.hoja-item:hover { background: var(--color-neutral-100); color: var(--color-text); }
+.hoja-item[aria-current='page'] { font-weight: 700; }
+.hoja-item-flecha { margin-left: auto; color: var(--color-neutral-600); }
+.hoja-tema { display: flex; flex-direction: column; gap: 8px; padding-top: 16px; }
+/* Grupo de segmentos que ocupa todo el ancho, con opciones del mismo tamaño. */
+.segmentos.segmentos-llenos { width: 100%; }
+.segmentos-llenos .segmento { flex: 1; }
 
 /* En pantallas táctiles, que los enlaces sueltos midan lo mismo que un botón. */
 @media (pointer: coarse) {
@@ -385,3 +555,201 @@ select.f-input {
     min-height: 44px;
   }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Patrones de página. Antes vivían como estilos en línea repetidos.
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* Filas de botones o acciones. */
+.fila { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+/* Título a un lado y acciones o metadatos al otro; se apilan en pantallas angostas. */
+.fila-entre { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px 32px; }
+
+/* Lista o bloque que empieza con una línea separadora. */
+.regla-arriba { border-top: var(--borde); }
+.lista-plana { list-style: none; margin: 0; padding: 0; }
+
+/* Título de bloque dentro de una página (19 px, sin el tracking de los grandes). */
+.h-bloque { font-weight: 700; font-size: 19px; letter-spacing: normal; margin: 0 0 8px; }
+
+/* Grupo de botones conmutables (pestañas de filtro, paginación). El activo lleva aria-pressed o aria-current. */
+.segmentos {
+  display: flex;
+  flex-wrap: wrap;
+  width: fit-content;
+  max-width: 100%;
+  border: var(--borde-control);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.segmento {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-right: var(--borde);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-meta);
+  text-decoration: none;
+  cursor: pointer;
+}
+.segmento:last-child { border-right: 0; }
+.segmento:hover { background: var(--color-neutral-100); color: var(--color-text); }
+.segmento[aria-pressed="true"],
+.segmento[aria-current="page"] { background: var(--color-text); color: var(--color-bg); font-weight: 700; }
+.segmento-cuenta { font-size: var(--text-label); opacity: 0.8; }
+/* Muestra del color de cada tipo de lugar, igual que su marcador en el mapa. */
+.segmento-color { width: 10px; height: 10px; flex: none; border-radius: 2px; box-shadow: 0 0 0 1px var(--color-bg); }
+.segmento-inactivo { color: var(--color-neutral-500); cursor: default; }
+.segmento-inactivo:hover { background: transparent; color: var(--color-neutral-500); }
+
+/* Inicio: portada */
+.portada { padding-top: clamp(32px, 6vw, 72px); padding-bottom: clamp(32px, 6vw, 72px); }
+.portada .split { gap: clamp(32px, 5vw, 64px); }
+.portada .eyebrow { margin: 0 0 20px; }
+.portada .h-hero { line-height: 1.02; margin-bottom: 24px; }
+.portada .lead { max-width: 520px; margin: 0 0 32px; }
+.rotulo {
+  font-size: var(--text-meta);
+  color: var(--color-neutral-700);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin: 0 0 12px;
+}
+
+/* Números de emergencia: el bloque principal del inicio. */
+.grilla-numeros {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--color-borde-control);
+  border: var(--borde-control);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.num-card { display: flex; flex-direction: column; gap: 4px; min-height: 132px; padding: 18px 18px 16px; background: var(--color-bg); }
+.num-numero { font-weight: 700; font-size: clamp(40px, 4.4vw, 60px); line-height: 1; letter-spacing: -0.03em; }
+.num-nombre { font-weight: 700; font-size: var(--text-body); margin-top: auto; }
+
+/* Pasos numerados ("Cómo funciona"). El número es decorativo: el orden ya lo da <ol>. */
+.pasos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 0 24px;
+}
+.paso { padding: 20px 0 8px; }
+.paso-numero { display: block; font-weight: 700; font-size: 44px; line-height: 1; color: var(--color-neutral-600); margin-bottom: 16px; }
+.paso-titulo { font-weight: 700; font-size: 19px; margin-bottom: 6px; }
+.paso-texto { margin: 0; color: var(--color-neutral-800); }
+
+/* Banda final invertida (registro de instituciones). */
+.banda-invertida { background: var(--color-text); color: var(--color-bg); }
+.banda-invertida .container { padding-top: clamp(48px, 7vw, 96px); padding-bottom: clamp(48px, 7vw, 96px); }
+.banda-invertida .split { gap: 32px; }
+.titulo-banda { font-size: clamp(36px, 5.5vw, 72px); line-height: 1; letter-spacing: -0.03em; margin: 0; text-wrap: balance; }
+.banda-acciones { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.banda-acciones p { font-size: 17px; margin: 0; max-width: 440px; }
+
+/* Guía de primeros auxilios */
+.guia { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 40px 56px; }
+.guia-principal { flex: 3 1 560px; min-width: 0; }
+.guia-lateral { flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
+.guia-subtitulo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 12px 0 28px; }
+.guia-subtitulo p { font-size: 18px; margin: 0; color: var(--color-neutral-800); }
+.guia-video { aspect-ratio: 16 / 9; border: var(--borde); margin-bottom: 8px; }
+.h-guia { font-size: clamp(26px, 3vw, 36px); letter-spacing: -0.02em; margin: 40px 0 20px; }
+.pasos-guia {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 24px;
+  padding-top: 20px;
+}
+.paso-guia { display: flex; flex-direction: column; gap: 12px; }
+.paso-guia .ph { aspect-ratio: 4 / 3; }
+.paso-guia-texto { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 8px; line-height: 1.5; }
+.paso-guia-texto .paso-numero { font-size: 28px; margin: 0; }
+/* Caja de "cuándo llamar": es urgencia, por eso el borde rojo. */
+.caja-urgencia { border: 2px solid var(--color-accent); border-radius: var(--radius-lg); padding: 20px; }
+.caja-urgencia p { margin: 0 0 16px; }
+.caja-urgencia .b { display: flex; justify-content: center; }
+.lista-evita { margin: 0; padding: 0 0 0 18px; line-height: 1.5; display: flex; flex-direction: column; gap: 6px; }
+.nota-referencial { margin: 0; padding-top: 14px; border-top: var(--borde); }
+.nav-guias { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 48px; padding-top: 16px; border-top: var(--borde); }
+.nav-guias a { display: flex; flex-direction: column; gap: 2px; min-height: 44px; }
+.nav-guias a:last-child { text-align: right; }
+.nav-guias-titulo { font-weight: 700; }
+
+/* Formulario de registro */
+.formulario { display: flex; flex-direction: column; gap: 28px; }
+.grupo-campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 20px 0 0;
+  border: 0;
+  border-top: var(--borde);
+}
+.grupo-opciones { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; border: 0; }
+.leyenda { font-weight: 700; font-size: 19px; padding: 0 12px 0 0; }
+.grupo-opciones .leyenda { padding: 0; margin-bottom: 8px; }
+.campo-ancho { grid-column: 1 / -1; }
+/* Casilla o radio con su texto: toda la fila es el objetivo táctil (44 px). */
+.opcion { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+.opcion-larga { align-items: flex-start; }
+.opcion-larga .f-check { margin-top: 3px; flex: none; }
+.opcion-al-final { align-self: end; }
+.f-error-opcion { display: block; margin-left: 28px; }
+.resumen-errores { padding: 12px 14px; outline-offset: 2px; }
+.resumen-errores strong { display: block; margin-bottom: 6px; }
+.resumen-errores ul { margin: 0; padding-left: 18px; }
+.resumen-errores a { color: inherit; }
+.confirmacion { border: var(--borde); border-radius: var(--radius-lg); padding: clamp(24px, 4vw, 40px); }
+.confirmacion .eyebrow { margin: 0 0 12px; }
+.confirmacion-titulo { font-weight: 700; font-size: clamp(28px, 3.4vw, 40px); line-height: 1.1; margin-bottom: 12px; }
+.confirmacion .prose { margin: 0 0 24px; color: var(--color-neutral-800); }
+.formulario-envio { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+
+/* Indicación sobre el mapa en pantallas táctiles: el mapa se mueve con dos dedos. */
+.map-aviso {
+  position: absolute;
+  inset: 0;
+  z-index: 1002;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: color-mix(in srgb, var(--color-text) 55%, transparent);
+  color: var(--color-bg);
+  font-weight: 700;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+}
+.map-aviso[data-visible="true"] { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .map-aviso { transition: opacity 150ms ease; }
+}
+
+/* Estados de carga de datos (components/EstadoCarga.tsx). */
+.estado-carga { display: flex; flex-direction: column; }
+.esqueleto-fila { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 10px; padding: 16px 0; border-bottom: var(--borde); }
+.esqueleto-num { width: 32px; height: 32px; margin: 6px; }
+.esqueleto-textos { display: flex; flex-direction: column; gap: 10px; padding-top: 8px; }
+.esqueleto { display: block; border-radius: var(--radius-sm); background: var(--color-neutral-200); }
+.esqueleto-linea { height: 14px; width: 80%; }
+.esqueleto-corta { width: 50%; }
+@media (prefers-reduced-motion: no-preference) {
+  .esqueleto { animation: esqueleto-pulso 1.2s ease-in-out infinite alternate; }
+}
+@keyframes esqueleto-pulso { to { opacity: 0.5; } }
+.estado-vacio,
+.estado-error { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 20px 0; }
+.estado-vacio p,
+.estado-error p { margin: 0; }
+.estado-titulo { font-weight: 700; font-size: var(--text-body); }

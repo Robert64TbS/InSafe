@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState } from 'react';
 import { PhoneIcon } from './Icons';
+import { SelectorTema } from './SelectorTema';
 
 const NAV: { label: string; href: string; active: (p: string) => boolean }[] = [
   { label: 'Cerca de ti', href: '/#cerca', active: (p) => p === '/' },
@@ -15,27 +15,16 @@ const NAV: { label: string; href: string; active: (p: string) => boolean }[] = [
 
 export function Header() {
   const pathname = usePathname();
-  // El menú móvil se recuerda junto con la ruta donde se abrió: al navegar deja de coincidir y se cierra solo.
-  const [openAt, setOpenAt] = useState<string | null>(null);
-  const open = openAt === pathname;
 
   return (
-    <header style={{ position: 'sticky', top: 0, zIndex: 1000, background: 'var(--color-bg)', borderBottom: '2px solid var(--color-divider)' }}>
+    <header style={{ position: 'sticky', top: 0, zIndex: 1000, background: 'var(--color-bg)', borderBottom: 'var(--borde)' }}>
       <div className="container" style={{ paddingTop: 12, paddingBottom: 12, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px 24px' }}>
-        <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 10, marginRight: 'auto', textDecoration: 'none', color: 'var(--color-text)', fontWeight: 800, fontSize: 19, letterSpacing: '-0.01em' }}>
-          <span style={{ width: 18, height: 18, background: 'var(--color-accent)', display: 'block' }} />
+        <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 44, marginRight: 'auto', textDecoration: 'none', color: 'var(--color-text)', fontWeight: 700, fontSize: 19, letterSpacing: '-0.01em' }}>
+          <span style={{ width: 18, height: 18, background: 'var(--color-accent)', borderRadius: 'var(--radius-sm)', display: 'block' }} />
           <span>InSafe</span>
         </Link>
-        <button
-          type="button"
-          className="b b-md b-line nav-toggle"
-          aria-expanded={open}
-          aria-controls="site-nav"
-          onClick={() => setOpenAt(open ? null : pathname)}
-        >
-          {open ? 'Cerrar' : 'Menú'}
-        </button>
-        <nav id="site-nav" aria-label="Principal" className="site-nav" data-open={open}>
+        {/* En móvil esta navegación se oculta: la reemplaza <BarraInferior />. */}
+        <nav aria-label="Principal" className="site-nav">
           {NAV.map((n) => {
             const on = n.active(pathname);
             return (
@@ -44,12 +33,12 @@ export function Header() {
                 href={n.href}
                 aria-current={on ? 'page' : undefined}
                 className="link-ink tap"
-                style={{ color: on ? 'var(--color-accent-700)' : undefined, fontWeight: on ? 800 : 400 }}
               >
                 {n.label}
               </Link>
             );
           })}
+          <SelectorTema />
         </nav>
         <a href="tel:106" className="b b-md b-red">
           <PhoneIcon />

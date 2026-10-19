@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
-import type { LayerGroup, Map as LeafletMap } from 'leaflet';
+import type { LayerGroup, Map as LeafletMap, Marker } from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import type { LatLon } from '@/lib/types';
 import { CrosshairIcon, MapPinnedIcon, MaximizeIcon, MinimizeIcon } from './Icons';
@@ -42,6 +42,13 @@ const subscribeFullscreen = (cb: () => void) => {
 const TILE_URL = process.env.NEXT_PUBLIC_TILE_URL || 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
 const TILE_ATTRIBUTION = process.env.NEXT_PUBLIC_TILE_ATTRIBUTION || '© OpenStreetMap © CARTO';
 
+// Leaflet crea el elemento del marcador cuando el mapa ya tiene vista (puede ser después de addTo): se etiqueta al aparecer.
+const etiquetar = (m: Marker, etiqueta: string) => m.on('add', () => m.getElement()?.setAttribute('aria-label', etiqueta));
+
+const reducirMovimiento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+// En pantallas táctiles el mapa se mueve con dos dedos: con uno, el gesto sigue siendo el scroll de la página.
+const esTactil = () => window.matchMedia('(pointer: coarse)').matches;
+
 export function MapView({ markers, user, fitKey, onSelect, label, style }: Props) {
   const elRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LeafletMap | null>(null);
@@ -50,7 +57,9 @@ export function MapView({ markers, user, fitKey, onSelect, label, style }: Props
   const fittedRef = useRef<string | null>(null);
   const onSelectRef = useRef(onSelect);
   const boxRef = useRef<HTMLDivElement>(null);
+  const tactilRef = useRef(false);
   const [ready, setReady] = useState(false);
+  const [avisoDosDedos, setAvisoDosDedos] = useState(false);
   const { locate, status } = useLocation();
   const canFullscreen = useSyncExternalStore(noSubscribe, () => document.fullscreenEnabled, () => false);
   const isFullscreen = useSyncExternalStore(subscribeFullscreen, () => !!document.fullscreenElement, () => false);
@@ -62,11 +71,31 @@ export function MapView({ markers, user, fitKey, onSelect, label, style }: Props
   // Crear el mapa una sola vez (Leaflet necesita `window`, por eso se importa aquí).
   useEffect(() => {
     let cancelled = false;
+    let ocultarAviso: ReturnType<typeof setTimeout> | undefined;
+    const el = elRef.current;
+    // Un dedo sobre el mapa no lo mueve (deja hacer scroll); se avisa cómo moverlo. Dos dedos: mover y hacer zoom.
+    const alTocar = (e: TouchEvent) => {
+      if (!tactilRef.current || mapRef.current?.dragging.enabled()) return;
+      clearTimeout(ocultarAviso);
+      if (e.touches.length > 1) return setAvisoDosDedos(false);
+      setAvisoDosDedos(true);
+      ocultarAviso = setTimeout(() => setAvisoDosDedos(false), 1500);
+    };
+    el?.addEventListener('touchstart', alTocar, { passive: true });
     (async () => {
       const L = (await import('leaflet')).default;
       if (cancelled || !elRef.current || mapRef.current) return;
       libRef.current = L;
-      const map = L.map(elRef.current, { scrollWheelZoom: false });
+      const tactil = esTactil();
+      const quieto = reducirMovimiento();
+      tactilRef.current = tactil;
+      const map = L.map(elRef.current, {
+        scrollWheelZoom: false,
+        dragging: !tactil,
+        zoomAnimation: !quieto,
+        fadeAnimation: !quieto,
+        markerZoomAnimation: !quieto
+      });
       L.tileLayer(TILE_URL, { subdomains: 'abcd', maxZoom: 19, attribution: TILE_ATTRIBUTION }).addTo(map);
       layerRef.current = L.layerGroup().addTo(map);
       mapRef.current = map;
@@ -75,6 +104,8 @@ export function MapView({ markers, user, fitKey, onSelect, label, style }: Props
     })();
     return () => {
       cancelled = true;
+      clearTimeout(ocultarAviso);
+      el?.removeEventListener('touchstart', alTocar);
       mapRef.current?.remove();
       mapRef.current = null;
       layerRef.current = null;
@@ -96,11 +127,14 @@ export function MapView({ markers, user, fitKey, onSelect, label, style }: Props
         className: '',
         iconSize: [32, 32],
         iconAnchor: [16, 16],
-        html: `<div style="width:32px;height:32px;display:grid;place-items:center;box-sizing:border-box;background:${k.sel ? 'var(--color-action)' : (k.color?.bg ?? 'var(--color-text)')};color:${k.sel ? 'var(--color-bg)' : (k.color?.fg ?? 'var(--color-bg)')};border:2px solid var(--color-text);font:800 14px/1 var(--font-body),sans-serif">${k.n}</div>`
+        html: `<div style="width:32px;height:32px;display:grid;place-items:center;box-sizing:border-box;background:${k.sel ? 'var(--color-text)' : (k.color?.bg ?? 'var(--color-text)')};color:${k.sel ? 'var(--color-bg)' : (k.color?.fg ?? 'var(--color-bg)')};border:2px solid var(--color-text);border-radius:var(--radius-sm);${k.sel ? 'box-shadow:0 0 0 2px var(--color-bg),0 0 0 4px var(--color-text);' : ''}font:700 14px/1 var(--font-body),sans-serif">${k.n}</div>`
       });
-      const mk = L.marker([k.lat, k.lon], { icon, zIndexOffset: k.sel ? 1000 : 0 }).addTo(layer);
-      mk.bindTooltip(k.name, { direction: 'top', offset: [0, -14] });
       const id = k.id;
+      // Solo los marcadores que hacen algo al pulsarlos entran en el orden de tabulación.
+      const mk = L.marker([k.lat, k.lon], { icon, zIndexOffset: k.sel ? 1000 : 0, keyboard: !!id });
+      // Sin esto, un lector de pantalla solo anuncia el número ("1, botón").
+      etiquetar(mk, id ? `${k.name}, número ${k.n} de la lista. ${k.sel ? 'Resaltado' : 'Resaltar en la lista'}` : k.name);
+      mk.addTo(layer).bindTooltip(k.name, { direction: 'top', offset: [0, -14] });
       if (id) mk.on('click', () => onSelectRef.current?.(id));
       pts.push([k.lat, k.lon]);
     });
@@ -109,20 +143,30 @@ export function MapView({ markers, user, fitKey, onSelect, label, style }: Props
         className: '',
         iconSize: [20, 20],
         iconAnchor: [10, 10],
-        html: '<div style="width:20px;height:20px;box-sizing:border-box;background:var(--color-accent);border:3px solid var(--color-bg);box-shadow:0 0 0 2px var(--color-accent)"></div>'
+        // Círculo (los lugares son cuadrados): se distingue por forma, no por color.
+        html: '<div style="width:20px;height:20px;box-sizing:border-box;border-radius:50%;background:var(--color-text);border:3px solid var(--color-bg);box-shadow:0 0 0 2px var(--color-text)"></div>'
       });
-      L.marker([user.lat, user.lon], { icon, zIndexOffset: 2000 }).bindTooltip('Tú estás aquí', { direction: 'top', offset: [0, -10] }).addTo(layer);
+      const yo = L.marker([user.lat, user.lon], { icon, zIndexOffset: 2000, keyboard: false });
+      etiquetar(yo, 'Tu ubicación');
+      yo.addTo(layer).bindTooltip('Tú estás aquí', { direction: 'top', offset: [0, -10] });
       pts.push([user.lat, user.lon]);
     }
     if (fittedRef.current !== fitKey && pts.length) {
       fittedRef.current = fitKey;
-      if (pts.length > 1) map.fitBounds(pts, { padding: [36, 36], maxZoom: 16 });
-      else map.setView(pts[0], 16);
+      const animate = !reducirMovimiento();
+      if (pts.length > 1) map.fitBounds(pts, { padding: [36, 36], maxZoom: 16, animate });
+      else map.setView(pts[0], 16, { animate });
     }
   }, [ready, markers, user, fitKey]);
 
   // Al entrar o salir de pantalla completa el contenedor cambia de tamaño: Leaflet necesita recalcularlo.
+  // En pantalla completa no hay página que desplazar, así que en táctil se puede mover el mapa con un dedo.
   useEffect(() => {
+    const map = mapRef.current;
+    if (map && tactilRef.current) {
+      if (isFullscreen) map.dragging.enable();
+      else map.dragging.disable();
+    }
     const t = setTimeout(() => mapRef.current?.invalidateSize(), 100);
     return () => clearTimeout(t);
   }, [isFullscreen]);
@@ -132,14 +176,17 @@ export function MapView({ markers, user, fitKey, onSelect, label, style }: Props
   const locateMe = () => {
     locate();
     const map = mapRef.current;
-    if (map && user) map.flyTo([user.lat, user.lon], Math.max(map.getZoom(), 15));
+    if (!map || !user) return;
+    const zoom = Math.max(map.getZoom(), 15);
+    if (reducirMovimiento()) map.setView([user.lat, user.lon], zoom, { animate: false });
+    else map.flyTo([user.lat, user.lon], zoom);
   };
   const fitAll = () => {
     const map = mapRef.current;
     if (!map) return;
     const pts: [number, number][] = markers.map((k) => [k.lat, k.lon]);
     if (user) pts.push([user.lat, user.lon]);
-    if (pts.length > 1) map.fitBounds(pts, { padding: [36, 36], maxZoom: 16 });
+    if (pts.length > 1) map.fitBounds(pts, { padding: [36, 36], maxZoom: 16, animate: !reducirMovimiento() });
   };
   const toggleFullscreen = () => {
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
@@ -151,6 +198,9 @@ export function MapView({ markers, user, fitKey, onSelect, label, style }: Props
     <div style={{ position: 'relative', width: '100%', ...style }}>
       <div ref={boxRef} className="map-box">
         <div ref={elRef} role="region" aria-label={label} className="map-canvas" />
+        <div className="map-aviso" data-visible={avisoDosDedos} aria-hidden>
+          Usa dos dedos para mover el mapa
+        </div>
         <div className="map-ctl">
           {user && (
             <button

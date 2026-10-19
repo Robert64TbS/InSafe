@@ -29,66 +29,66 @@ export default async function GuiaPage({ params }: PageProps<'/primeros-auxilios
   return (
     <Section>
       <Breadcrumbs items={[{ label: 'Primeros auxilios', href: '/primeros-auxilios' }, { label: g.title }]} />
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '40px 56px', alignItems: 'flex-start' }}>
-        <div style={{ flex: '3 1 560px', minWidth: 0 }}>
-          <h1 className="h-page" style={{ margin: '0 0 12px' }}>{g.title}</h1>
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 12px', marginBottom: 28 }}>
+      <div className="guia">
+        <div className="guia-principal">
+          <h1 className="h-page">{g.title}</h1>
+          <div className="guia-subtitulo">
             <span className="chip">{g.catLabel}</span>
-            <p style={{ fontSize: 18, margin: 0, color: 'var(--color-neutral-800)' }}>{g.sub}</p>
+            <p>{g.sub}</p>
           </div>
           {SHOW_MEDIA_PLACEHOLDERS && (
-            <div className="ph" style={{ aspectRatio: '16/9', border: '2px solid var(--color-text)', marginBottom: 8 }}>
+            <div className="ph guia-video">
               <span>Video en preparación · {g.title}</span>
             </div>
           )}
-          <h2 style={{ fontSize: 'clamp(26px,3vw,36px)', letterSpacing: '-0.02em', margin: '40px 0 20px' }}>Paso a paso</h2>
-          <ol style={{ listStyle: 'none', margin: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,220px),1fr))', gap: 24, borderTop: '2px solid var(--color-text)', padding: '20px 0 0' }}>
+          <h2 className="h-guia">Paso a paso</h2>
+          <ol className="lista-plana pasos-guia regla-arriba">
             {g.steps.map((text, i) => (
-              <li key={i} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <li key={i} className="paso-guia">
                 {SHOW_MEDIA_PLACEHOLDERS && (
-                  <div className="ph" style={{ aspectRatio: '4/3' }}>
+                  <div className="ph">
                     <span>Ilustración en preparación · paso {i + 1}</span>
                   </div>
                 )}
-                <div style={{ display: 'grid', gridTemplateColumns: '40px minmax(0,1fr)', gap: 8 }}>
-                  <span aria-hidden style={{ fontWeight: 800, fontSize: 28, lineHeight: 1, color: 'var(--color-accent)' }}>{i + 1}</span>
-                  <span style={{ fontSize: 'var(--text-body)', lineHeight: 1.5 }}>{text}</span>
+                <div className="paso-guia-texto">
+                  <span aria-hidden className="paso-numero">{i + 1}</span>
+                  <span>{text}</span>
                 </div>
               </li>
             ))}
           </ol>
         </div>
-        <aside aria-label="Cuándo pedir ayuda" className="sticky-md" style={{ flex: '1 1 280px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 24 }}>
-          <div style={{ border: '2px solid var(--color-accent)', padding: 20 }}>
-            <h2 style={{ fontWeight: 800, fontSize: 19, margin: '0 0 8px', letterSpacing: 'normal' }}>{pet ? 'Ve al veterinario si…' : 'Llama al 106 si…'}</h2>
-            <p style={{ margin: '0 0 16px', fontSize: 'var(--text-body)' }}>{g.call}</p>
+        <aside aria-label="Cuándo pedir ayuda" className="guia-lateral sticky-md">
+          <div className="caja-urgencia">
+            <h2 className="h-bloque">{pet ? 'Ve al veterinario si…' : 'Llama al 106 si…'}</h2>
+            <p>{g.call}</p>
             {pet ? (
-              <Link href="/mascotas" className="b b-lg b-red" style={{ display: 'flex' }}>Ver veterinarias cerca</Link>
+              <Link href="/mascotas" className="b b-lg b-red">Ver veterinarias cerca</Link>
             ) : (
-              <a href="tel:106" className="b b-lg b-red" style={{ display: 'flex' }}>Llamar al 106</a>
+              <a href="tel:106" className="b b-lg b-red">Llamar al 106</a>
             )}
           </div>
-          <div style={{ borderTop: '2px solid var(--color-text)', paddingTop: 16 }}>
-            <h2 style={{ fontWeight: 800, fontSize: 17, margin: '0 0 10px', letterSpacing: 'normal' }}>Evita</h2>
-            <ul style={{ margin: 0, padding: '0 0 0 18px', fontSize: 'var(--text-body)', lineHeight: 1.5, display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <div className="regla-arriba" style={{ paddingTop: 16 }}>
+            <h2 className="h-bloque">Evita</h2>
+            <ul className="lista-evita">
               {g.dont.map((d, i) => (
                 <li key={i}>{d}</li>
               ))}
             </ul>
           </div>
-          <p className="muted meta" style={{ margin: 0, borderTop: '1px solid var(--color-divider)', paddingTop: 14 }}>
+          <p className="muted meta nota-referencial">
             Contenido referencial: todavía no lo ha validado {pet ? 'un médico veterinario' : 'un profesional de la salud'}. No reemplaza una capacitación ni la atención profesional.
           </p>
         </aside>
       </div>
-      <nav aria-label="Otras guías" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 12, marginTop: 48, borderTop: '2px solid var(--color-divider)', paddingTop: 16 }}>
-        <Link href={prev.href} className="link-ink" style={{ display: 'flex', flexDirection: 'column', gap: 2, minHeight: 44 }}>
+      <nav aria-label="Otras guías" className="nav-guias">
+        <Link href={prev.href} className="link-ink">
           <span className="muted meta">← Anterior</span>
-          <span style={{ fontWeight: 800, fontSize: 'var(--text-body)' }}>{prev.title}</span>
+          <span className="nav-guias-titulo">{prev.title}</span>
         </Link>
-        <Link href={next.href} className="link-ink" style={{ display: 'flex', flexDirection: 'column', gap: 2, minHeight: 44, textAlign: 'right' }}>
+        <Link href={next.href} className="link-ink">
           <span className="muted meta">Siguiente →</span>
-          <span style={{ fontWeight: 800, fontSize: 'var(--text-body)' }}>{next.title}</span>
+          <span className="nav-guias-titulo">{next.title}</span>
         </Link>
       </nav>
     </Section>
