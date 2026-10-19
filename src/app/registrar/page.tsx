@@ -24,10 +24,10 @@ export default function RegistrarPage() {
           <p className="prose" style={{ margin: '0 0 32px', maxWidth: 440, color: 'var(--color-neutral-800)' }}>
             Si representas a una institución o conoces una que falta, envíanos sus datos. Publicar es gratuito.
           </p>
-          <ol style={{ listStyle: 'none', margin: 0, padding: 0, borderTop: '2px solid var(--color-text)' }}>
+          <ol style={{ listStyle: 'none', margin: 0, padding: 0, borderTop: 'var(--borde)' }}>
             {STEPS.map(([n, title, text]) => (
-              <li key={n} style={{ display: 'grid', gridTemplateColumns: '48px minmax(0,1fr)', gap: 12, padding: '16px 0', borderBottom: '1px solid var(--color-divider)' }}>
-                <span aria-hidden style={{ fontWeight: 800, fontSize: 24, color: 'var(--color-accent)' }}>{n}</span>
+              <li key={n} style={{ display: 'grid', gridTemplateColumns: '48px minmax(0,1fr)', gap: 12, padding: '16px 0', borderBottom: 'var(--borde)' }}>
+                <span aria-hidden style={{ fontWeight: 700, fontSize: 24, color: 'var(--color-neutral-600)' }}>{n}</span>
                 <span>
                   <strong style={{ display: 'block', fontSize: 'var(--text-body)', marginBottom: 2 }}>{title}</strong>
                   <span className="muted meta">{text}</span>

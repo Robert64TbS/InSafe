@@ -1,5 +1,6 @@
-import { SEGUROS, SERVICIOS, SHOW_DATA_NOTICE, TYPES } from '@/data/content';
+import { SEGUROS, SERVICIOS, TYPES } from '@/data/content';
 import { fmt, hav, routeUrl, telOf } from './format';
+import { hrefFicha } from './ids';
 import type { Place } from './types';
 
 export interface Detail {
@@ -21,11 +22,11 @@ export function buildDetail(p: Place): Detail {
     rows: [
       { k: 'Dirección', v: p.address },
       { k: 'Ubicación', v: `${p.city}, ${p.dept}` },
-      { k: 'Horario', v: p.open24 ? 'Lunes a domingo, 24 horas' : 'Lunes a sábado, 8:00 a. m. – 8:00 p. m.' },
+      // No se inventa un horario: si no atiende 24 horas, el dato real aún no lo tenemos.
+      { k: 'Horario', v: p.open24 ? 'Lunes a domingo, 24 horas' : 'Sin horario registrado. Llama antes de ir.' },
       { k: 'Teléfono', v: p.phone },
       { k: 'Servicios', v: SERVICIOS[p.type] },
-      // Mientras los datos sean de ejemplo no hay verificación real que mostrar.
-      { k: 'Verificado', v: SHOW_DATA_NOTICE ? 'Sin verificar (dato de ejemplo)' : p.verified }
+      { k: 'Verificado', v: p.fuente === 'ejemplo' ? 'Sin verificar (dato de ejemplo)' : p.verified || 'Sin verificar' }
     ]
   };
 }
@@ -43,5 +44,5 @@ export function nearbyOf(p: Place, pool: Place[]): NearbyItem[] {
     .map((x) => ({ ...x, dd: hav(p, x) }))
     .sort((a, b) => a.dd - b.dd)
     .slice(0, 4)
-    .map((x) => ({ name: x.name, typeLabel: TYPES[x.type], dist: fmt(x.dd), href: '/institucion/' + x.id }));
+    .map((x) => ({ name: x.name, typeLabel: TYPES[x.type], dist: fmt(x.dd), href: hrefFicha(x.id) }));
 }

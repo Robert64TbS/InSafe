@@ -9,7 +9,7 @@ export function LocateAndGoButton() {
   return (
     <button
       type="button"
-      className="b b-lg b-red"
+      className="b b-lg b-dark"
       onClick={() => {
         locate();
         document.getElementById('cerca')?.scrollIntoView({ behavior: scrollBehavior() });

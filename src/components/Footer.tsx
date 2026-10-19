@@ -5,11 +5,11 @@ const col = { display: 'flex', flexDirection: 'column', fontSize: 'var(--text-me
 
 export function Footer() {
   return (
-    <footer style={{ borderTop: '2px solid var(--color-divider)' }}>
+    <footer style={{ borderTop: 'var(--borde)' }}>
       <div className="container" style={{ paddingTop: 'clamp(32px,5vw,48px)', paddingBottom: 24, display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,180px),1fr))', gap: 32 }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontWeight: 800, fontSize: 18 }}>
-            <span style={{ width: 16, height: 16, background: 'var(--color-accent)', display: 'block' }} />
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontWeight: 700, fontSize: 18 }}>
+            <span style={{ width: 16, height: 16, background: 'var(--color-accent)', borderRadius: 'var(--radius-sm)', display: 'block' }} />
             <span>InSafe</span>
           </div>
           <span className="muted meta" style={{ maxWidth: 240 }}>Directorio de servicios de emergencia del Perú.</span>
@@ -32,7 +32,7 @@ export function Footer() {
           <Link href="/aviso-legal" className="link-ink tap-coarse">Aviso legal</Link>
         </div>
       </div>
-      <div className="container muted meta" style={{ paddingTop: 16, paddingBottom: 32, display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 8, borderTop: '1px solid var(--color-divider)' }}>
+      <div className="container muted meta" style={{ paddingTop: 16, paddingBottom: 32, display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 8, borderTop: 'var(--borde)' }}>
         <span>InSafe · Versión de prueba</span>
         <span>Mapa © colaboradores de OpenStreetMap · © CARTO</span>
       </div>

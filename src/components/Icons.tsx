@@ -80,3 +80,110 @@ export function PlayIcon({ size = 28 }: { size?: number }) {
     </svg>
   );
 }
+
+export function SolIcon({ size = 18, ...p }: { size?: number } & SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} width={size} height={size} strokeWidth={2} {...p}>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+    </svg>
+  );
+}
+
+export function LunaIcon({ size = 18, ...p }: { size?: number } & SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} width={size} height={size} strokeWidth={2} {...p}>
+      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+    </svg>
+  );
+}
+
+/** Medio círculo relleno: el tema sigue al del sistema. */
+export function AutoTemaIcon({ size = 18, ...p }: { size?: number } & SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} width={size} height={size} strokeWidth={2} {...p}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" />
+    </svg>
+  );
+}
+
+/* Íconos de la barra inferior y de la hoja "Más". Trazo 2, como el resto. */
+export function UbicacionIcon({ size = 22, ...p }: { size?: number } & SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} width={size} height={size} strokeWidth={2} {...p}>
+      <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+      <circle cx="12" cy="10" r="3" />
+    </svg>
+  );
+}
+
+export function BuscarIcon({ size = 22, ...p }: { size?: number } & SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} width={size} height={size} strokeWidth={2} {...p}>
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.5-3.5" />
+    </svg>
+  );
+}
+
+export function AuxiliosIcon({ size = 22, ...p }: { size?: number } & SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} width={size} height={size} strokeWidth={2} {...p}>
+      <rect x="3" y="3" width="18" height="18" rx="4" />
+      <path d="M12 8v8M8 12h8" />
+    </svg>
+  );
+}
+
+export function MenuIcon({ size = 22, ...p }: { size?: number } & SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} width={size} height={size} strokeWidth={2} {...p}>
+      <path d="M4 6h16M4 12h16M4 18h16" />
+    </svg>
+  );
+}
+
+export function CerrarIcon({ size = 20, ...p }: { size?: number } & SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} width={size} height={size} strokeWidth={2} {...p}>
+      <path d="M18 6 6 18M6 6l12 12" />
+    </svg>
+  );
+}
+
+export function HuellaIcon({ size = 20, ...p }: { size?: number } & SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} width={size} height={size} strokeWidth={2} {...p}>
+      <circle cx="11" cy="4" r="2" />
+      <circle cx="18" cy="8" r="2" />
+      <circle cx="20" cy="16" r="2" />
+      <path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z" />
+    </svg>
+  );
+}
+
+export function MasIcon({ size = 20, ...p }: { size?: number } & SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} width={size} height={size} strokeWidth={2} {...p}>
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  );
+}
+
+export function DocumentoIcon({ size = 20, ...p }: { size?: number } & SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} width={size} height={size} strokeWidth={2} {...p}>
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+      <path d="M14 2v6h6M8 13h8M8 17h5" />
+    </svg>
+  );
+}
+
+export function SiguienteIcon({ size = 18, ...p }: { size?: number } & SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} width={size} height={size} strokeWidth={2} {...p}>
+      <path d="m9 18 6-6-6-6" />
+    </svg>
+  );
+}

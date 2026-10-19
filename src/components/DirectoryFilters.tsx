@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { DEPTS, TYPES } from '@/data/content';
+import { TYPES } from '@/data/content';
 
 export interface DirFilters {
   q: string;
@@ -13,13 +13,15 @@ export interface DirFilters {
 
 const keyOf = (f: DirFilters) => JSON.stringify([f.q, f.depto, f.tipo, f.h24]);
 
-const DEPT_NAMES = DEPTS.map((d) => d[0]).sort((a, b) => a.localeCompare(b, 'es'));
 
-export function DirectoryFilters({ initial }: { initial: DirFilters }) {
+/** `departamentos`: los que tienen datos publicados (del índice). Mientras carga llega vacío. */
+export function DirectoryFilters({ initial, departamentos }: { initial: DirFilters; departamentos: string[] }) {
   const router = useRouter();
   const pathname = usePathname();
   const [f, setF] = useState(initial);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Si la URL trae un departamento que aún no está en la lista (cargando o sin datos), se conserva como opción.
+  const opcionesDepto = f.depto && !departamentos.includes(f.depto) ? [f.depto, ...departamentos] : departamentos;
 
   // Si la URL cambia por otra vía (p. ej. el botón "atrás"), reflejarlo en los campos.
   // Los cambios que empujamos nosotros mismos no se vuelven a copiar, para no pisar lo que el usuario sigue escribiendo.
@@ -72,7 +74,7 @@ export function DirectoryFilters({ initial }: { initial: DirFilters }) {
         <span>Departamento</span>
         <select name="depto" value={f.depto} onChange={(e) => update({ depto: e.target.value })} className="f-input" style={{ background: 'var(--color-bg)' }}>
           <option value="">Todo el Perú</option>
-          {DEPT_NAMES.map((d) => (
+          {opcionesDepto.map((d) => (
             <option key={d} value={d}>{d}</option>
           ))}
         </select>
