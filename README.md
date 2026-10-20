@@ -92,7 +92,7 @@ public/datos/
 
 - **`ejemplo`** (por defecto): `lib/directorioEjemplo.ts`, 132 lugares inventados alrededor de 12 capitales, con semilla fija. Lejos de esas capitales, "Cerca de ti" muestra el estado vacío.
 - **`renipress`**: hospitales, clínicas, policlínicos y postas reales del [RENIPRESS de SUSALUD](https://www.datosabiertos.gob.pe/dataset/registro-nacional-de-entidades-prestadoras-de-servicios-de-salud-renipress) (CSV mensual, licencia ODC-BY: hay que citar "Fuente: SUSALUD, RENIPRESS").
-  1. `npm run datos:descargar` baja el CSV más reciente a `datos-crudos/renipress/` (ignorada por git).
+  1. `npm run datos:descargar` baja el CSV más reciente a `datos-crudos/renipress/` (ignorada por git). Si no hay ninguno, `npm run datos` lo descarga solo: así funciona el build de Vercel, que parte del repo sin esa carpeta.
   2. Con `DATOS_FUENTE=renipress` en `.env`, `npm run datos` (o `dev` / `build`) lo convierte con `lib/renipress.ts`:
      - Solo establecimientos **activos** que atienden pacientes, con coordenadas dentro del Perú. Se descartan consultorios, laboratorios, odontología, ópticas, traslados, etc.
      - Tipo: postas → `posta`; centros de salud y policlínicos → `policlinico`; centros con camas, hospitales e institutos públicos → `hospital`; privados → `clinica`.
