@@ -272,29 +272,30 @@ export const DEPTS: [string, string, number, number, string][] = [
   ["Áncash", "Huaraz", -9.5278, -77.5278, "043"],
   ["San Martín", "Tarapoto", -6.4825, -76.3733, "042"],
 ];
-export const SEGUROS: Record<PlaceType, string[]> = {
-  hospital: ["SIS", "EsSalud"],
-  clinica: ["Privado", "EPS"],
-  policlinico: ["EsSalud"],
-  posta: ["SIS"],
-  bomberos: [],
-  comisaria: [],
-  farmacia: [],
-  veterinaria: [],
-};
-export const SERVICIOS: Record<PlaceType, string> = {
-  hospital: "Emergencia, hospitalización, cirugía, pediatría, ginecología",
-  clinica: "Emergencia, consulta externa, laboratorio, imágenes",
-  policlinico: "Medicina general, odontología, laboratorio",
-  posta: "Medicina general, vacunación, control prenatal",
-  bomberos: "Incendios, rescate, emergencias médicas, materiales peligrosos",
-  comisaria: "Denuncias, patrullaje, auxilio",
-  farmacia: "Venta de medicamentos, toma de presión",
-  veterinaria: "Emergencias, consulta, cirugía, vacunación",
-};
-
 export const PAGE_SIZE = 10;
 export const SHOW_DATA_NOTICE = process.env.NEXT_PUBLIC_AVISO_DATOS !== "false";
+
+/** Dónde se muestra el aviso de datos (components/AvisoDatos.tsx). */
+export type LugarAviso = "cerca" | "directorio" | "mascotas" | "ficha";
+
+/**
+ * Textos del aviso de datos según su origen (lib/origenDatos.ts):
+ * "ejemplo" son lugares inventados; "real", registros públicos que todavía no verificamos.
+ */
+export const AVISOS_DATOS: Record<"ejemplo" | "real", Record<LugarAviso, string>> = {
+  ejemplo: {
+    cerca: "Versión de prueba: el mapa es real, pero los lugares, direcciones y teléfonos son datos de ejemplo. No llames a estos números ni te guíes por estos lugares.",
+    directorio: "Versión de prueba: estos datos son de ejemplo. La versión final se alimentará de RENIPRESS (SUSALUD), MINSA, CGBVP, PNP y de las solicitudes verificadas.",
+    mascotas: "Versión de prueba: las veterinarias, direcciones y teléfonos son datos de ejemplo. No llames a estos números.",
+    ficha: "Versión de prueba: los datos de esta ficha son de ejemplo. No llames a este número ni te guíes por esta dirección.",
+  },
+  real: {
+    cerca: "Datos sin verificar: los lugares vienen de registros públicos y pueden estar desactualizados. Llama antes de ir. En una emergencia, llama al 106.",
+    directorio: "Datos sin verificar: vienen de registros públicos y pueden estar desactualizados. Por ahora solo hay establecimientos de salud.",
+    mascotas: "Datos sin verificar: vienen de registros públicos y pueden estar desactualizados. Llama antes de ir.",
+    ficha: "Dato sin verificar: viene de un registro público y puede estar desactualizado. Llama antes de ir. En una emergencia, llama al 106.",
+  },
+};
 
 /** Marcadores de posición para video e ilustraciones de las guías. Apagados hasta que existan los medios reales. */
 export const SHOW_MEDIA_PLACEHOLDERS =

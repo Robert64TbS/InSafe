@@ -1,4 +1,4 @@
-import { SEGUROS, SERVICIOS, TYPES } from '@/data/content';
+import { TYPES } from '@/data/content';
 import { fmt, hav, routeUrl, telOf } from './format';
 import { hrefFicha } from './ids';
 import type { Place } from './types';
@@ -6,26 +6,25 @@ import type { Place } from './types';
 export interface Detail {
   place: Place;
   typeLabel: string;
-  seguros: string[];
+  /** Enlace tel: del lugar, o "" si la fuente no trae un teléfono usable. */
   tel: string;
   route: string;
   rows: { k: string; v: string }[];
 }
 
+// Solo datos que trae la fuente: ni seguros ni servicios, que ninguna fuente publica todavía.
 export function buildDetail(p: Place): Detail {
   return {
     place: p,
     typeLabel: TYPES[p.type],
-    seguros: SEGUROS[p.type],
-    tel: telOf(p.phone),
+    tel: p.phone ? telOf(p.phone) : '',
     route: routeUrl(p),
     rows: [
       { k: 'Dirección', v: p.address },
       { k: 'Ubicación', v: `${p.city}, ${p.dept}` },
       // No se inventa un horario: si no atiende 24 horas, el dato real aún no lo tenemos.
       { k: 'Horario', v: p.open24 ? 'Lunes a domingo, 24 horas' : 'Sin horario registrado. Llama antes de ir.' },
-      { k: 'Teléfono', v: p.phone },
-      { k: 'Servicios', v: SERVICIOS[p.type] },
+      { k: 'Teléfono', v: p.phone || 'Sin teléfono registrado' },
       { k: 'Verificado', v: p.fuente === 'ejemplo' ? 'Sin verificar (dato de ejemplo)' : p.verified || 'Sin verificar' }
     ]
   };

@@ -49,6 +49,8 @@ export interface IndiceDatos {
   departamentos: { slug: string; nombre: string; total: number }[];
   /** Celdas que tienen al menos un lugar; las demás no existen como archivo. */
   celdas: string[];
+  /** Fuentes de los lugares publicados. Falta en índices anteriores: se tratan como de ejemplo. */
+  fuentes?: FuenteDato[];
 }
 
 /** Contenido de public/datos/departamentos/<slug>.json y public/datos/celdas/<clave>.json. */
