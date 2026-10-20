@@ -17,6 +17,8 @@ interface Props {
 
 export function PlaceRow({ place: p, n, selected, onPick, variant = 'general' }: Props) {
   const vet = variant === 'vet';
+  // A una ambulancia se la llama: ni "cómo llegar" ni tiempo a pie.
+  const ambulancia = p.type === 'ambulancia';
   return (
     <div
       // Clic con mouse en cualquier parte de la fila; el control accesible por teclado es el botón numerado.
@@ -45,9 +47,11 @@ export function PlaceRow({ place: p, n, selected, onPick, variant = 'general' }:
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 6px', margin: '6px 0' }}>
           {!vet && <span className="chip">{TYPES[p.type]}</span>}
           {p.open24 && <span className="chip-red">Atiende 24 horas</span>}
-          <span className="muted meta">
-            {walkMin(p.d)} min a pie · {carMin(p.d)} min en auto
-          </span>
+          {!ambulancia && (
+            <span className="muted meta">
+              {walkMin(p.d)} min a pie · {carMin(p.d)} min en auto
+            </span>
+          )}
         </div>
         <div className="muted meta" style={{ marginBottom: 10 }}>{p.address}</div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
@@ -59,9 +63,11 @@ export function PlaceRow({ place: p, n, selected, onPick, variant = 'general' }:
           ) : (
             <span className="muted meta sin-telefono">Sin teléfono registrado</span>
           )}
-          <a href={routeUrl(p)} target="_blank" rel="noopener noreferrer" className="b b-sm b-line">
-            Cómo llegar<span className="sr-only"> a {p.name} (se abre en otra pestaña)</span>
-          </a>
+          {!ambulancia && (
+            <a href={routeUrl(p)} target="_blank" rel="noopener noreferrer" className="b b-sm b-line">
+              Cómo llegar<span className="sr-only"> a {p.name} (se abre en otra pestaña)</span>
+            </a>
+          )}
           {!vet && (
             <Link href={hrefFicha(p.id)} prefetch={false} className="b b-sm b-text" style={{ padding: '8px' }}>
               Ver ficha<span className="sr-only"> de {p.name}</span>

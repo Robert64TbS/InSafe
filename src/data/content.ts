@@ -13,7 +13,11 @@ export const TYPES: Record<PlaceType, string> = {
   comisaria: "Comisaría",
   farmacia: "Farmacia",
   veterinaria: "Veterinaria",
+  ambulancia: "Ambulancia",
 };
+/** Se muestra con la pestaña Ambulancias de "Cerca de ti": no son el 106 y pueden cobrar. */
+export const NOTA_AMBULANCIAS =
+  "Son servicios de traslado registrados en RENIPRESS, sobre todo privados, y pueden cobrar. Para una emergencia, llama gratis al 106.";
 export const ALL_DEPTS: string[] = [
   "Amazonas",
   "Áncash",

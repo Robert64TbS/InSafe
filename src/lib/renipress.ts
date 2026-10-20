@@ -1,8 +1,8 @@
 /**
  * Convierte el registro RENIPRESS de SUSALUD (CSV mensual de datosabiertos.gob.pe) al formato
- * Place de InSafe. Solo se quedan los establecimientos activos que atienden a pacientes
- * (postas, centros de salud, policlínicos, hospitales, clínicas e institutos) con coordenadas
- * dentro del Perú.
+ * Place de InSafe. Solo se quedan los establecimientos activos a los que se puede acudir o llamar
+ * en una emergencia (postas, centros de salud, policlínicos, hospitales, clínicas, institutos y
+ * servicios de ambulancia) con coordenadas dentro del Perú.
  */
 import { ALL_DEPTS } from '@/data/content';
 import { normalize } from './format';
@@ -16,6 +16,8 @@ export type FilaRenipress = Record<
   | 'COD_IPRESS'
   | 'NOMBRE'
   | 'CLASIFICACION'
+  | 'TIPO_ESTABLECIMIENTO'
+  | 'CATEGORIA'
   | 'DEPARTAMENTO'
   | 'DISTRITO'
   | 'DIRECCION'
@@ -32,6 +34,8 @@ export const COLUMNAS_RENIPRESS: (keyof FilaRenipress)[] = [
   'COD_IPRESS',
   'NOMBRE',
   'CLASIFICACION',
+  'TIPO_ESTABLECIMIENTO',
+  'CATEGORIA',
   'DEPARTAMENTO',
   'DISTRITO',
   'DIRECCION',
@@ -42,31 +46,70 @@ export const COLUMNAS_RENIPRESS: (keyof FilaRenipress)[] = [
   'ESTE'
 ];
 
-export type MotivoDescarte = 'no-activo' | 'no-atiende-pacientes' | 'sin-coordenadas' | 'departamento-desconocido';
+/** "fuera-de-alcance": consultorios, odontología, laboratorios, ópticas…: no son lugares para una emergencia. */
+export type MotivoDescarte = 'no-activo' | 'fuera-de-alcance' | 'sin-coordenadas' | 'departamento-desconocido';
 
 export type ResultadoFila = { lugar: Place } | { descarte: MotivoDescarte };
 
-/** Tipo de InSafe según la clasificación; el valor "privado" separa hospital de clínica. */
-const TIPO_POR_CLASIFICACION: Record<string, PlaceType | 'hospital-o-clinica'> = {
+type TipoProvisional = PlaceType | 'hospital-o-clinica';
+
+/** Tipo de InSafe según la clasificación; la institución (privada o no) separa hospital de clínica. */
+const TIPO_POR_CLASIFICACION: Record<string, TipoProvisional> = {
   'PUESTOS DE SALUD O POSTAS DE SALUD': 'posta',
   'CENTROS DE SALUD O CENTROS MEDICOS': 'policlinico',
   POLICLINICOS: 'policlinico',
   'CENTROS DE SALUD CON CAMAS DE INTERNAMIENTO': 'hospital',
   'HOSPITALES O CLINICAS DE ATENCION GENERAL': 'hospital-o-clinica',
   'HOSPITALES O CLINICAS DE ATENCION ESPECIALIZADA': 'hospital-o-clinica',
-  'INSTITUTOS DE SALUD ESPECIALIZADOS': 'hospital-o-clinica'
+  'INSTITUTOS DE SALUD ESPECIALIZADOS': 'hospital-o-clinica',
+  'SERVICIO DE TRASLADO DE PACIENTES': 'ambulancia',
+  'ATENCION PRE HOSPITALARIA': 'ambulancia'
 };
 
-/** Orden de preferencia cuando la clasificación trae varias separadas por comas. */
-const PRIORIDAD: PlaceType[] = ['hospital', 'clinica', 'policlinico', 'posta'];
+/**
+ * Tipo según la categoría del MINSA (NTS 021-MINSA): I-1 e I-2 puestos de salud, I-3 centros de
+ * salud y policlínicos, I-4 centros con internamiento, II y III hospitales, clínicas e institutos.
+ */
+export function tipoPorCategoria(categoria: string): TipoProvisional | null {
+  const c = categoria.trim().toUpperCase();
+  if (c === 'I-1' || c === 'I-2') return 'posta';
+  if (c === 'I-3') return 'policlinico';
+  if (c === 'I-4') return 'hospital';
+  if (/^III?-(1|2|E)$/.test(c)) return 'hospital-o-clinica';
+  return null;
+}
 
-export function tipoRenipress(clasificacion: string, institucion: string): PlaceType | null {
-  const tipos = clasificacion
-    .split(',')
-    .map((c) => TIPO_POR_CLASIFICACION[c.trim().toUpperCase()])
-    .filter((t) => t !== undefined)
-    .map((t) => (t === 'hospital-o-clinica' ? (institucion.trim().toUpperCase() === 'PRIVADO' ? 'clinica' : 'hospital') : t));
-  if (tipos.length === 0) return null;
+/** Orden de preferencia cuando la clasificación trae varias separadas por comas. */
+const PRIORIDAD: PlaceType[] = ['hospital', 'clinica', 'policlinico', 'posta', 'ambulancia'];
+
+/** Nombres que delatan un consultorio, aunque la clasificación venga vacía. */
+const NOMBRE_DE_CONSULTORIO = /CONSULTORIO|CONSULTURIO|DENT|ODONT|OPTIC|LABORATORIO/;
+
+type DatosTipo = Pick<FilaRenipress, 'CLASIFICACION' | 'INSTITUCION' | 'CATEGORIA' | 'TIPO_ESTABLECIMIENTO' | 'NOMBRE'>;
+
+/**
+ * Tipo de InSafe de un registro, o null si no es un lugar para una emergencia.
+ * Primero se usa la clasificación. La categoría del MINSA solo rescata dos casos, porque los
+ * consultorios también son I-1 a I-3: la clasificación vacía en un establecimiento de salud que
+ * no se llama consultorio, y los centros médicos especializados de nivel II o III.
+ */
+export function tipoRenipress(f: DatosTipo): PlaceType | null {
+  const partes = f.CLASIFICACION.split(',').map((c) => c.trim().toUpperCase()).filter(Boolean);
+  const provisionales: TipoProvisional[] = partes.map((c) => TIPO_POR_CLASIFICACION[c]).filter((t) => t !== undefined);
+
+  if (provisionales.length === 0) {
+    const porCategoria = tipoPorCategoria(f.CATEGORIA);
+    const vacia = partes.length === 0;
+    const esEstablecimiento = f.TIPO_ESTABLECIMIENTO.trim().toUpperCase().startsWith('ESTABLECIMIENTO DE SALUD');
+    if (vacia && esEstablecimiento && !NOMBRE_DE_CONSULTORIO.test(f.NOMBRE.toUpperCase()) && porCategoria) {
+      provisionales.push(porCategoria);
+    } else if (partes.includes('CENTROS MEDICOS ESPECIALIZADOS') && porCategoria === 'hospital-o-clinica') {
+      provisionales.push(porCategoria);
+    }
+  }
+
+  const privado = f.INSTITUCION.trim().toUpperCase() === 'PRIVADO';
+  const tipos = provisionales.map((t) => (t === 'hospital-o-clinica' ? (privado ? 'clinica' : 'hospital') : t));
   return PRIORIDAD.find((t) => tipos.includes(t)) ?? null;
 }
 
@@ -83,7 +126,7 @@ export function es24Horas(horario: string): boolean {
 const SANIDADES = /SANIDAD|INPE/;
 
 const MINUSCULAS = new Set(['de', 'del', 'la', 'las', 'los', 'el', 'y', 'e', 'en', 'a', 'o', 'u', 'con', 'para', 'por']);
-const SIGLAS = new Set(['MINSA', 'PNP', 'FAP', 'INPE', 'CLAS', 'SAC', 'S.A.C.', 'EIRL', 'E.I.R.L.', 'SRL', 'S.R.L.', 'S/N', 'EP', 'IPRESS', 'DIRESA']);
+const SIGLAS = new Set(['MINSA', 'SAMU', 'SISOL', 'PNP', 'FAP', 'INPE', 'CLAS', 'SAC', 'S.A.C.', 'EIRL', 'E.I.R.L.', 'SRL', 'S.R.L.', 'S/N', 'EP', 'IPRESS', 'DIRESA']);
 const ROMANO = /^(I{1,3}|IV|V|VI{0,3}|IX|X{1,3})$/;
 
 function palabraTitulo(p: string, primera: boolean): string {
@@ -111,8 +154,8 @@ const dentroDelPeru = (lat: number, lon: number) => lat >= -18.5 && lat <= 0.1 &
 
 export function convertirFila(f: FilaRenipress): ResultadoFila {
   if (f.ESTADO.trim().toUpperCase() !== 'ACTIVO') return { descarte: 'no-activo' };
-  const type = tipoRenipress(f.CLASIFICACION, f.INSTITUCION);
-  if (!type) return { descarte: 'no-atiende-pacientes' };
+  const type = tipoRenipress(f);
+  if (!type) return { descarte: 'fuera-de-alcance' };
   const lat = numero(f.NORTE);
   const lon = numero(f.ESTE);
   if (!dentroDelPeru(lat, lon)) return { descarte: 'sin-coordenadas' };

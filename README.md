@@ -94,8 +94,12 @@ public/datos/
 - **`renipress`**: hospitales, clínicas, policlínicos y postas reales del [RENIPRESS de SUSALUD](https://www.datosabiertos.gob.pe/dataset/registro-nacional-de-entidades-prestadoras-de-servicios-de-salud-renipress) (CSV mensual, licencia ODC-BY: hay que citar "Fuente: SUSALUD, RENIPRESS").
   1. `npm run datos:descargar` baja el CSV más reciente a `datos-crudos/renipress/` (ignorada por git). Si no hay ninguno, `npm run datos` lo descarga solo: así funciona el build de Vercel, que parte del repo sin esa carpeta.
   2. Con `DATOS_FUENTE=renipress` en `.env`, `npm run datos` (o `dev` / `build`) lo convierte con `lib/renipress.ts`:
-     - Solo establecimientos **activos** que atienden pacientes, con coordenadas dentro del Perú. Se descartan consultorios, laboratorios, odontología, ópticas, traslados, etc.
-     - Tipo: postas → `posta`; centros de salud y policlínicos → `policlinico`; centros con camas, hospitales e institutos públicos → `hospital`; privados → `clinica`.
+     - Solo establecimientos **activos** a los que se puede acudir o llamar en una emergencia, con coordenadas dentro del Perú. Se descartan (`fuera-de-alcance`) consultorios, laboratorios, odontología, ópticas, etc.
+     - Tipo según la clasificación: postas → `posta`; centros de salud y policlínicos → `policlinico`; centros con camas, hospitales e institutos públicos → `hospital`; privados → `clinica`; traslado de pacientes y atención prehospitalaria → `ambulancia`.
+     - Respaldo con la **categoría del MINSA** (I-1 e I-2 → `posta`, I-3 → `policlinico`, I-4 → `hospital`, II y III → `hospital` o `clinica`). Solo se usa en dos casos, porque los consultorios también tienen categorías I-1 a I-3:
+       - la clasificación vacía, en un establecimiento de salud cuyo nombre no indica consultorio, dentista, óptica o laboratorio;
+       - los centros médicos especializados de nivel II o III.
+     - Las ambulancias no entran en "Todos" de *Cerca de ti*: tienen su pestaña, con la nota de que pueden cobrar y de que el 106 es gratis. Ni la fila ni la ficha muestran "Cómo llegar".
      - `open24` solo si el horario dice "24 horas": el resto del campo suele ser el horario de consulta, no el de emergencia.
      - Teléfonos normalizados (`lib/telefono.ts`); si ninguno se reconoce, queda vacío.
      - `soloPersonal`: sanidades de las FF. AA., de la PNP y del INPE.

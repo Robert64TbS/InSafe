@@ -6,7 +6,8 @@ export type PlaceType =
   | 'bomberos'
   | 'comisaria'
   | 'farmacia'
-  | 'veterinaria';
+  | 'veterinaria'
+  | 'ambulancia';
 
 export interface LatLon {
   lat: number;

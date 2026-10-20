@@ -9,5 +9,6 @@ export const TYPE_COLOR: Record<PlaceType, { bg: string; fg: string }> = {
   bomberos: { bg: 'var(--type-bomberos)', fg: 'var(--type-fg)' },
   comisaria: { bg: 'var(--type-comisaria)', fg: 'var(--type-fg)' },
   farmacia: { bg: 'var(--type-farmacia)', fg: 'var(--type-farmacia-fg)' },
-  veterinaria: { bg: 'var(--type-veterinaria)', fg: 'var(--type-fg)' }
+  veterinaria: { bg: 'var(--type-veterinaria)', fg: 'var(--type-fg)' },
+  ambulancia: { bg: 'var(--type-ambulancia)', fg: 'var(--type-fg)' }
 };
