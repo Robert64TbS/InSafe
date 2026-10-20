@@ -111,7 +111,7 @@ Estas reglas describen el **estado objetivo**. El código actual todavía tiene 
   - `src/lib/`: lógica pura y tipada, sin JSX ni React; cada módulo con su `*.test.ts`.
   - `src/data/content.ts`: textos y banderas de entorno.
   - `scripts/`: generación de datos y pasos de build (corren en Node, no van al navegador).
-- Los tipos de dominio viven en `lib/types.ts`. El formato publicado (`indice.json`, `departamentos/`, `celdas/`) lo fija `publicar()` en `scripts/generar-datos-ejemplo.ts`: el pipeline de datos reales debe reutilizarlo, no reescribirlo.
+- Los tipos de dominio viven en `lib/types.ts`. El formato publicado (`indice.json`, `departamentos/`, `celdas/`) lo fija `publicar()` en `scripts/publicar.ts`: toda fuente de datos (`scripts/fuentes/`) debe reutilizarlo, no reescribirlo.
 - Leaflet solo dentro de `MapView` (importación dinámica). No lo importes en otros componentes.
 - La ubicación se lee con `useLocation()` / `useAutoLocate()`. No llames a `navigator.geolocation` directamente.
 - TypeScript estricto: sin `any` y sin `@ts-ignore`. Si un `eslint-disable` es inevitable, explica el motivo en un comentario.

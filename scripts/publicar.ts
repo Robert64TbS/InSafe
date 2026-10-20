@@ -1,16 +1,15 @@
 /**
- * Publica los datos de EJEMPLO en public/datos con el mismo formato que usarán los datos reales:
+ * Publica una lista de lugares en public/datos con el formato que lee la app:
  *   indice.json                     departamentos, celdas existentes y fecha de generación
  *   departamentos/<slug>.json       lugares de un departamento (directorio y fichas)
  *   celdas/<fila>_<columna>.json    lugares de una celda del mapa ("Cerca de ti")
  *
- * Se ejecuta solo antes de `npm run dev` y `npm run build`. En la Fase 2 el pipeline de datos
- * reales reemplaza a generarDirectorioEjemplo(); publicar() se queda igual.
+ * Toda fuente de datos (ejemplo, RENIPRESS, las que vengan) pasa por aquí: el formato publicado
+ * se cambia en este archivo y en ningún otro.
  */
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { claveCelda, TAM_CELDA } from '../src/lib/celdas';
-import { generarDirectorioEjemplo } from '../src/lib/directorioEjemplo';
 import { slugDepartamento } from '../src/lib/ids';
 import type { ArchivoLugares, IndiceDatos, Place } from '../src/lib/types';
 
@@ -64,7 +63,3 @@ export function publicar(lugares: Place[]) {
   escribir('indice.json', indice);
   return indice;
 }
-
-const indice = publicar(generarDirectorioEjemplo());
-const total = indice.departamentos.reduce((s, d) => s + d.total, 0);
-console.log(`Datos de ejemplo: ${total} lugares, ${indice.departamentos.length} departamentos, ${indice.celdas.length} celdas → public/datos`);

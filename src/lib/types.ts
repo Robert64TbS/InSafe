@@ -29,6 +29,10 @@ export interface Place extends LatLon {
   /** Fecha de la última verificación (dd/mm/aaaa), o "" si nunca se verificó. */
   verified: string;
   fuente: FuenteDato;
+  /** Sanidad de las FF. AA., de la PNP o del INPE: atiende sobre todo a su personal. */
+  soloPersonal?: true;
+  /** La fuente comparte estas coordenadas con varios lugares: probablemente es el centro de la ciudad. */
+  ubicacionAproximada?: true;
 }
 
 export interface NearPlace extends Place {

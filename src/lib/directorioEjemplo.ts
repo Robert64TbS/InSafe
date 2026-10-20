@@ -14,8 +14,8 @@ function rng(seed: number) {
 
 /**
  * Directorio de EJEMPLO: instituciones inventadas alrededor de cada capital, con semilla fija
- * para que siempre salgan las mismas. Solo lo usa scripts/generar-datos-ejemplo.ts; la app lee
- * los JSON publicados en /datos. Los datos reales los generará el pipeline de la Fase 2.
+ * para que siempre salgan las mismas. Solo lo usa scripts/generar-datos.ts; la app lee
+ * los JSON publicados en /datos. Los datos reales salen de scripts/fuentes/.
  */
 export function generarDirectorioEjemplo(): Place[] {
   const r = rng(42);
