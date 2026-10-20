@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { convertirFila, enTitulo, es24Horas, marcarUbicacionesRepetidas, tipoRenipress, type FilaRenipress } from './renipress';
+import { convertirFila, enTitulo, es24Horas, marcarUbicacionesRepetidas, tipoPorCategoria, tipoRenipress, type FilaRenipress } from './renipress';
 import type { Place } from './types';
 
 const fila = (cambios: Partial<FilaRenipress> = {}): FilaRenipress => ({
@@ -7,6 +7,8 @@ const fila = (cambios: Partial<FilaRenipress> = {}): FilaRenipress => ({
   COD_IPRESS: '00002806',
   NOMBRE: 'HOSPITAL HIPOLITO UNANUE DE TACNA',
   CLASIFICACION: 'HOSPITALES O CLINICAS DE ATENCION GENERAL',
+  TIPO_ESTABLECIMIENTO: 'ESTABLECIMIENTO DE SALUD CON INTERNAMIENTO',
+  CATEGORIA: 'II-2',
   DEPARTAMENTO: 'TACNA',
   DISTRITO: 'TACNA',
   DIRECCION: 'CALLE FEDERICO BARRETO S/N',
@@ -19,21 +21,61 @@ const fila = (cambios: Partial<FilaRenipress> = {}): FilaRenipress => ({
 });
 
 describe('tipoRenipress', () => {
+  const tipo = (CLASIFICACION: string, INSTITUCION: string, otros: Partial<FilaRenipress> = {}) =>
+    tipoRenipress(fila({ CLASIFICACION, INSTITUCION, ...otros }));
+
   it('separa hospitales públicos de clínicas privadas', () => {
-    expect(tipoRenipress('HOSPITALES O CLINICAS DE ATENCION GENERAL', 'ESSALUD')).toBe('hospital');
-    expect(tipoRenipress('HOSPITALES O CLINICAS DE ATENCION ESPECIALIZADA', 'PRIVADO')).toBe('clinica');
+    expect(tipo('HOSPITALES O CLINICAS DE ATENCION GENERAL', 'ESSALUD')).toBe('hospital');
+    expect(tipo('HOSPITALES O CLINICAS DE ATENCION ESPECIALIZADA', 'PRIVADO')).toBe('clinica');
   });
 
   it('lleva los centros de salud a policlínico y los que tienen camas a hospital', () => {
-    expect(tipoRenipress('CENTROS DE SALUD O CENTROS MEDICOS', 'MINSA')).toBe('policlinico');
-    expect(tipoRenipress('CENTROS DE SALUD CON CAMAS DE INTERNAMIENTO', 'GOBIERNO REGIONAL')).toBe('hospital');
-    expect(tipoRenipress('PUESTOS DE SALUD O POSTAS DE SALUD', 'GOBIERNO REGIONAL')).toBe('posta');
+    expect(tipo('CENTROS DE SALUD O CENTROS MEDICOS', 'MINSA')).toBe('policlinico');
+    expect(tipo('CENTROS DE SALUD CON CAMAS DE INTERNAMIENTO', 'GOBIERNO REGIONAL')).toBe('hospital');
+    expect(tipo('PUESTOS DE SALUD O POSTAS DE SALUD', 'GOBIERNO REGIONAL')).toBe('posta');
   });
 
-  it('con varias clasificaciones elige la de mayor nivel y descarta las que no atienden pacientes', () => {
-    expect(tipoRenipress('PUESTOS DE SALUD O POSTAS DE SALUD,POLICLINICOS', 'PRIVADO')).toBe('policlinico');
-    expect(tipoRenipress('CONSULTORIOS MEDICOS Y DE OTROS PROFESIONALES DE LA SALUD', 'PRIVADO')).toBeNull();
-    expect(tipoRenipress('SERVICIO DE TRASLADO DE PACIENTES,ATENCION PRE HOSPITALARIA', 'PRIVADO')).toBeNull();
+  it('reconoce los servicios de ambulancia', () => {
+    expect(tipo('SERVICIO DE TRASLADO DE PACIENTES', 'PRIVADO', { CATEGORIA: '0' })).toBe('ambulancia');
+    expect(tipo('ATENCION DOMICILIARIA,ATENCION PRE HOSPITALARIA', 'GOBIERNO REGIONAL', { CATEGORIA: '0' })).toBe('ambulancia');
+  });
+
+  it('con varias clasificaciones elige la de mayor nivel y descarta lo que no es para emergencias', () => {
+    expect(tipo('PUESTOS DE SALUD O POSTAS DE SALUD,POLICLINICOS', 'PRIVADO')).toBe('policlinico');
+    expect(tipo('POLICLINICOS,SERVICIO DE TRASLADO DE PACIENTES', 'PRIVADO')).toBe('policlinico');
+    expect(tipo('CONSULTORIOS MEDICOS Y DE OTROS PROFESIONALES DE LA SALUD', 'PRIVADO', { CATEGORIA: 'I-2' })).toBeNull();
+    expect(tipo('CENTRO ODONTOLOGICO', 'PRIVADO', { CATEGORIA: 'I-3' })).toBeNull();
+  });
+
+  it('con la clasificación vacía usa la categoría del MINSA', () => {
+    const sinInternar = { TIPO_ESTABLECIMIENTO: 'ESTABLECIMIENTO DE SALUD SIN INTERNAMIENTO' };
+    expect(tipo('', 'PRIVADO', { ...sinInternar, CATEGORIA: 'I-3', NOMBRE: 'POLICLINICO MUNICIPAL DE LINCE' })).toBe('policlinico');
+    expect(tipo('', 'ESSALUD', { ...sinInternar, CATEGORIA: 'I-2', NOMBRE: 'POSTA MEDICA DE ANDAYCHAGUA' })).toBe('posta');
+    expect(tipo('', 'GOBIERNO REGIONAL', { CATEGORIA: 'I-4', NOMBRE: 'CENTRO DE SALUD HUANCASANCOS' })).toBe('hospital');
+  });
+
+  it('con la clasificación vacía no rescata consultorios, dentistas, servicios de apoyo ni sin categoría', () => {
+    const sinInternar = { TIPO_ESTABLECIMIENTO: 'ESTABLECIMIENTO DE SALUD SIN INTERNAMIENTO' };
+    expect(tipo('', 'PRIVADO', { ...sinInternar, CATEGORIA: 'I-2', NOMBRE: 'CONSULTORIO MEDICO IMEBELLE' })).toBeNull();
+    expect(tipo('', 'PRIVADO', { ...sinInternar, CATEGORIA: 'I-1', NOMBRE: 'NOVODENT CUSCO' })).toBeNull();
+    expect(tipo('', 'PRIVADO', { TIPO_ESTABLECIMIENTO: 'SERVICIO MÉDICO DE APOYO', CATEGORIA: 'I-3', NOMBRE: 'DIAGNOSTIC LAB' })).toBeNull();
+    expect(tipo('', 'GOBIERNO REGIONAL', { ...sinInternar, CATEGORIA: '0', NOMBRE: 'SANTA ROSA' })).toBeNull();
+  });
+
+  it('rescata los centros médicos especializados solo si son de nivel II o III', () => {
+    expect(tipo('CENTROS MEDICOS ESPECIALIZADOS', 'GOBIERNO REGIONAL', { CATEGORIA: 'II-E' })).toBe('hospital');
+    expect(tipo('CENTROS MEDICOS ESPECIALIZADOS', 'PRIVADO', { CATEGORIA: 'II-E' })).toBe('clinica');
+    expect(tipo('CENTROS MEDICOS ESPECIALIZADOS', 'PRIVADO', { CATEGORIA: 'I-3' })).toBeNull();
+  });
+});
+
+describe('tipoPorCategoria', () => {
+  it('sigue la norma técnica de categorías del MINSA', () => {
+    expect(['I-1', 'I-2', 'I-3', 'I-4', 'II-1', 'II-2', 'II-E', 'III-1', 'III-2', 'III-E', '0', ''].map(tipoPorCategoria)).toEqual([
+      'posta', 'posta', 'policlinico', 'hospital',
+      'hospital-o-clinica', 'hospital-o-clinica', 'hospital-o-clinica', 'hospital-o-clinica', 'hospital-o-clinica', 'hospital-o-clinica',
+      null, null
+    ]);
   });
 });
 
@@ -99,7 +141,7 @@ describe('convertirFila', () => {
 
   it('descarta lo que no sirve y dice por qué', () => {
     expect(convertirFila(fila({ ESTADO: 'CIERRE TEMPORAL DE OFICIO' }))).toEqual({ descarte: 'no-activo' });
-    expect(convertirFila(fila({ CLASIFICACION: 'CENTRO ODONTOLOGICO' }))).toEqual({ descarte: 'no-atiende-pacientes' });
+    expect(convertirFila(fila({ CLASIFICACION: 'CENTRO ODONTOLOGICO' }))).toEqual({ descarte: 'fuera-de-alcance' });
     expect(convertirFila(fila({ NORTE: '' }))).toEqual({ descarte: 'sin-coordenadas' });
     expect(convertirFila(fila({ NORTE: '-70.2', ESTE: '-18.0' }))).toEqual({ descarte: 'sin-coordenadas' });
     expect(convertirFila(fila({ DEPARTAMENTO: 'ATLANTIDA' }))).toEqual({ descarte: 'departamento-desconocido' });

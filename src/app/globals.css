@@ -45,6 +45,7 @@
   --type-farmacia: #d5a75b;
   --type-farmacia-fg: #201e1d; /* la mostaza es clara: lleva texto oscuro */
   --type-veterinaria: #8a6532;
+  --type-ambulancia: #3b6ea5; /* azul más vivo que el policlínico, lejos del rojo; 5,3:1 con blanco */
 }
 
 html {
@@ -579,6 +580,9 @@ select.f-input {
 .sin-telefono { display: inline-flex; align-items: center; min-height: 44px; }
 .sin-telefono-fila { flex: 1 1 130px; }
 .ficha-sin-telefono { margin: 0 0 12px; max-width: var(--measure); }
+
+/* Aclaración de que las ambulancias de la lista no son el 106 (pestaña Ambulancias y su ficha). */
+.nota-ambulancias { margin: 0 0 20px; font-size: var(--text-meta); }
 
 /* Nota bajo la lista de "Cerca de ti" cuando hay más lugares de los que se muestran. */
 .cerca-mas { margin: 12px 0 0; }

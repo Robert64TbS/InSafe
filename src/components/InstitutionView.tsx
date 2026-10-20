@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useMemo } from 'react';
+import { NOTA_AMBULANCIAS } from '@/data/content';
 import type { Detail, NearbyItem } from '@/lib/detail';
 import type { LatLon } from '@/lib/types';
 import { AvisoDatos } from './AvisoDatos';
@@ -17,6 +18,7 @@ interface Props {
 
 export function InstitutionView({ det, nearby, user = null }: Props) {
   const { place: p } = det;
+  const ambulancia = p.type === 'ambulancia';
   const markers = useMemo<MapMarker[]>(() => [{ id: null, n: '+', lat: p.lat, lon: p.lon, name: p.name, sel: true }], [p.lat, p.lon, p.name]);
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,420px),1fr))', gap: '32px 48px', alignItems: 'start' }}>
@@ -27,6 +29,7 @@ export function InstitutionView({ det, nearby, user = null }: Props) {
           <span className="chip">{det.typeLabel}</span>
           {p.open24 && <span className="chip-red">Atiende 24 horas</span>}
         </div>
+        {ambulancia && <p className="prose nota-ambulancias">{NOTA_AMBULANCIAS}</p>}
         {!det.tel && <p className="muted ficha-sin-telefono">Este lugar no tiene teléfono registrado. En una emergencia, llama al 106.</p>}
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginBottom: 32 }}>
           {det.tel ? (
@@ -41,9 +44,11 @@ export function InstitutionView({ det, nearby, user = null }: Props) {
               <span className="sr-only"> (ambulancia SAMU)</span>
             </a>
           )}
-          <a href={det.route} target="_blank" rel="noopener noreferrer" className="b b-xl b-line">
-            Cómo llegar<span className="sr-only"> (se abre en otra pestaña)</span>
-          </a>
+          {!ambulancia && (
+            <a href={det.route} target="_blank" rel="noopener noreferrer" className="b b-xl b-line">
+              Cómo llegar<span className="sr-only"> (se abre en otra pestaña)</span>
+            </a>
+          )}
         </div>
         <dl style={{ margin: 0, borderTop: 'var(--borde)' }}>
           {det.rows.map((r) => (

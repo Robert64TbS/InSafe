@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
+import { NOTA_AMBULANCIAS } from '@/data/content';
 import { useCercanos } from '@/hooks/useDatos';
 import { RADIO_CERCA_KM } from '@/lib/celdas';
 import { TYPE_COLOR } from '@/lib/typeColors';
@@ -19,6 +20,7 @@ const TABS = [
   ['clinica', 'Clínicas'],
   ['policlinico', 'Policlínicos'],
   ['posta', 'Postas'],
+  ['ambulancia', 'Ambulancias'],
   ['bomberos', 'Bomberos'],
   ['comisaria', 'Comisarías'],
   ['farmacia', 'Farmacias'],
@@ -28,6 +30,9 @@ const TABS = [
 /** Lugares en la lista (y en el mapa) al empezar y como máximo al expandirla. El resto, en el directorio. */
 const LISTA_INICIAL = 5;
 const LISTA_MAXIMA = 30;
+
+/** Fuera de "Todos": las veterinarias tienen su sección, y a una ambulancia se la llama, no se va. */
+const FUERA_DE_TODOS = new Set(['veterinaria', 'ambulancia']);
 
 export function NearYou() {
   const { pos, locate, status } = useLocation();
@@ -39,8 +44,8 @@ export function NearYou() {
 
   const [carga, reintentar] = useCercanos();
   const near = useMemo(() => (carga.estado === 'listo' ? carga.datos : []), [carga]);
-  const nearNoVet = useMemo(() => near.filter((p) => p.type !== 'veterinaria'), [near]);
-  const filtered = useMemo(() => (cat === 'todos' ? nearNoVet : near.filter((p) => p.type === cat)), [near, nearNoVet, cat]);
+  const nearTodos = useMemo(() => near.filter((p) => !FUERA_DE_TODOS.has(p.type)), [near]);
+  const filtered = useMemo(() => (cat === 'todos' ? nearTodos : near.filter((p) => p.type === cat)), [near, nearTodos, cat]);
   const shown = useMemo(() => filtered.slice(0, showAll ? LISTA_MAXIMA : LISTA_INICIAL), [filtered, showAll]);
 
   // El mapa muestra los mismos lugares que la lista: con datos reales puede haber más de mil en 25 km.
@@ -99,7 +104,7 @@ export function NearYou() {
         <div role="group" aria-label="Tipo de lugar" className="segmentos" style={{ marginBottom: 24 }}>
           {TABS.map(([k, text]) => {
             const on = cat === k;
-            const count = k === 'todos' ? nearNoVet.length : near.filter((p) => p.type === k).length;
+            const count = k === 'todos' ? nearTodos.length : near.filter((p) => p.type === k).length;
             return (
               <button
                 key={k}
@@ -120,6 +125,7 @@ export function NearYou() {
           })}
         </div>
       )}
+      {hayLugares && cat === 'ambulancia' && <p className="prose nota-ambulancias">{NOTA_AMBULANCIAS}</p>}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,380px),1fr))', gap: 24, alignItems: 'start' }}>
         <div>
           <MapView
