@@ -51,10 +51,14 @@ export function PlaceRow({ place: p, n, selected, onPick, variant = 'general' }:
         </div>
         <div className="muted meta" style={{ marginBottom: 10 }}>{p.address}</div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-          <a href={telOf(p.phone)} className="b b-sm b-dark">
-            {!vet && <PhoneIcon size={14} />}
-            <span>{vet ? `Llamar ${p.phone}` : p.phone}</span>
-          </a>
+          {p.phone ? (
+            <a href={telOf(p.phone)} className="b b-sm b-dark">
+              {!vet && <PhoneIcon size={14} />}
+              <span>{vet ? `Llamar ${p.phone}` : p.phone}</span>
+            </a>
+          ) : (
+            <span className="muted meta sin-telefono">Sin teléfono registrado</span>
+          )}
           <a href={routeUrl(p)} target="_blank" rel="noopener noreferrer" className="b b-sm b-line">
             Cómo llegar<span className="sr-only"> a {p.name} (se abre en otra pestaña)</span>
           </a>

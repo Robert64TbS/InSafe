@@ -76,9 +76,13 @@ export function Pharmacies() {
                   {f.address} · {fmt(f.d)}
                 </span>
                 <div style={{ display: 'flex', gap: 8, marginTop: 'auto', paddingTop: 10 }}>
-                  <a href={telOf(f.phone)} className="b b-sm b-dark">
-                    Llamar<span className="sr-only"> a {f.name}</span>
-                  </a>
+                  {f.phone ? (
+                    <a href={telOf(f.phone)} className="b b-sm b-dark">
+                      Llamar<span className="sr-only"> a {f.name}</span>
+                    </a>
+                  ) : (
+                    <span className="muted meta sin-telefono">Sin teléfono registrado</span>
+                  )}
                   <a href={routeUrl(f)} target="_blank" rel="noopener noreferrer" className="b b-sm b-line">
                     Cómo llegar<span className="sr-only"> a {f.name} (se abre en otra pestaña)</span>
                   </a>

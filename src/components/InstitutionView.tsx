@@ -2,12 +2,11 @@
 
 import Link from 'next/link';
 import { useMemo } from 'react';
-import { SHOW_DATA_NOTICE } from '@/data/content';
 import type { Detail, NearbyItem } from '@/lib/detail';
 import type { LatLon } from '@/lib/types';
+import { AvisoDatos } from './AvisoDatos';
 import { PhoneIcon } from './Icons';
 import { MapView, type MapMarker } from './MapView';
-import { Notice } from './Notice';
 
 interface Props {
   det: Detail;
@@ -22,22 +21,26 @@ export function InstitutionView({ det, nearby, user = null }: Props) {
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,420px),1fr))', gap: '32px 48px', alignItems: 'start' }}>
       <div>
-        {(SHOW_DATA_NOTICE || p.fuente === 'ejemplo') && (
-          <Notice style={{ marginBottom: 20 }}>Versión de prueba: los datos de esta ficha son de ejemplo. No llames a este número ni te guíes por esta dirección.</Notice>
-        )}
+        <AvisoDatos donde="ficha" origen={p.fuente === 'ejemplo' ? 'ejemplo' : 'real'} />
         <h1 style={{ fontSize: 'clamp(34px,4.6vw,56px)', lineHeight: 1.02, letterSpacing: '-0.03em', margin: '0 0 16px', textWrap: 'balance', overflowWrap: 'anywhere' }}>{p.name}</h1>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 24 }}>
           <span className="chip">{det.typeLabel}</span>
           {p.open24 && <span className="chip-red">Atiende 24 horas</span>}
-          {det.seguros.map((s) => (
-            <span key={s} className="chip">{s}</span>
-          ))}
         </div>
+        {!det.tel && <p className="muted ficha-sin-telefono">Este lugar no tiene teléfono registrado. En una emergencia, llama al 106.</p>}
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginBottom: 32 }}>
-          <a href={det.tel} className="b b-xl b-red">
-            <PhoneIcon size={18} />
-            <span>Llamar {p.phone}</span>
-          </a>
+          {det.tel ? (
+            <a href={det.tel} className="b b-xl b-red">
+              <PhoneIcon size={18} />
+              <span>Llamar {p.phone}</span>
+            </a>
+          ) : (
+            <a href="tel:106" className="b b-xl b-red">
+              <PhoneIcon size={18} />
+              <span>Llamar 106</span>
+              <span className="sr-only"> (ambulancia SAMU)</span>
+            </a>
+          )}
           <a href={det.route} target="_blank" rel="noopener noreferrer" className="b b-xl b-line">
             Cómo llegar<span className="sr-only"> (se abre en otra pestaña)</span>
           </a>

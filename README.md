@@ -36,7 +36,7 @@ Las `NEXT_PUBLIC_*` las **incrusta Next en el bundle del navegador al compilar**
 | `DATOS_FUENTE` | Qué lugares publica `npm run datos`: `ejemplo` o `renipress`. Solo la leen los scripts, no llega al navegador | `ejemplo` |
 | `NEXT_PUBLIC_TILE_URL` | Plantilla de teselas del mapa (`{z}/{x}/{y}`, opcional `{s}` y `{r}`) | CARTO `light_all` |
 | `NEXT_PUBLIC_TILE_ATTRIBUTION` | Texto de atribución en la esquina del mapa | `© OpenStreetMap © CARTO` |
-| `NEXT_PUBLIC_AVISO_DATOS` | Muestra los avisos "datos de ejemplo". Ponla en `false` solo con datos reales | `true` |
+| `NEXT_PUBLIC_AVISO_DATOS` | Muestra el aviso "datos sin verificar" con datos reales. Con datos de ejemplo el aviso sale siempre. Ponla en `false` solo con datos revisados | `true` |
 | `NEXT_PUBLIC_MEDIA_PLACEHOLDERS` | Muestra los recuadros "video / ilustración en preparación" en las guías | `false` |
 
 ## Rutas
@@ -103,6 +103,13 @@ public/datos/
   3. Deja en `datos-crudos/revision/renipress-<fecha>.csv` los lugares para revisar a mano: coordenadas compartidas, sin teléfono o sanidades.
 
 La interfaz todavía no muestra `soloPersonal` ni `ubicacionAproximada`. Mientras los datos no estén revisados, `NEXT_PUBLIC_AVISO_DATOS` se queda en `true`.
+
+**Datos reales en la interfaz.**
+
+- `publicar()` guarda en `indice.json` las `fuentes` publicadas. Con eso, `components/AvisoDatos.tsx` elige el texto: "datos de ejemplo" o "datos sin verificar" (textos en `AVISOS_DATOS` de `content.ts`).
+- Un lugar sin teléfono muestra "Sin teléfono registrado" en vez del botón de llamar. Su ficha ofrece "Llamar 106".
+- La ficha solo muestra datos que trae la fuente: ya no hay seguros ni servicios fijos por tipo.
+- En *Cerca de ti*, el mapa muestra los mismos lugares que la lista: 5, o hasta 30 al expandirla. Para ver más, se va al directorio.
 
 ### Ubicación (`components/LocationProvider.tsx`)
 
