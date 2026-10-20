@@ -45,5 +45,7 @@ next-env.d.ts
 .agents
 .claude
 .impeccable
-# datos generados (scripts/generar-datos-ejemplo.ts o el pipeline de datos)
+# datos generados (scripts/generar-datos.ts)
 /public/datos/
+# descargas de las fuentes y listas de revisión (npm run datos:descargar)
+/datos-crudos/

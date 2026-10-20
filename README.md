@@ -15,11 +15,13 @@ npm run dev            # http://localhost:3000 (genera antes los datos de ejempl
 npm test               # tests de la lógica (Vitest)
 npm run build          # exporta el sitio a out/
 npm run preview        # sirve out/ en http://localhost:4173, como lo haría el hosting
+npm run datos:descargar  # baja el CSV más reciente de RENIPRESS a datos-crudos/ (para DATOS_FUENTE=renipress)
+npm run datos          # vuelve a generar public/datos/ desde la fuente elegida
 ```
 
 `npm run build` encadena tres pasos:
 
-1. **`prebuild`:** genera los datos en `public/datos/`.
+1. **`prebuild`:** genera los datos en `public/datos/` desde `DATOS_FUENTE` (ver [Datos](#datos)).
 2. **`next build`:** exporta el sitio a `out/`.
 3. **`postbuild`:** ajusta los nombres de los archivos de navegación de Next (ver [scripts/ajustar-export.mjs](scripts/ajustar-export.mjs)).
 
@@ -27,10 +29,11 @@ La carpeta `out/` se puede publicar tal cual en cualquier hosting de archivos es
 
 ## Variables de entorno
 
-Todas son `NEXT_PUBLIC_*`: Next las **incrusta en el bundle del navegador al compilar**. Si cambias una, reinicia `npm run dev` o vuelve a hacer `npm run build`.
+Las `NEXT_PUBLIC_*` las **incrusta Next en el bundle del navegador al compilar**: ahí no van secretos. Si cambias una, reinicia `npm run dev` o vuelve a hacer `npm run build`.
 
 | Variable | Uso | Por defecto |
 | --- | --- | --- |
+| `DATOS_FUENTE` | Qué lugares publica `npm run datos`: `ejemplo` o `renipress`. Solo la leen los scripts, no llega al navegador | `ejemplo` |
 | `NEXT_PUBLIC_TILE_URL` | Plantilla de teselas del mapa (`{z}/{x}/{y}`, opcional `{s}` y `{r}`) | CARTO `light_all` |
 | `NEXT_PUBLIC_TILE_ATTRIBUTION` | Texto de atribución en la esquina del mapa | `© OpenStreetMap © CARTO` |
 | `NEXT_PUBLIC_AVISO_DATOS` | Muestra los avisos "datos de ejemplo". Ponla en `false` solo con datos reales | `true` |
@@ -55,6 +58,8 @@ Todas las páginas son archivos estáticos. Las que dependen de la URL o de la u
 
 ```
 scripts/           Generación de datos y utilidades de build (se ejecutan con npm, no van al navegador)
+├─ fuentes/        Lectura de cada fuente de datos real (hoy, RENIPRESS)
+datos-crudos/      Descargas de las fuentes y listas de revisión (no se versionan)
 public/datos/      Datos publicados (generados; no se versionan)
 src/
 ├─ app/            Rutas (App Router). layout.tsx monta Header, Footer, BarraInferior y <LocationProvider>
@@ -83,7 +88,21 @@ public/datos/
 - **Estados:** cargando, error (con reintento y los números de emergencia a la vista), sin conexión y "sin lugares registrados cerca" (`components/EstadoCarga.tsx`).
 - **Esquema:** `Place` en `lib/types.ts`. `fuente` indica el origen del dato (`ejemplo`, `renipress`, `osm`, `pnp`, `cgbvp`, `registro`).
 
-**Datos de ejemplo.** [scripts/generar-datos-ejemplo.ts](scripts/generar-datos-ejemplo.ts) usa `lib/directorioEjemplo.ts`: 132 lugares inventados alrededor de 12 capitales, con semilla fija. Lejos de esas capitales, "Cerca de ti" muestra el estado vacío. **Para conectar datos reales** (Fase 2), el pipeline reemplaza `generarDirectorioEjemplo()` y llama a la misma función `publicar()`; la interfaz no cambia.
+**Generación.** [scripts/generar-datos.ts](scripts/generar-datos.ts) carga los lugares de la fuente que dice `DATOS_FUENTE` y los pasa a `publicar()` ([scripts/publicar.ts](scripts/publicar.ts)), que fija el formato de arriba. Cada fuente nueva solo tiene que devolver `Place[]`; la interfaz no cambia.
+
+- **`ejemplo`** (por defecto): `lib/directorioEjemplo.ts`, 132 lugares inventados alrededor de 12 capitales, con semilla fija. Lejos de esas capitales, "Cerca de ti" muestra el estado vacío.
+- **`renipress`**: hospitales, clínicas, policlínicos y postas reales del [RENIPRESS de SUSALUD](https://www.datosabiertos.gob.pe/dataset/registro-nacional-de-entidades-prestadoras-de-servicios-de-salud-renipress) (CSV mensual, licencia ODC-BY: hay que citar "Fuente: SUSALUD, RENIPRESS").
+  1. `npm run datos:descargar` baja el CSV más reciente a `datos-crudos/renipress/` (ignorada por git).
+  2. Con `DATOS_FUENTE=renipress` en `.env`, `npm run datos` (o `dev` / `build`) lo convierte con `lib/renipress.ts`:
+     - Solo establecimientos **activos** que atienden pacientes, con coordenadas dentro del Perú. Se descartan consultorios, laboratorios, odontología, ópticas, traslados, etc.
+     - Tipo: postas → `posta`; centros de salud y policlínicos → `policlinico`; centros con camas, hospitales e institutos públicos → `hospital`; privados → `clinica`.
+     - `open24` solo si el horario dice "24 horas": el resto del campo suele ser el horario de consulta, no el de emergencia.
+     - Teléfonos normalizados (`lib/telefono.ts`); si ninguno se reconoce, queda vacío.
+     - `soloPersonal`: sanidades de las FF. AA., de la PNP y del INPE.
+     - `ubicacionAproximada`: 3 o más lugares con las mismas coordenadas (suele ser el centro de la ciudad).
+  3. Deja en `datos-crudos/revision/renipress-<fecha>.csv` los lugares para revisar a mano: coordenadas compartidas, sin teléfono o sanidades.
+
+La interfaz todavía no muestra `soloPersonal` ni `ubicacionAproximada`. Mientras los datos no estén revisados, `NEXT_PUBLIC_AVISO_DATOS` se queda en `true`.
 
 ### Ubicación (`components/LocationProvider.tsx`)
 
