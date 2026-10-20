@@ -45,6 +45,13 @@ const TILE_ATTRIBUTION = process.env.NEXT_PUBLIC_TILE_ATTRIBUTION || '© OpenStr
 // Leaflet crea el elemento del marcador cuando el mapa ya tiene vista (puede ser después de addTo): se etiqueta al aparecer.
 const etiquetar = (m: Marker, etiqueta: string) => m.on('add', () => m.getElement()?.setAttribute('aria-label', etiqueta));
 
+// Leaflet inserta un tooltip de texto como HTML: los nombres vienen de fuentes externas, así que van como nodo de texto.
+const textoTooltip = (texto: string) => {
+  const s = document.createElement('span');
+  s.textContent = texto;
+  return s;
+};
+
 const reducirMovimiento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 // En pantallas táctiles el mapa se mueve con dos dedos: con uno, el gesto sigue siendo el scroll de la página.
 const esTactil = () => window.matchMedia('(pointer: coarse)').matches;
@@ -134,7 +141,7 @@ export function MapView({ markers, user, fitKey, onSelect, label, style }: Props
       const mk = L.marker([k.lat, k.lon], { icon, zIndexOffset: k.sel ? 1000 : 0, keyboard: !!id });
       // Sin esto, un lector de pantalla solo anuncia el número ("1, botón").
       etiquetar(mk, id ? `${k.name}, número ${k.n} de la lista. ${k.sel ? 'Resaltado' : 'Resaltar en la lista'}` : k.name);
-      mk.addTo(layer).bindTooltip(k.name, { direction: 'top', offset: [0, -14] });
+      mk.addTo(layer).bindTooltip(textoTooltip(k.name), { direction: 'top', offset: [0, -14] });
       if (id) mk.on('click', () => onSelectRef.current?.(id));
       pts.push([k.lat, k.lon]);
     });

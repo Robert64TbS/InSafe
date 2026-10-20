@@ -572,6 +572,17 @@ select.f-input {
 /* Título de bloque dentro de una página (19 px, sin el tracking de los grandes). */
 .h-bloque { font-weight: 700; font-size: 19px; letter-spacing: normal; margin: 0 0 8px; }
 
+/* Aviso de datos de ejemplo o sin verificar (components/AvisoDatos.tsx). */
+.aviso-datos { margin-bottom: 20px; }
+
+/* Lugar sin teléfono: ocupa el sitio del botón de llamar, a su misma altura. */
+.sin-telefono { display: inline-flex; align-items: center; min-height: 44px; }
+.sin-telefono-fila { flex: 1 1 130px; }
+.ficha-sin-telefono { margin: 0 0 12px; max-width: var(--measure); }
+
+/* Nota bajo la lista de "Cerca de ti" cuando hay más lugares de los que se muestran. */
+.cerca-mas { margin: 12px 0 0; }
+
 /* Grupo de botones conmutables (pestañas de filtro, paginación). El activo lleva aria-pressed o aria-current. */
 .segmentos {
   display: flex;

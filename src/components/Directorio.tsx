@@ -3,15 +3,15 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useMemo } from 'react';
-import { SHOW_DATA_NOTICE, TYPES } from '@/data/content';
+import { TYPES } from '@/data/content';
 import { useCarga } from '@/hooks/useDatos';
 import { cargarDepartamento, cargarIndice, cargarTodo } from '@/lib/datos';
 import { botonesPaginacion, filtrarLugares, hrefDirectorio, leerFiltros, paginar } from '@/lib/filtros';
 import { hrefFicha, slugDepartamento } from '@/lib/ids';
+import { AvisoDatos } from './AvisoDatos';
 import { DirectoryFilters } from './DirectoryFilters';
 import { EstadoCarga } from './EstadoCarga';
 import { ArrowIcon } from './Icons';
-import { Notice } from './Notice';
 
 /**
  * Directorio filtrado en el navegador. Con un departamento elegido se descarga solo su archivo;
@@ -46,11 +46,7 @@ export function Directorio() {
 
       <DirectoryFilters initial={filtros} departamentos={indice?.departamentos.map((d) => d.nombre) ?? []} />
 
-      {SHOW_DATA_NOTICE && (
-        <Notice style={{ marginBottom: 20 }}>
-          Versión de prueba: estos datos son de ejemplo. La versión final se alimentará de RENIPRESS (SUSALUD), MINSA, CGBVP, PNP y de las solicitudes verificadas.
-        </Notice>
-      )}
+      <AvisoDatos donde="directorio" />
 
       {carga.estado !== 'listo' ? (
         <div className="regla-arriba">
@@ -73,7 +69,11 @@ export function Directorio() {
                   <span className="chip">{TYPES[r.type]}</span>
                   {r.open24 && <span className="chip-red">24 h</span>}
                 </span>
-                <span style={{ flex: '1 1 130px', fontSize: 'var(--text-meta)', fontWeight: 700 }}>{r.phone}</span>
+                {r.phone ? (
+                  <span style={{ flex: '1 1 130px', fontSize: 'var(--text-meta)', fontWeight: 700 }}>{r.phone}</span>
+                ) : (
+                  <span className="muted meta sin-telefono-fila">Sin teléfono registrado</span>
+                )}
                 <ArrowIcon />
               </Link>
             ))}

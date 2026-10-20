@@ -2,15 +2,14 @@
 
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import { SHOW_DATA_NOTICE } from '@/data/content';
 import { useCercanos } from '@/hooks/useDatos';
 import { RADIO_CERCA_KM } from '@/lib/celdas';
 import { TYPE_COLOR } from '@/lib/typeColors';
+import { AvisoDatos } from './AvisoDatos';
 import { EstadoCarga } from './EstadoCarga';
 import { LocateIcon } from './Icons';
 import { useAutoLocate, useLocation, useLocationLabels } from './LocationProvider';
 import { MapView, type MapMarker } from './MapView';
-import { Notice } from './Notice';
 import { PlaceRow } from './PlaceRow';
 
 /** Titular con botón de ubicación y estado actual. */
@@ -51,9 +50,7 @@ export function VetsNearby() {
   const toggle = (id: string) => setSel((s) => (s === id ? null : id));
   return (
     <>
-      {SHOW_DATA_NOTICE && (
-        <Notice style={{ marginBottom: 20 }}>Versión de prueba: las veterinarias, direcciones y teléfonos son datos de ejemplo. No llames a estos números.</Notice>
-      )}
+      <AvisoDatos donde="mascotas" />
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,380px),1fr))', gap: 24, alignItems: 'start' }}>
         <MapView label="Mapa de veterinarias cercanas" markers={markers} user={pos} fitKey={`pet|${pos.lat}|${pos.lon}|${carga.estado}`} onSelect={toggle} style={{ aspectRatio: '1/1', maxHeight: 560 }} />
         <div className="regla-arriba">

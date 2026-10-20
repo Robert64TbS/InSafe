@@ -2,15 +2,14 @@
 
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import { SHOW_DATA_NOTICE } from '@/data/content';
 import { useCercanos } from '@/hooks/useDatos';
 import { RADIO_CERCA_KM } from '@/lib/celdas';
 import { TYPE_COLOR } from '@/lib/typeColors';
+import { AvisoDatos } from './AvisoDatos';
 import { EstadoCarga } from './EstadoCarga';
 import { LocateIcon } from './Icons';
 import { useAutoLocate, useLocation, useLocationLabels } from './LocationProvider';
 import { MapView, type MapMarker } from './MapView';
-import { Notice } from './Notice';
 import { PlaceRow } from './PlaceRow';
 import { Section } from './Section';
 
@@ -26,6 +25,10 @@ const TABS = [
   ['veterinaria', 'Veterinarias']
 ] as const;
 
+/** Lugares en la lista (y en el mapa) al empezar y como máximo al expandirla. El resto, en el directorio. */
+const LISTA_INICIAL = 5;
+const LISTA_MAXIMA = 30;
+
 export function NearYou() {
   const { pos, locate, status } = useLocation();
   const { label, color, locateLabel } = useLocationLabels();
@@ -37,13 +40,13 @@ export function NearYou() {
   const [carga, reintentar] = useCercanos();
   const near = useMemo(() => (carga.estado === 'listo' ? carga.datos : []), [carga]);
   const nearNoVet = useMemo(() => near.filter((p) => p.type !== 'veterinaria'), [near]);
-  const filtered = cat === 'todos' ? nearNoVet : near.filter((p) => p.type === cat);
-  const shown = showAll ? filtered : filtered.slice(0, 5);
+  const filtered = useMemo(() => (cat === 'todos' ? nearNoVet : near.filter((p) => p.type === cat)), [near, nearNoVet, cat]);
+  const shown = useMemo(() => filtered.slice(0, showAll ? LISTA_MAXIMA : LISTA_INICIAL), [filtered, showAll]);
 
+  // El mapa muestra los mismos lugares que la lista: con datos reales puede haber más de mil en 25 km.
   const markers = useMemo<MapMarker[]>(
-    () => filtered.map((p, i) => ({ id: p.id, n: i + 1, lat: p.lat, lon: p.lon, name: p.name, sel: sel === p.id, color: TYPE_COLOR[p.type] })),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [near, cat, sel]
+    () => shown.map((p, i) => ({ id: p.id, n: i + 1, lat: p.lat, lon: p.lon, name: p.name, sel: sel === p.id, color: TYPE_COLOR[p.type] })),
+    [shown, sel]
   );
 
   const hayLugares = carga.estado === 'listo' && near.length > 0;
@@ -89,11 +92,7 @@ export function NearYou() {
           <span>{locateLabel}</span>
         </button>
       </div>
-      {SHOW_DATA_NOTICE && (
-        <Notice style={{ marginBottom: 20 }}>
-          Versión de prueba: el mapa es real, pero los lugares, direcciones y teléfonos son datos de ejemplo. No llames a estos números ni te guíes por estos lugares.
-        </Notice>
-      )}
+      <AvisoDatos donde="cerca" />
       {/* Sin lugares cerca o con error, el aviso va antes del mapa: en móvil, después quedaría fuera de la vista. */}
       {aviso && <div className="regla-arriba" style={{ marginBottom: 24 }}>{aviso}</div>}
       {hayLugares && (
@@ -127,7 +126,7 @@ export function NearYou() {
             label="Mapa de lugares cercanos"
             markers={markers}
             user={pos}
-            fitKey={`home|${cat}|${pos.lat}|${pos.lon}|${carga.estado}`}
+            fitKey={`home|${cat}|${showAll}|${pos.lat}|${pos.lon}|${carga.estado}`}
             onSelect={(id) => setSel((s) => (s === id ? null : id))}
             style={{ aspectRatio: '1/1', maxHeight: 640 }}
           />
@@ -145,15 +144,22 @@ export function NearYou() {
           {shown.map((p, i) => (
             <PlaceRow key={p.id} place={p} n={i + 1} selected={sel === p.id} onPick={() => setSel(sel === p.id ? null : p.id)} />
           ))}
-          {filtered.length > 5 && (
+          {filtered.length > LISTA_INICIAL && (
             <button
               type="button"
               onClick={() => setShowAll(!showAll)}
+              aria-expanded={showAll}
               className="b b-text"
               style={{ width: '100%', minHeight: 48, padding: '8px 12px', borderBottom: 'var(--borde)', fontSize: 'var(--text-meta)', textAlign: 'left' }}
             >
-              {showAll ? 'Ver menos' : `Ver los ${filtered.length} resultados`}
+              {showAll ? 'Ver menos' : filtered.length > LISTA_MAXIMA ? `Ver los ${LISTA_MAXIMA} más cercanos` : `Ver los ${filtered.length} resultados`}
             </button>
+          )}
+          {showAll && filtered.length > LISTA_MAXIMA && (
+            <p className="muted meta cerca-mas">
+              {`Hay ${filtered.length} lugares a menos de ${RADIO_CERCA_KM} km. Para ver todos, `}
+              <Link href="/directorio">busca en el directorio</Link>.
+            </p>
           )}
         </div>
       </div>

@@ -58,7 +58,8 @@ export function publicar(lugares: Place[]) {
     departamentos: [...porDepto]
       .map(([nombre, grupo]) => ({ slug: slugDepartamento(nombre), nombre, total: grupo.length }))
       .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')),
-    celdas: [...porCelda.keys()].sort()
+    celdas: [...porCelda.keys()].sort(),
+    fuentes: [...new Set(lugares.map((p) => p.fuente))].sort()
   };
   escribir('indice.json', indice);
   return indice;
