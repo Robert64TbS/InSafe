@@ -1,4 +1,4 @@
-import { celdasAlrededor } from './celdas';
+import { celdasAlrededor, celdasEnRectangulo, type Rectangulo } from './celdas';
 import type { ArchivoLugares, IndiceDatos, LatLon, Place } from './types';
 
 /**
@@ -58,8 +58,17 @@ export async function cargarTodo(): Promise<Place[]> {
 /** Lugares de las celdas alrededor de `pos`. Las celdas sin lugares no existen y no se piden. */
 export async function cargarAlrededor(pos: LatLon, radioKm?: number): Promise<Place[]> {
   const indice = await cargarIndice();
+  return cargarCeldas(indice, celdasAlrededor(pos, radioKm, indice.tamCelda));
+}
+
+/** Lugares de las celdas que toca la zona (la parte visible del mapa). Pueden quedar algunos fuera: se filtran después. */
+export async function cargarEnZona(zona: Rectangulo): Promise<Place[]> {
+  const indice = await cargarIndice();
+  return cargarCeldas(indice, celdasEnRectangulo(zona, indice.tamCelda));
+}
+
+async function cargarCeldas(indice: IndiceDatos, claves: string[]): Promise<Place[]> {
   const existentes = new Set(indice.celdas);
-  const claves = celdasAlrededor(pos, radioKm, indice.tamCelda).filter((c) => existentes.has(c));
-  const partes = await Promise.all(claves.map((c) => conCache<ArchivoLugares>(`/celdas/${c}.json`)));
+  const partes = await Promise.all(claves.filter((c) => existentes.has(c)).map((c) => conCache<ArchivoLugares>(`/celdas/${c}.json`)));
   return partes.flatMap((p) => p.lugares);
 }

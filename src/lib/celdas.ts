@@ -29,3 +29,20 @@ export function celdasAlrededor(pos: LatLon, radioKm = RADIO_CERCA_KM, tam = TAM
   }
   return claves;
 }
+
+/** Rectángulo de latitud/longitud, como la zona visible del mapa. */
+export interface Rectangulo {
+  sur: number;
+  oeste: number;
+  norte: number;
+  este: number;
+}
+
+/** Todas las celdas que toca el rectángulo. */
+export function celdasEnRectangulo(r: Rectangulo, tam = TAM_CELDA): string[] {
+  const claves: string[] = [];
+  for (let f = Math.floor(r.sur / tam); f <= Math.floor(r.norte / tam); f++) {
+    for (let c = Math.floor(r.oeste / tam); c <= Math.floor(r.este / tam); c++) claves.push(`${f}_${c}`);
+  }
+  return claves;
+}

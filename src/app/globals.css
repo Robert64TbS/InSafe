@@ -167,6 +167,42 @@ a:hover {
 .map-btn:hover { background: var(--color-neutral-200); }
 .map-btn:active { background: var(--color-neutral-300); }
 .map-btn:disabled { opacity: 0.45; cursor: progress; }
+/* "Buscar en esta zona" (y su aviso de acercar): flota arriba al centro, entre el zoom y los controles propios. */
+.map-buscar {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1001;
+  max-width: calc(100% - 120px);
+  box-shadow: var(--shadow-sm);
+  /* Cabe en una línea desde 360 px; partido en dos se lee peor. */
+  white-space: nowrap;
+}
+.map-buscar-aviso {
+  margin: 0;
+  padding: 8px 12px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  border: var(--borde-control);
+  border-radius: var(--radius-md);
+  font-size: var(--text-meta);
+  text-align: center;
+  white-space: normal;
+}
+/* Aviso de "Cerca de ti" cuando la lista muestra la zona del mapa y no tu entorno. */
+.aviso-zona {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+  padding: 12px 16px;
+  border: var(--borde);
+  border-radius: var(--radius-md);
+}
+.aviso-zona p { margin: 0; }
 /* Los botones de zoom de Leaflet con la misma forma que los nuestros. */
 .leaflet-bar { border: var(--borde-control) !important; box-shadow: var(--shadow-sm) !important; }
 .leaflet-bar a {

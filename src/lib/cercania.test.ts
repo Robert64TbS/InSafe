@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ordenarPorDistancia } from './cercania';
+import { lugaresEnZona, ordenarPorDistancia } from './cercania';
 import { generarDirectorioEjemplo } from './directorioEjemplo';
 import { fmt, hav } from './format';
 import { departamentoDeId, slugDepartamento } from './ids';
@@ -40,6 +40,22 @@ describe('ordenarPorDistancia', () => {
   it('no repite un lugar que llega desde dos celdas', () => {
     const p = enKm('repetido', 2);
     expect(ordenarPorDistancia(POS, [p, p])).toHaveLength(1);
+  });
+});
+
+describe('lugaresEnZona', () => {
+  // Zona de unos 20 km de alto, centrada 50 km al norte del usuario.
+  const grados = 1 / 110.574;
+  const zona = { sur: POS.lat + 40 * grados, norte: POS.lat + 60 * grados, oeste: POS.lon - 0.1, este: POS.lon + 0.1 };
+
+  it('deja solo los de la zona, ordenados desde su centro, sin duplicados', () => {
+    const lugares = [enKm('lejos-del-centro', 42), enKm('centro', 50), enKm('fuera', 70), enKm('cerca-del-usuario', 1), enKm('centro', 50)];
+    expect(lugaresEnZona(zona, POS, lugares).map((p) => p.id)).toEqual(['centro', 'lejos-del-centro']);
+  });
+
+  it('mide la distancia desde el usuario, no desde el centro de la zona', () => {
+    const [p] = lugaresEnZona(zona, POS, [enKm('centro', 50)]);
+    expect(p.d).toBeCloseTo(50, 0);
   });
 });
 

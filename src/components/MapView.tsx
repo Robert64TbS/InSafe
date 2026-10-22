@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import type { LayerGroup, Map as LeafletMap, Marker } from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import type { Rectangulo } from '@/lib/celdas';
 import type { LatLon } from '@/lib/types';
-import { CrosshairIcon, MapPinnedIcon, MaximizeIcon, MinimizeIcon } from './Icons';
+import { BuscarIcon, CrosshairIcon, MapPinnedIcon, MaximizeIcon, MinimizeIcon } from './Icons';
 import { useLocation } from './LocationProvider';
 
 export interface MapMarker {
@@ -21,12 +22,19 @@ export interface MapMarker {
 interface Props {
   markers: MapMarker[];
   user: LatLon | null;
-  /** El mapa reajusta el encuadre solo cuando esta clave cambia. */
-  fitKey: string;
+  /** El mapa reajusta el encuadre solo cuando esta clave cambia. Con null no se mueve solo: la vista la eligió el usuario. */
+  fitKey: string | null;
   onSelect?: (id: string) => void;
+  /** Si está, al mover el mapa aparece "Buscar en esta zona", que entrega la zona visible. */
+  onBuscarZona?: (zona: Rectangulo) => void;
   label: string;
   style?: CSSProperties;
 }
+
+/** Con menos zoom, la zona es tan grande que los lugares más cercanos a su centro no dicen nada útil. */
+const ZOOM_MIN_ZONA = 11;
+/** Teclas con las que Leaflet mueve o acerca el mapa cuando tiene el foco. */
+const TECLAS_MAPA = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', '+', '-', '=', '_']);
 
 type Leaflet = typeof import('leaflet');
 
@@ -56,7 +64,7 @@ const reducirMovimiento = () => window.matchMedia('(prefers-reduced-motion: redu
 // En pantallas táctiles el mapa se mueve con dos dedos: con uno, el gesto sigue siendo el scroll de la página.
 const esTactil = () => window.matchMedia('(pointer: coarse)').matches;
 
-export function MapView({ markers, user, fitKey, onSelect, label, style }: Props) {
+export function MapView({ markers, user, fitKey, onSelect, onBuscarZona, label, style }: Props) {
   const elRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LeafletMap | null>(null);
   const layerRef = useRef<LayerGroup | null>(null);
@@ -65,8 +73,12 @@ export function MapView({ markers, user, fitKey, onSelect, label, style }: Props
   const onSelectRef = useRef(onSelect);
   const boxRef = useRef<HTMLDivElement>(null);
   const tactilRef = useRef(false);
+  // Leaflet no dice quién movió el mapa: se marca al tocarlo o usar el teclado sobre él, y al moverlo por código.
+  // Otros movimientos (el mapa cambia de tamaño, p. ej. al ocultarse la barra del navegador) no cambian el botón.
+  const movidoPorRef = useRef<'usuario' | 'codigo' | null>(null);
   const [ready, setReady] = useState(false);
   const [avisoDosDedos, setAvisoDosDedos] = useState(false);
+  const [zonaMovida, setZonaMovida] = useState<'no' | 'buscar' | 'acercar'>('no');
   const { locate, status } = useLocation();
   const canFullscreen = useSyncExternalStore(noSubscribe, () => document.fullscreenEnabled, () => false);
   const isFullscreen = useSyncExternalStore(subscribeFullscreen, () => !!document.fullscreenElement, () => false);
@@ -88,7 +100,21 @@ export function MapView({ markers, user, fitKey, onSelect, label, style }: Props
       setAvisoDosDedos(true);
       ocultarAviso = setTimeout(() => setAvisoDosDedos(false), 1500);
     };
+    // Gestos que mueven el mapa (arrastrar se detecta con 'dragstart' de Leaflet). Tocar un marcador no cuenta.
+    const marcarUsuario = () => {
+      movidoPorRef.current = 'usuario';
+    };
+    const alInteractuar = (e: Event) => {
+      const esZoom = e.target instanceof Element && !!e.target.closest('.leaflet-control-zoom');
+      // `TouchEvent` no existe en todos los navegadores de escritorio: se mira la propiedad.
+      const pellizco = 'touches' in e && (e as TouchEvent).touches.length > 1;
+      const tecla = e instanceof KeyboardEvent && TECLAS_MAPA.has(e.key);
+      if (tecla || esZoom || pellizco) marcarUsuario();
+    };
     el?.addEventListener('touchstart', alTocar, { passive: true });
+    el?.addEventListener('touchstart', alInteractuar, { passive: true });
+    el?.addEventListener('pointerdown', alInteractuar);
+    el?.addEventListener('keydown', alInteractuar);
     (async () => {
       const L = (await import('leaflet')).default;
       if (cancelled || !elRef.current || mapRef.current) return;
@@ -105,6 +131,13 @@ export function MapView({ markers, user, fitKey, onSelect, label, style }: Props
       });
       L.tileLayer(TILE_URL, { subdomains: 'abcd', maxZoom: 19, attribution: TILE_ATTRIBUTION }).addTo(map);
       layerRef.current = L.layerGroup().addTo(map);
+      map.on('dragstart dblclick', marcarUsuario);
+      map.on('moveend', () => {
+        const por = movidoPorRef.current;
+        movidoPorRef.current = null;
+        if (por === 'usuario') setZonaMovida(map.getZoom() >= ZOOM_MIN_ZONA ? 'buscar' : 'acercar');
+        else if (por === 'codigo') setZonaMovida('no');
+      });
       mapRef.current = map;
       setTimeout(() => mapRef.current?.invalidateSize(), 200);
       setReady(true);
@@ -113,6 +146,9 @@ export function MapView({ markers, user, fitKey, onSelect, label, style }: Props
       cancelled = true;
       clearTimeout(ocultarAviso);
       el?.removeEventListener('touchstart', alTocar);
+      el?.removeEventListener('touchstart', alInteractuar);
+      el?.removeEventListener('pointerdown', alInteractuar);
+      el?.removeEventListener('keydown', alInteractuar);
       mapRef.current?.remove();
       mapRef.current = null;
       layerRef.current = null;
@@ -158,8 +194,11 @@ export function MapView({ markers, user, fitKey, onSelect, label, style }: Props
       yo.addTo(layer).bindTooltip('Tú estás aquí', { direction: 'top', offset: [0, -10] });
       pts.push([user.lat, user.lon]);
     }
-    if (fittedRef.current !== fitKey && pts.length) {
+    // Sin clave se olvida el último encuadre: al volver a la misma clave, el mapa se reajusta otra vez.
+    if (fitKey === null) fittedRef.current = null;
+    else if (fittedRef.current !== fitKey && pts.length) {
       fittedRef.current = fitKey;
+      movidoPorRef.current = 'codigo';
       const animate = !reducirMovimiento();
       if (pts.length > 1) map.fitBounds(pts, { padding: [36, 36], maxZoom: 16, animate });
       else map.setView(pts[0], 16, { animate });
@@ -184,6 +223,7 @@ export function MapView({ markers, user, fitKey, onSelect, label, style }: Props
     locate();
     const map = mapRef.current;
     if (!map || !user) return;
+    movidoPorRef.current = 'codigo';
     const zoom = Math.max(map.getZoom(), 15);
     if (reducirMovimiento()) map.setView([user.lat, user.lon], zoom, { animate: false });
     else map.flyTo([user.lat, user.lon], zoom);
@@ -193,7 +233,17 @@ export function MapView({ markers, user, fitKey, onSelect, label, style }: Props
     if (!map) return;
     const pts: [number, number][] = markers.map((k) => [k.lat, k.lon]);
     if (user) pts.push([user.lat, user.lon]);
+    movidoPorRef.current = 'codigo';
     if (pts.length > 1) map.fitBounds(pts, { padding: [36, 36], maxZoom: 16, animate: !reducirMovimiento() });
+  };
+  const buscarZona = () => {
+    const map = mapRef.current;
+    if (!map || !onBuscarZona) return;
+    const b = map.getBounds();
+    onBuscarZona({ sur: b.getSouth(), oeste: b.getWest(), norte: b.getNorth(), este: b.getEast() });
+    setZonaMovida('no');
+    // El botón desaparece: el foco vuelve al mapa para no perderse en la página.
+    elRef.current?.focus();
   };
   const toggleFullscreen = () => {
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
@@ -205,6 +255,17 @@ export function MapView({ markers, user, fitKey, onSelect, label, style }: Props
     <div style={{ position: 'relative', width: '100%', ...style }}>
       <div ref={boxRef} className="map-box">
         <div ref={elRef} role="region" aria-label={label} className="map-canvas" />
+        {onBuscarZona && zonaMovida === 'buscar' && (
+          <button type="button" className="b b-sm b-dark map-buscar" onClick={buscarZona}>
+            <BuscarIcon size={16} aria-hidden />
+            <span>Buscar en esta zona</span>
+          </button>
+        )}
+        {onBuscarZona && zonaMovida === 'acercar' && (
+          <p role="status" className="map-buscar map-buscar-aviso">
+            Acerca el mapa para buscar aquí
+          </p>
+        )}
         <div className="map-aviso" data-visible={avisoDosDedos} aria-hidden>
           Usa dos dedos para mover el mapa
         </div>
