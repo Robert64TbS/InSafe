@@ -1,9 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import { NOTA_AMBULANCIAS } from '@/data/content';
 import type { Detail, NearbyItem } from '@/lib/detail';
+import { TYPE_COLOR } from '@/lib/typeColors';
 import type { LatLon } from '@/lib/types';
 import { AvisoDatos } from './AvisoDatos';
 import { PhoneIcon } from './Icons';
@@ -19,7 +20,16 @@ interface Props {
 export function InstitutionView({ det, nearby, user = null }: Props) {
   const { place: p } = det;
   const ambulancia = p.type === 'ambulancia';
-  const markers = useMemo<MapMarker[]>(() => [{ id: null, n: '+', lat: p.lat, lon: p.lon, name: p.name, sel: true }], [p.lat, p.lon, p.name]);
+  // Lugar de "También cerca" resaltado al tocar su número en el mapa.
+  const [sel, setSel] = useState<string | null>(null);
+  // El lugar de la ficha va en oscuro con "+"; los cercanos, con el número y el color de su tipo, como en "Cerca de ti".
+  const markers = useMemo<MapMarker[]>(
+    () => [
+      { id: null, n: '+', lat: p.lat, lon: p.lon, name: p.name, sel: true },
+      ...nearby.map((x, i) => ({ id: x.id, n: i + 1, lat: x.lat, lon: x.lon, name: x.name, sel: sel === x.id, color: TYPE_COLOR[x.type] }))
+    ],
+    [p.lat, p.lon, p.name, nearby, sel]
+  );
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,420px),1fr))', gap: '32px 48px', alignItems: 'start' }}>
       <div>
@@ -68,21 +78,41 @@ export function InstitutionView({ det, nearby, user = null }: Props) {
         </p>
       </div>
       <div>
-        <MapView label={`Mapa de ${p.name}`} markers={markers} user={user} fitKey={`det|${p.id}`} style={{ height: 'clamp(320px,50vw,520px)' }} />
+        <MapView
+          label={`Mapa de ${p.name}`}
+          markers={markers}
+          user={user}
+          fitKey={`det|${p.id}`}
+          onSelect={(id) => setSel((s) => (s === id ? null : id))}
+          style={{ height: 'clamp(320px,50vw,520px)' }}
+        />
         {nearby.length > 0 && (
-          <div style={{ marginTop: 32 }}>
-            <h2 style={{ fontWeight: 700, fontSize: 19, margin: '0 0 12px', letterSpacing: 'normal' }}>También cerca</h2>
-            <div style={{ borderTop: 'var(--borde)' }}>
-              {nearby.map((n) => (
-                <Link key={n.href} href={n.href} prefetch={false} className="hover-ink" style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '14px 0', minHeight: 44, borderBottom: 'var(--borde)', textDecoration: 'none', color: 'var(--color-text)' }}>
-                  <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                    <span style={{ fontWeight: 700, fontSize: 'var(--text-body)' }}>{n.name}</span>
-                    <span className="muted meta">{n.typeLabel}</span>
-                  </span>
-                  <span style={{ fontWeight: 700, fontSize: 'var(--text-meta)', whiteSpace: 'nowrap' }}>{n.dist}</span>
-                </Link>
-              ))}
-            </div>
+          <div className="cerca-ficha">
+            <h2 className="cerca-ficha-titulo">También cerca</h2>
+            <ol className="cerca-ficha-lista">
+              {nearby.map((n, i) => {
+                const resaltado = sel === n.id;
+                const color = TYPE_COLOR[n.type];
+                return (
+                  <li key={n.id}>
+                    <Link href={n.href} prefetch={false} className="hover-ink cerca-ficha-fila" data-resaltado={resaltado}>
+                      <span
+                        aria-hidden
+                        className="num-lugar"
+                        style={{ '--num-bg': resaltado ? 'var(--color-text)' : color.bg, '--num-fg': resaltado ? 'var(--color-bg)' : color.fg } as CSSProperties}
+                      >
+                        {i + 1}
+                      </span>
+                      <span className="cerca-ficha-texto">
+                        <span className="cerca-ficha-nombre">{n.name}</span>
+                        <span className="muted meta">{n.typeLabel}</span>
+                      </span>
+                      <span className="cerca-ficha-dist">{n.dist}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ol>
           </div>
         )}
       </div>

@@ -819,6 +819,41 @@ select.f-input {
   .map-aviso { transition: opacity 150ms ease; }
 }
 
+/* Cuadro numerado con el color del tipo de lugar, igual que el marcador del mapa. Colores en --num-bg / --num-fg. */
+.num-lugar {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  background: var(--num-bg, var(--color-text));
+  color: var(--num-fg, var(--color-bg));
+  border: 2px solid var(--color-text);
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  font-size: var(--text-meta);
+}
+
+/* "También cerca" en la ficha (components/InstitutionView.tsx): numerados como en el mapa. */
+.cerca-ficha { margin-top: 32px; }
+.cerca-ficha-titulo { font-weight: 700; font-size: 19px; margin: 0 0 12px; letter-spacing: normal; }
+.cerca-ficha-lista { list-style: none; margin: 0; padding: 0; border-top: var(--borde); }
+.cerca-ficha-fila {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 44px;
+  padding: 14px 8px 14px 0;
+  border-bottom: var(--borde);
+  color: var(--color-text);
+  text-decoration: none;
+}
+.cerca-ficha-fila[data-resaltado="true"] { background: var(--color-neutral-100); }
+.cerca-ficha-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.cerca-ficha-nombre { font-weight: 700; font-size: var(--text-body); overflow-wrap: anywhere; }
+.cerca-ficha-dist { font-weight: 700; font-size: var(--text-meta); white-space: nowrap; }
+
 /* Estados de carga de datos (components/EstadoCarga.tsx). */
 .estado-carga { display: flex; flex-direction: column; }
 .esqueleto-fila { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 10px; padding: 16px 0; border-bottom: var(--borde); }

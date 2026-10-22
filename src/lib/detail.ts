@@ -1,7 +1,7 @@
 import { TYPES } from '@/data/content';
 import { fmt, hav, routeUrl, telOf } from './format';
 import { hrefFicha } from './ids';
-import type { Place } from './types';
+import type { Place, PlaceType } from './types';
 
 export interface Detail {
   place: Place;
@@ -31,17 +31,22 @@ export function buildDetail(p: Place): Detail {
 }
 
 export interface NearbyItem {
+  id: string;
+  type: PlaceType;
+  lat: number;
+  lon: number;
   name: string;
   typeLabel: string;
   dist: string;
   href: string;
 }
 
+/** Los 4 lugares más cercanos a `p`, del más cercano al más lejano. Llevan posición y tipo para el mapa de la ficha. */
 export function nearbyOf(p: Place, pool: Place[]): NearbyItem[] {
   return pool
     .filter((x) => x.id !== p.id)
     .map((x) => ({ ...x, dd: hav(p, x) }))
     .sort((a, b) => a.dd - b.dd)
     .slice(0, 4)
-    .map((x) => ({ name: x.name, typeLabel: TYPES[x.type], dist: fmt(x.dd), href: hrefFicha(x.id) }));
+    .map((x) => ({ id: x.id, type: x.type, lat: x.lat, lon: x.lon, name: x.name, typeLabel: TYPES[x.type], dist: fmt(x.dd), href: hrefFicha(x.id) }));
 }
