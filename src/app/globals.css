@@ -113,6 +113,41 @@ a:hover {
 .leaflet-tooltip-top::before {
   border-top-color: var(--color-bg);
 }
+/* Ventana de un punto del mapa (MapView: ventanaPunto). Con `.leaflet-container` delante para ganarle a
+   leaflet.css, que se carga después. */
+.leaflet-container .leaflet-popup-content-wrapper {
+  background: var(--color-bg);
+  color: var(--color-text);
+  border: var(--borde);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+}
+.leaflet-container .leaflet-popup-tip { background: var(--color-bg); }
+.leaflet-container .leaflet-popup-content {
+  margin: 12px 44px 14px 14px;
+  font-family: var(--font-body);
+  font-size: var(--text-meta);
+  line-height: 1.4;
+}
+.leaflet-container .leaflet-popup a.leaflet-popup-close-button {
+  width: 44px;
+  height: 44px;
+  font: 400 24px/44px var(--font-body);
+  color: var(--color-neutral-700);
+}
+.leaflet-container .leaflet-popup a.leaflet-popup-close-button:hover { color: var(--color-text); }
+.punto-nombre {
+  margin: 0 0 2px;
+  font-weight: 700;
+  font-size: var(--text-body);
+  overflow-wrap: anywhere;
+}
+.punto-ventana .meta { margin: 0 0 10px; }
+.punto-acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+.punto-acciones .meta { margin: 0; align-self: center; }
+/* Leaflet pinta de azul todos los enlaces del mapa: los botones recuperan su color. */
+.leaflet-container .punto-acciones a.b-dark { color: var(--color-bg); }
+.leaflet-container .punto-acciones a.b-line { color: var(--color-text); }
 .leaflet-bar a,
 .leaflet-bar {
   border-radius: var(--radius-md) !important;

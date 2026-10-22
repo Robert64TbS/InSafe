@@ -1,9 +1,12 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
-import type { LayerGroup, Map as LeafletMap, Marker } from 'leaflet';
+import type { Canvas, LayerGroup, Map as LeafletMap, Marker } from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import type { Rectangulo } from '@/lib/celdas';
+import { telOf } from '@/lib/format';
+import { hrefFicha } from '@/lib/ids';
 import type { LatLon } from '@/lib/types';
 import { BuscarIcon, CrosshairIcon, MapPinnedIcon, MaximizeIcon, MinimizeIcon } from './Icons';
 import { useLocation } from './LocationProvider';
@@ -19,8 +22,24 @@ export interface MapMarker {
   color?: { bg: string; fg: string };
 }
 
+/** Lugar encontrado que no está en la lista: se dibuja como punto y al tocarlo abre una ventana para llamar. */
+export interface PuntoMapa {
+  id: string;
+  lat: number;
+  lon: number;
+  name: string;
+  /** Variable CSS del color de relleno, p. ej. '--type-hospital'. */
+  colorVar: string;
+  /** Línea bajo el nombre en la ventana, p. ej. "Hospital · 1,2 km". */
+  detalle: string;
+  /** Vacío si no hay teléfono registrado. */
+  telefono: string;
+}
+
 interface Props {
   markers: MapMarker[];
+  /** Puntos sin número debajo de los marcadores. */
+  puntos?: PuntoMapa[];
   user: LatLon | null;
   /** El mapa reajusta el encuadre solo cuando esta clave cambia. Con null no se mueve solo: la vista la eligió el usuario. */
   fitKey: string | null;
@@ -60,14 +79,68 @@ const textoTooltip = (texto: string) => {
   return s;
 };
 
+// Los puntos van en canvas (aguanta miles), que no entiende variables CSS: los colores se leen de los tokens
+// y se vuelven a leer cuando cambia el tema.
+const leerToken = (nombre: string) => getComputedStyle(document.documentElement).getPropertyValue(nombre).trim();
+const subscribeTema = (cb: () => void) => {
+  const observador = new MutationObserver(cb);
+  observador.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  const oscuro = window.matchMedia('(prefers-color-scheme: dark)');
+  oscuro.addEventListener('change', cb);
+  return () => {
+    observador.disconnect();
+    oscuro.removeEventListener('change', cb);
+  };
+};
+
+// Contenido de la ventana de un punto. Se arma con nodos (no HTML) porque los nombres vienen de fuentes externas.
+function ventanaPunto(p: PuntoMapa, irA: (href: string) => void) {
+  const crear = <K extends keyof HTMLElementTagNameMap>(tag: K, clase: string, texto?: string) => {
+    const el = document.createElement(tag);
+    el.className = clase;
+    if (texto) el.textContent = texto;
+    return el;
+  };
+  const raiz = crear('div', 'punto-ventana');
+  raiz.append(crear('p', 'punto-nombre', p.name), crear('p', 'meta muted', p.detalle));
+  const acciones = crear('div', 'punto-acciones');
+  if (p.telefono) {
+    const llamar = crear('a', 'b b-sm b-dark', `Llamar ${p.telefono}`);
+    llamar.href = telOf(p.telefono);
+    llamar.append(crear('span', 'sr-only', ` a ${p.name}`));
+    acciones.append(llamar);
+  } else {
+    acciones.append(crear('span', 'muted meta', 'Sin teléfono registrado'));
+  }
+  const ficha = crear('a', 'b b-sm b-line', 'Ver ficha');
+  ficha.href = hrefFicha(p.id);
+  ficha.append(crear('span', 'sr-only', ` de ${p.name}`));
+  // Navegación de la app (sin recargar la página), salvo que se pida abrir en otra pestaña.
+  ficha.addEventListener('click', (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    irA(ficha.getAttribute('href') ?? '');
+  });
+  acciones.append(ficha);
+  raiz.append(acciones);
+  return raiz;
+}
+
 const reducirMovimiento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 // En pantallas táctiles el mapa se mueve con dos dedos: con uno, el gesto sigue siendo el scroll de la página.
 const esTactil = () => window.matchMedia('(pointer: coarse)').matches;
 
-export function MapView({ markers, user, fitKey, onSelect, onBuscarZona, label, style }: Props) {
+const SIN_PUNTOS: PuntoMapa[] = [];
+
+export function MapView({ markers, puntos = SIN_PUNTOS, user, fitKey, onSelect, onBuscarZona, label, style }: Props) {
   const elRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LeafletMap | null>(null);
   const layerRef = useRef<LayerGroup | null>(null);
+  const puntosRef = useRef<LayerGroup | null>(null);
+  const lienzoRef = useRef<Canvas | null>(null);
+  const router = useRouter();
+  const routerRef = useRef(router);
+  const colorTexto = useSyncExternalStore(subscribeTema, () => leerToken('--color-text'), () => '');
   const libRef = useRef<Leaflet | null>(null);
   const fittedRef = useRef<string | null>(null);
   const onSelectRef = useRef(onSelect);
@@ -85,7 +158,8 @@ export function MapView({ markers, user, fitKey, onSelect, onBuscarZona, label, 
 
   useEffect(() => {
     onSelectRef.current = onSelect;
-  }, [onSelect]);
+    routerRef.current = router;
+  }, [onSelect, router]);
 
   // Crear el mapa una sola vez (Leaflet necesita `window`, por eso se importa aquí).
   useEffect(() => {
@@ -130,6 +204,9 @@ export function MapView({ markers, user, fitKey, onSelect, onBuscarZona, label, 
         markerZoomAnimation: !quieto
       });
       L.tileLayer(TILE_URL, { subdomains: 'abcd', maxZoom: 19, attribution: TILE_ATTRIBUTION }).addTo(map);
+      // `tolerance` agranda la zona que responde al toque alrededor de cada punto (el punto mide 12 px).
+      lienzoRef.current = L.canvas({ padding: 0.5, tolerance: 10 });
+      puntosRef.current = L.layerGroup().addTo(map);
       layerRef.current = L.layerGroup().addTo(map);
       map.on('dragstart dblclick', marcarUsuario);
       map.on('moveend', () => {
@@ -152,6 +229,8 @@ export function MapView({ markers, user, fitKey, onSelect, onBuscarZona, label, 
       mapRef.current?.remove();
       mapRef.current = null;
       layerRef.current = null;
+      puntosRef.current = null;
+      lienzoRef.current = null;
       fittedRef.current = null;
       setReady(false);
     };
@@ -204,6 +283,32 @@ export function MapView({ markers, user, fitKey, onSelect, onBuscarZona, label, 
       else map.setView(pts[0], 16, { animate });
     }
   }, [ready, markers, user, fitKey]);
+
+  // Dibujar los puntos cuando cambian o cambia el tema (el borde usa el color de texto del tema).
+  useEffect(() => {
+    const L = libRef.current,
+      capa = puntosRef.current,
+      lienzo = lienzoRef.current;
+    if (!ready || !L || !capa || !lienzo) return;
+    capa.clearLayers();
+    const colores = new Map<string, string>();
+    const relleno = (v: string) => colores.get(v) ?? colores.set(v, leerToken(v)).get(v) ?? '';
+    const irA = (href: string) => routerRef.current.push(href);
+    for (const p of puntos) {
+      L.circleMarker([p.lat, p.lon], {
+        renderer: lienzo,
+        radius: 6,
+        weight: 1.5,
+        color: colorTexto,
+        fillColor: relleno(p.colorVar),
+        fillOpacity: 1,
+        bubblingMouseEvents: false
+      })
+        // El margen deja la ventana fuera de los controles (zoom a la izquierda, "Buscar en esta zona" arriba).
+        .bindPopup(() => ventanaPunto(p, irA), { autoPan: !reducirMovimiento(), autoPanPaddingTopLeft: [64, 64], autoPanPaddingBottomRight: [16, 16], maxWidth: 260 })
+        .addTo(capa);
+    }
+  }, [ready, puntos, colorTexto]);
 
   // Al entrar o salir de pantalla completa el contenedor cambia de tamaño: Leaflet necesita recalcularlo.
   // En pantalla completa no hay página que desplazar, así que en táctil se puede mover el mapa con un dedo.

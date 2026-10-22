@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import { NOTA_AMBULANCIAS } from '@/data/content';
+import { NOTA_AMBULANCIAS, TYPES } from '@/data/content';
+import { fmt } from '@/lib/format';
 import { useCercanos, useEnZona } from '@/hooks/useDatos';
 import { RADIO_CERCA_KM, type Rectangulo } from '@/lib/celdas';
 import { TYPE_COLOR } from '@/lib/typeColors';
@@ -10,7 +11,7 @@ import { AvisoDatos } from './AvisoDatos';
 import { EstadoCarga } from './EstadoCarga';
 import { LocateIcon } from './Icons';
 import { useAutoLocate, useLocation, useLocationLabels } from './LocationProvider';
-import { MapView, type MapMarker } from './MapView';
+import { MapView, type MapMarker, type PuntoMapa } from './MapView';
 import { PlaceRow } from './PlaceRow';
 import { Section } from './Section';
 
@@ -62,10 +63,23 @@ export function NearYou() {
   const filtered = useMemo(() => (cat === 'todos' ? nearTodos : near.filter((p) => p.type === cat)), [near, nearTodos, cat]);
   const shown = useMemo(() => filtered.slice(0, showAll ? LISTA_MAXIMA : LISTA_INICIAL), [filtered, showAll]);
 
-  // El mapa muestra los mismos lugares que la lista: con datos reales puede haber más de mil en 25 km.
+  // Los de la lista van con número; el resto de los encontrados, como puntos (pueden ser más de mil en 25 km).
   const markers = useMemo<MapMarker[]>(
     () => shown.map((p, i) => ({ id: p.id, n: i + 1, lat: p.lat, lon: p.lon, name: p.name, sel: sel === p.id, color: TYPE_COLOR[p.type] })),
     [shown, sel]
+  );
+  const puntos = useMemo<PuntoMapa[]>(
+    () =>
+      filtered.slice(shown.length).map((p) => ({
+        id: p.id,
+        lat: p.lat,
+        lon: p.lon,
+        name: p.name,
+        colorVar: `--type-${p.type}`,
+        detalle: `${TYPES[p.type]} · ${fmt(p.d)}`,
+        telefono: p.phone
+      })),
+    [filtered, shown.length]
   );
 
   const hayLugares = carga.estado === 'listo' && near.length > 0;
@@ -176,13 +190,14 @@ export function NearYou() {
           <MapView
             label="Mapa de lugares cercanos"
             markers={markers}
+            puntos={puntos}
             user={pos}
             fitKey={zona ? null : `home|${cat}|${showAll}|${pos.lat}|${pos.lon}|${carga.estado}`}
             onSelect={(id) => setSel((s) => (s === id ? null : id))}
             onBuscarZona={cambiarZona}
             style={{ aspectRatio: '1/1', maxHeight: 640 }}
           />
-          {hayLugares && <div className="muted meta" style={{ marginTop: 10 }}>Toca un número en el mapa para resaltarlo en la lista.</div>}
+          {hayLugares && <div className="muted meta" style={{ marginTop: 10 }}>Toca un número para resaltarlo en la lista, o un punto para ver cómo llamar.</div>}
         </div>
         <div className={hayLugares || carga.estado === 'cargando' ? 'regla-arriba' : undefined}>
           {carga.estado === 'cargando' && <EstadoCarga estado="cargando" que="los lugares cercanos" filas={5} />}
