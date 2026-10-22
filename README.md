@@ -108,6 +108,8 @@ public/datos/
 
 La interfaz todavía no muestra `soloPersonal` ni `ubicacionAproximada`. Mientras los datos no estén revisados, `NEXT_PUBLIC_AVISO_DATOS` se queda en `true`.
 
+Los problemas encontrados en los datos publicados se anotan en [`docs/problemas-datos.md`](docs/problemas-datos.md) para resolverlos después.
+
 **Datos reales en la interfaz.**
 
 - `publicar()` guarda en `indice.json` las `fuentes` publicadas. Con eso, `components/AvisoDatos.tsx` elige el texto: "datos de ejemplo" o "datos sin verificar" (textos en `AVISOS_DATOS` de `content.ts`).
