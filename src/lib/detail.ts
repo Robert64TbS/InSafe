@@ -21,7 +21,8 @@ export function buildDetail(p: Place): Detail {
     route: routeUrl(p),
     rows: [
       { k: 'Dirección', v: p.address },
-      { k: 'Ubicación', v: `${p.city}, ${p.dept}` },
+      // Algunas fuentes (CGBVP) no siempre traen el distrito.
+      { k: 'Ubicación', v: [p.city, p.dept].filter(Boolean).join(', ') },
       // No se inventa un horario: si no atiende 24 horas, el dato real aún no lo tenemos.
       { k: 'Horario', v: p.open24 ? 'Lunes a domingo, 24 horas' : 'Sin horario registrado. Llama antes de ir.' },
       { k: 'Teléfono', v: p.phone || 'Sin teléfono registrado' },

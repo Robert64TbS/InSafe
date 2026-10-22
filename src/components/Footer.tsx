@@ -34,7 +34,8 @@ export function Footer() {
       </div>
       <div className="container muted meta" style={{ paddingTop: 16, paddingBottom: 32, display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 8, borderTop: 'var(--borde)' }}>
         <span>InSafe · Versión de prueba</span>
-        <span>Mapa © colaboradores de OpenStreetMap · © CARTO</span>
+        {/* La ubicación de los bomberos sale de OSM (ODbL), que pide citar la fuente donde se usan los datos. */}
+        <span>Mapa y ubicación de bomberos © colaboradores de OpenStreetMap (ODbL) · © CARTO</span>
       </div>
     </footer>
   );

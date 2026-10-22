@@ -1,12 +1,15 @@
 /**
- * Genera public/datos desde la fuente elegida en DATOS_FUENTE (en .env o en el entorno):
+ * Genera public/datos desde las fuentes de DATOS_FUENTE (en .env o en el entorno), separadas por comas:
  *   ejemplo    (por defecto) lugares inventados de lib/directorioEjemplo.ts
  *   renipress  establecimientos de salud reales de SUSALUD; si no hay CSV local, lo descarga
+ *   cgbvp      compañías de bomberos del CGBVP con coordenadas de OpenStreetMap; si no hay descarga, la hace
+ * Ejemplo: DATOS_FUENTE=renipress,cgbvp
  *
  * Corre solo antes de `npm run dev` y `npm run build`. El formato lo fija publicar().
  */
 import { generarDirectorioEjemplo } from '../src/lib/directorioEjemplo';
 import type { Place } from '../src/lib/types';
+import { cargarBomberos } from './fuentes/cgbvp';
 import { cargarRenipress } from './fuentes/renipress';
 import { publicar } from './publicar';
 
@@ -18,17 +21,22 @@ try {
 
 const FUENTES: Record<string, () => Place[] | Promise<Place[]>> = {
   ejemplo: generarDirectorioEjemplo,
-  renipress: cargarRenipress
+  renipress: cargarRenipress,
+  cgbvp: cargarBomberos
 };
 
 async function main() {
-  const fuente = (process.env.DATOS_FUENTE || 'ejemplo').trim();
-  const cargar = FUENTES[fuente];
-  if (!cargar) throw new Error(`DATOS_FUENTE="${fuente}" no existe. Usa: ${Object.keys(FUENTES).join(', ')}.`);
+  const fuentes = [...new Set((process.env.DATOS_FUENTE || 'ejemplo').split(',').map((f) => f.trim()).filter(Boolean))];
+  const desconocidas = fuentes.filter((f) => !FUENTES[f]);
+  if (desconocidas.length) throw new Error(`DATOS_FUENTE: "${desconocidas.join('", "')}" no existe. Usa: ${Object.keys(FUENTES).join(', ')}.`);
 
-  const indice = publicar(await cargar());
+  // Una por una: cada fuente escribe su propio resumen en la consola.
+  const lugares: Place[] = [];
+  for (const f of fuentes) lugares.push(...(await FUENTES[f]()));
+
+  const indice = publicar(lugares);
   const total = indice.departamentos.reduce((s, d) => s + d.total, 0);
-  console.log(`Datos (${fuente}): ${total} lugares, ${indice.departamentos.length} departamentos, ${indice.celdas.length} celdas → public/datos`);
+  console.log(`Datos (${fuentes.join(' + ')}): ${total} lugares, ${indice.departamentos.length} departamentos, ${indice.celdas.length} celdas → public/datos`);
 }
 
 main().catch((e: unknown) => {

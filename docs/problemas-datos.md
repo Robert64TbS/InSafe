@@ -1,0 +1,138 @@
+# Problemas conocidos en los datos
+
+Problemas encontrados en los datos publicados (`public/datos/`), para revisarlos más adelante.
+Cada entrada dice qué pasa, un ejemplo, cuántos casos hay (si se midió) y una idea de cómo resolverlo.
+Al resolver uno, márcalo como resuelto con la fecha y el commit, o bórralo.
+
+## Pendientes
+
+### 1. Lugares de provincia ubicados en el centro de Lima
+
+- **Qué pasa:** algunos lugares de otros departamentos tienen coordenadas en Lima Metropolitana. Casi todos
+  caen exactamente en la Plaza de Armas de Lima (`-12.046374, -77.0427934`), que parece ser el valor que
+  usa la fuente cuando no tiene la ubicación real.
+- **Por qué importa:** "Lima Centro" es también la posición por defecto cuando el usuario no comparte su
+  ubicación, así que estos lugares salen entre los más cercanos y en el mapa. Alguien en Lima podría
+  llamar a un policlínico de Puno.
+- **Ejemplos:**
+  - `puno-00037824` Policlinico Sanafe (Juliaca, dirección "Huancane"), en `-12.0467, -77.0415`.
+  - `ica-00020082` Establecimiento Penitenciario de Ica, en la Plaza de Armas de Lima.
+  - `cajamarca-00024529` Policlínico Peruano Cubano (Jaén), en la Plaza de Armas de Lima.
+- **Cuántos:** 10 de 11 648 al 22/10/2026 (Ica 3, La Libertad 2, Áncash 1, Cajamarca 1, Huánuco 1,
+  Junín 1, Puno 1). Algunos están marcados con `ubicacionAproximada`; otros no (p. ej. `huanuco-00038984`
+  Hospital de Llata, en `-11.8223, -77.1200`).
+- **Idea:** al publicar (`scripts/publicar.ts` o `lib/renipress.ts`), comprobar que las coordenadas caigan
+  dentro del departamento del registro (con un rectángulo por departamento basta). Si no, dejar el lugar
+  sin coordenadas: que salga en el directorio pero no en "Cerca de ti" ni en el mapa.
+
+### 2. La marca `ubicacionAproximada` no se usa en la interfaz
+
+- **Qué pasa:** `lib/renipress.ts` marca con `ubicacionAproximada` los lugares cuyas coordenadas se repiten
+  en muchos registros (el centro del distrito o de la ciudad, no el lugar real). La interfaz no la mira.
+- **Por qué importa:** la distancia, "Cómo llegar" y la posición en el mapa de esos lugares pueden estar
+  lejos de la realidad, y nada lo advierte.
+- **Cuántos:** 328 de 11 648 al 22/10/2026. La coordenada más repetida (`-5.1782884, -80.6548882`, Piura)
+  la comparten 25 lugares.
+- **Idea:** en la ficha y en las filas de la lista, mostrar "Ubicación aproximada" junto a la distancia, y
+  en el mapa dibujarlos de otra forma (por ejemplo, sin relleno). Valorar si deben quedar fuera de
+  "Cerca de ti".
+
+### 3. Compañías de bomberos sin coordenadas (no se publican)
+
+- **Qué pasa:** la API del CGBVP no trae coordenadas; se toman de OpenStreetMap uniendo por número de
+  compañía (`scripts/fuentes/cgbvp.ts`). Las que no tienen en OSM una estación con su número no se publican,
+  así que no salen ni en el directorio ni en el mapa.
+- **Cuántas:** 44 de 247 al 22/10/2026 (se publican 203). La lista completa, con dirección y teléfono, la
+  regenera `npm run datos` en `datos-crudos/revision/cgbvp-<fecha>.csv`.
+- **Idea:**
+  - Agregar el número a las estaciones que ya están en OSM sin él. Al menos estas parecen ser las
+    mismas: "Estacion de Bomberos Nauta" (175), "Compañía de Bomberos, SALVADORA REQUENA 196" (196) y
+    "Bomberos Villa Rica" (204). Editar OSM es lo mejor: lo aprovecha cualquiera.
+  - Para las demás, ubicarlas con la dirección (varias no la tienen) o pedir las coordenadas al CGBVP.
+  - Mientras tanto, se podrían publicar en el directorio sin mapa, pero `Place` exige coordenadas: habría
+    que hacerlas opcionales en toda la app.
+
+| N.° | Compañía | Comandancia | Dirección | Teléfonos |
+| --- | --- | --- | --- | --- |
+| 240 | La Unión | Piura | — | — |
+| 245 | Nuevo Chao | La Libertad | Av. Las Flores S/N Centro Poblado Nuevo Chao | — |
+| 235 | Virgen del Tránsito | Ica | — | — |
+| 187 | Cap. Rafael Glave Chávez | Arequipa | Calle Alto de la Alianza N° 503. Miraflores | (054) 498430 |
+| 213 | Cerro Verde | Arequipa | Asociación de vivienda los Rosales Mz A lote 3-4 Cerro Verde | — |
+| 241 | Jacobo Hunter | Arequipa | — | — |
+| 217 | La Yarada Los Palos | Tacna | Distrito de La Yarada Los Palos, provincia de Tacna | — |
+| 226 | Ilabaya | Tacna | — | — |
+| 95 | Echarati Teniente Carlos Vidal Bergeot | Cusco | Concejo Distrital de Echarati | 084-282673 |
+| 109 | Urcos | Cusco | Urb. Tambillo s/n | 084-307105 |
+| 122 | Calca | Cusco | Av. San Martín S/N | 084-202312 |
+| 126 | Espinar | Cusco | Jr. Cusco No. 703 | 084-301041 |
+| 132 | Paucartambo | Cusco | Prolog. Av. Enrique Yabar s/n | 084-250349 |
+| 208 | Kimbiri | Cusco | Av. Circunvalación con Calle Proyectada N° 03, Kimbiri, La Convención | — |
+| 243 | Salvadora Pichari - VRAEM | Cusco | Av. Andrés Avelino Cáceres Nº 1272 | — |
+| 210 | Santa Rosa de Sacco – La Oroya | Junín Centro | Carretera Central 493 La Oroya | (064) 392929 |
+| 231 | Heroica Concepción | Junín Centro | Av. Leopoldo Pando S/N - Concepción | (064) 404122 |
+| 93 | San Juan Bautista | Loreto | Calle San Pedro y San Pablo S/N | 065-532-735 |
+| 94 | San Antonio | Loreto | Av. Grau N°1620 | 930544580 |
+| 175 | Nauta | Loreto | Calle Tacna 702 | 065-411213 |
+| 196 | Salvadora Requena | Loreto | Prolongación San Antonio S/N | 065-412802 |
+| 229 | Salvadora Contamana | Loreto | Carretera Contamana - Aguas Calientes Km 0 | — |
+| 242 | Salvadora San Lorenzo | Loreto | Calle Tacna Mz 71, Lt 2 | — |
+| 54 | San Ramón | Junín Oriente | Jr. Chanchamayo 294 - Ciudad de San Ramón | 064-331333 |
+| 197 | María Parado de Bellido - Unión Perené | Junín Oriente | Ca. Simón Bolívar S/N - CMP María Parado de Bellido | — |
+| 203 | San Martín de Pangoa - VRAEM | Junín Oriente | Av. España S/N - San Martín de Pangoa - Satipo | — |
+| 204 | Villa Rica | Junín Oriente (en Pasco) | Av. Capitán Soto y Prolongación Jr. Pozuzo, Villa Rica - Oxapampa | 063-337301 |
+| 141 | Laberinto | Madre de Dios | Calle Colorado y Amigos | — |
+| 228 | Iberia | Madre de Dios | — | — |
+| 85 | Salvadora Yurimaguas | San Martín (en Loreto) | Calle 28 de Julio No. 820 | 065-351783 |
+| 113 | Teniente Eleazar Blanco | San Martín | Jr. Augusto B. Leguía 1era Cdra. Bellavista | 042-544399 |
+| 219 | Tnte. CBP Alonso Salas Chanduvi | San Martín | Jr. Esteban Delgado cruce c/ Sara Anita - Tocache | — |
+| 167 | Chalhuanca | Apurímac | Plaza Simón Bolívar s/n - Chalhuanca | — |
+| 246 | Anco Huallo | Apurímac | — | — |
+| 212 | Macusani | Puno | Av. González Prada S/N - Barrio Jorge Chávez - Macusani | — |
+| 239 | Azángaro | Puno | Jr. Lima N° 1075 Barrio Cultural Puente - Azángaro | — |
+| 238 | Internacional Carumas | Moquegua | Carumas, Mariscal Nieto | — |
+| 218 | Salvadora Utcubamba | Amazonas | — | — |
+| 244 | Cieneguilla | Lima Sur | — | — |
+| 216 | San Jerónimo Sayán | Lima Norte | Pasaje Sánchez Cerro Mz. D Lote 8 - Sayán | — |
+| 223 | San Miguel Arcángel | Ayacucho | — | — |
+| 234 | Señor de la Ascensión | Ayacucho | Distrito de Puquio | — |
+| 237 | Salvadora Virgen de las Nieves | Ayacucho | Distrito de Coracora, provincia de Parinacochas | — |
+| 206 | Churcampa | Huancavelica | Calles Ricardo Palma y Real, Barrio de Pumaccasa, Churcampa | — |
+
+### 4. Horario de las compañías de bomberos
+
+- **Qué pasa:** la API del CGBVP no dice si la compañía atiende las 24 horas, así que se publica
+  `open24: false` y la ficha dice "Sin horario registrado. Llama antes de ir.", como pide la regla de no
+  inventar datos.
+- **Por qué importa:** en la práctica las compañías atienden emergencias todo el día (y el 116 siempre),
+  y el texto puede confundir.
+- **Idea:** confirmarlo con el CGBVP; si es así, marcar `open24: true` en `lib/cgbvp.ts`. Otra opción es
+  un texto propio para bomberos ("Para una emergencia, llama al 116").
+
+### 5. Departamento de las compañías de bomberos
+
+- **Qué pasa:** la API no dice el departamento. Se deduce de la comandancia, pero algunas comandancias
+  atienden compañías de otro departamento. Las conocidas se corrigen a mano en `DEPARTAMENTO_POR_NUMERO`
+  (`lib/cgbvp.ts`): Cosmopolita N.° 17 y Oxapampa N.° 47 → Pasco, Yurimaguas N.° 85 → Loreto, Villa Rica
+  N.° 204 → Pasco.
+- **Cómo se revisó:** el 22/10/2026 se comparó cada compañía con el establecimiento de RENIPRESS más
+  cercano; solo las de Pasco no coincidían.
+- **Idea:** repetir esa comparación si el CGBVP agrega compañías, o sacar el departamento de las
+  coordenadas con los límites de OSM.
+
+### 6. Establecimientos de RENIPRESS con un departamento que no es el de sus coordenadas
+
+- **Qué pasa:** además del caso 1 (coordenadas por defecto en Lima), hay registros con el departamento mal
+  puesto y las coordenadas bien.
+- **Ejemplo:** "Centro Medico Bracamonte" figura en Lima pero está en Casma (Áncash), a 400 m de la
+  compañía de bomberos de Casma.
+- **Idea:** la misma comprobación por departamento del caso 1 los encontraría.
+
+### 7. Nombres y direcciones sin tildes ni formato uniforme
+
+- **Qué pasa:** los nombres vienen tal cual de RENIPRESS: sin tildes ("Policlinico", "Imagenes Medicas"),
+  a veces en mayúsculas, y direcciones abreviadas ("1ER 2DO 3ER y 5TO Piso"). En el CGBVP pasa lo mismo
+  con varias compañías nuevas ("SANTA MARIA DE HUACHIPA", "EL TAMBO").
+- **Por qué importa:** se lee peor y la búsqueda por nombre depende de `normalize()` para no fallar.
+- **Idea:** no corregir a mano. Si se hace algo, que sea una normalización conservadora en el script de
+  publicación (espacios, mayúsculas sostenidas), sin inventar tildes.

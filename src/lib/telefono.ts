@@ -59,7 +59,8 @@ function formatearUno(texto: string, departamento: string): string | null {
  */
 export function normalizarTelefono(texto: string, departamento: string): string {
   const sinAnexo = texto.split(/\b(?:ANEXO|ANX|ANEX)\b/i)[0];
-  for (const parte of sinAnexo.split(/[/;,|]|\s+[YO]\s+/i)) {
+  // " - " con espacios separa números ("427-9161 - 426-9445"); el guion pegado es parte del número.
+  for (const parte of sinAnexo.split(/[/;,|]|\s+[YO]\s+|\s+-\s+/i)) {
     const n = formatearUno(parte, departamento);
     if (n) return n;
   }
