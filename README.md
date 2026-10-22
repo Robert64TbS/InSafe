@@ -34,7 +34,7 @@ Las `NEXT_PUBLIC_*` las **incrusta Next en el bundle del navegador al compilar**
 | Variable | Uso | Por defecto |
 | --- | --- | --- |
 | `DATOS_FUENTE` | Qué lugares publica `npm run datos`: `ejemplo` o `renipress`. Solo la leen los scripts, no llega al navegador | `ejemplo` |
-| `NEXT_PUBLIC_TILE_URL` | Plantilla de teselas del mapa (`{z}/{x}/{y}`, opcional `{s}` y `{r}`) | CARTO `light_all` |
+| `NEXT_PUBLIC_TILE_URL` | Plantilla de teselas del mapa (`{z}/{x}/{y}`, opcional `{s}` y `{r}`) | CARTO `voyager` |
 | `NEXT_PUBLIC_TILE_ATTRIBUTION` | Texto de atribución en la esquina del mapa | `© OpenStreetMap © CARTO` |
 | `NEXT_PUBLIC_AVISO_DATOS` | Muestra el aviso "datos sin verificar" con datos reales. Con datos de ejemplo el aviso sale siempre. Ponla en `false` solo con datos revisados | `true` |
 | `NEXT_PUBLIC_MEDIA_PLACEHOLDERS` | Muestra los recuadros "video / ilustración en preparación" en las guías | `false` |

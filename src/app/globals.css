@@ -80,20 +80,17 @@ a:hover {
 }
 
 /* Leaflet */
-/* Mapa base apagado: casi sin color y con un matiz cálido que casa con el fondo del sitio, para que los
-   marcadores sean lo único con color. Los marcadores llevan contorno oscuro de 2 px para separarse del fondo;
-   se probó con el mapa a todo color y con un mapa totalmente plano, y ambos funcionaban peor. */
-.leaflet-tile-pane {
-  filter: grayscale(0.9) sepia(0.06) brightness(1.01) contrast(0.98);
-}
-/* En oscuro se invierten las teselas claras (sirve con cualquier proveedor) y se bajan para que no deslumbren. */
+/* Mapa base a color y sin filtro en claro: calles, parques y agua ayudan a ubicarse rápido. El mapa en gris se
+   veía apagado. Los marcadores se separan del fondo con su contorno oscuro de 2 px, no por ser lo único con color. */
+/* En oscuro las teselas se atenúan en vez de invertirse: invertidas, las calles quedaban casi negras y no se
+   distinguían. Atenuadas conservan calles, parques y agua sin deslumbrar. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) .leaflet-tile-pane {
-    filter: invert(1) hue-rotate(180deg) grayscale(0.85) brightness(0.85) contrast(0.9);
+    filter: brightness(0.75) contrast(1.1) saturate(0.9);
   }
 }
 :root[data-theme='dark'] .leaflet-tile-pane {
-  filter: invert(1) hue-rotate(180deg) grayscale(0.85) brightness(0.85) contrast(0.9);
+  filter: brightness(0.75) contrast(1.1) saturate(0.9);
 }
 .leaflet-container {
   font-family: var(--font-body);

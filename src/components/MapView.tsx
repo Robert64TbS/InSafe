@@ -38,8 +38,8 @@ const subscribeFullscreen = (cb: () => void) => {
   return () => document.removeEventListener('fullscreenchange', cb);
 };
 
-// Proveedor de teselas configurable (ver .env.example). Por defecto, CARTO light.
-const TILE_URL = process.env.NEXT_PUBLIC_TILE_URL || 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
+// Proveedor de teselas configurable (ver .env.example). Por defecto, CARTO Voyager (a color: calles, parques y agua se distinguen).
+const TILE_URL = process.env.NEXT_PUBLIC_TILE_URL || 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
 const TILE_ATTRIBUTION = process.env.NEXT_PUBLIC_TILE_ATTRIBUTION || '© OpenStreetMap © CARTO';
 
 // Leaflet crea el elemento del marcador cuando el mapa ya tiene vista (puede ser después de addTo): se etiqueta al aparecer.
