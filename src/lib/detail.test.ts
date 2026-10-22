@@ -32,6 +32,16 @@ describe('buildDetail', () => {
     expect(fila(p, 'Teléfono')).toBe('Sin teléfono registrado');
   });
 
+  it('sin teléfono ofrece el número nacional que corresponde al tipo de lugar', () => {
+    expect(buildDetail(lugar({ type: 'comisaria', phone: '' })).alternativa.numero).toBe('105');
+    expect(buildDetail(lugar({ type: 'bomberos', phone: '' })).alternativa.numero).toBe('116');
+    expect(buildDetail(lugar({ type: 'posta', phone: '' })).alternativa.numero).toBe('106');
+  });
+
+  it('dice que falta la dirección en vez de dejarla en blanco', () => {
+    expect(fila(lugar({ address: '' }), 'Dirección')).toBe('Sin dirección registrada');
+  });
+
   it('sin distrito muestra solo el departamento', () => {
     expect(fila(lugar(), 'Ubicación')).toBe('Tacna, Tacna');
     expect(fila(lugar({ city: '' }), 'Ubicación')).toBe('Tacna');
