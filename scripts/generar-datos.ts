@@ -3,13 +3,15 @@
  *   ejemplo    (por defecto) lugares inventados de lib/directorioEjemplo.ts
  *   renipress  establecimientos de salud reales de SUSALUD; si no hay CSV local, lo descarga
  *   cgbvp      compañías de bomberos del CGBVP con coordenadas de OpenStreetMap; si no hay descarga, la hace
- * Ejemplo: DATOS_FUENTE=renipress,cgbvp
+ *   pnp        comisarías básicas y de Familia del MININTER con teléfonos de OpenStreetMap; ídem
+ * Ejemplo: DATOS_FUENTE=renipress,cgbvp,pnp
  *
  * Corre solo antes de `npm run dev` y `npm run build`. El formato lo fija publicar().
  */
 import { generarDirectorioEjemplo } from '../src/lib/directorioEjemplo';
 import type { Place } from '../src/lib/types';
 import { cargarBomberos } from './fuentes/cgbvp';
+import { cargarComisarias } from './fuentes/pnp';
 import { cargarRenipress } from './fuentes/renipress';
 import { publicar } from './publicar';
 
@@ -22,7 +24,8 @@ try {
 const FUENTES: Record<string, () => Place[] | Promise<Place[]>> = {
   ejemplo: generarDirectorioEjemplo,
   renipress: cargarRenipress,
-  cgbvp: cargarBomberos
+  cgbvp: cargarBomberos,
+  pnp: cargarComisarias
 };
 
 async function main() {

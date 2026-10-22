@@ -17,6 +17,7 @@ npm run build          # exporta el sitio a out/
 npm run preview        # sirve out/ en http://localhost:4173, como lo haría el hosting
 npm run datos:descargar  # baja el CSV más reciente de RENIPRESS a datos-crudos/ (para DATOS_FUENTE=renipress)
 npm run datos:bomberos   # baja las compañías del CGBVP y las estaciones de OSM a datos-crudos/ (para cgbvp)
+npm run datos:comisarias # baja las comisarías del MININTER y las estaciones de policía de OSM (para pnp)
 npm run datos          # vuelve a generar public/datos/ desde la fuente elegida
 ```
 
@@ -34,7 +35,7 @@ Las `NEXT_PUBLIC_*` las **incrusta Next en el bundle del navegador al compilar**
 
 | Variable | Uso | Por defecto |
 | --- | --- | --- |
-| `DATOS_FUENTE` | Qué lugares publica `npm run datos`: `ejemplo`, `renipress` o `cgbvp`, o varias separadas por comas (`renipress,cgbvp`). Solo la leen los scripts, no llega al navegador | `ejemplo` |
+| `DATOS_FUENTE` | Qué lugares publica `npm run datos`: `ejemplo`, `renipress`, `cgbvp` o `pnp`, o varias separadas por comas (`renipress,cgbvp,pnp`). Solo la leen los scripts, no llega al navegador | `ejemplo` |
 | `NEXT_PUBLIC_TILE_URL` | Plantilla de teselas del mapa (`{z}/{x}/{y}`, opcional `{s}` y `{r}`) | CARTO `voyager` |
 | `NEXT_PUBLIC_TILE_ATTRIBUTION` | Texto de atribución en la esquina del mapa | `© OpenStreetMap © CARTO` |
 | `NEXT_PUBLIC_AVISO_DATOS` | Muestra el aviso "datos sin verificar" con datos reales. Con datos de ejemplo el aviso sale siempre. Ponla en `false` solo con datos revisados | `true` |
@@ -116,6 +117,15 @@ public/datos/
   3. El departamento sale de la comandancia, con las excepciones de `DEPARTAMENTO_POR_NUMERO` (compañías de Pasco y Loreto que atienden comandancias vecinas). El id es `<departamento>-b<número>`.
   4. Las compañías sin coordenadas **no se publican**; quedan en `datos-crudos/revision/cgbvp-<fecha>.csv` y en [docs/problemas-datos.md](docs/problemas-datos.md).
   5. `open24` queda en `false`: la API no dice el horario y no se inventa.
+- **`pnp`**: comisarías básicas y de Familia ([scripts/fuentes/pnp.ts](scripts/fuentes/pnp.ts), [lib/pnp.ts](src/lib/pnp.ts)).
+  1. `npm run datos:comisarias` descarga a `datos-crudos/pnp/comisarias-<fecha>.json`:
+     - las capas 5 ("Comisarías Básicas", 1332) y 7 ("Comisarías Familia", 45) del servicio ArcGIS del MININTER que usa [Ubica tu Comisaría](https://aplicaciones.mininter.gob.pe/ubicatucomisaria/) (`seguridadciudadana.mininter.gob.pe/…/policia_nacional_peru/MapServer`), en páginas de 1000 y en lat/lon. Es la misma base que el reporte de las 1332 comisarías básicas del MININTER. Cita: "MININTER – PNP, Equipo Especial de Gestión del PP 0030" (en el pie de página);
+     - las estaciones `amenity=police` del Perú desde Overpass (OSM, ODbL).
+  2. Departamento, distrito y coordenadas vienen de la capa. El nombre pasa de "CPNP 21 DE ABRIL" a "Comisaría PNP 21 de Abril". El id es `<departamento>-c<código de comisaría>` (básicas) o `<departamento>-f<código de unidad>` (Familia).
+  3. La capa no trae dirección ni teléfono. El teléfono sale de una estación de policía de OSM a menos de 50 m (sin serenazgo, policía municipal ni de turismo); hoy son 83 de 1377. La ficha sin teléfono ofrece el **105**.
+  4. Deja en `datos-crudos/revision/pnp-<fecha>.csv` las descartadas y las que no tienen teléfono.
+
+Cuando un lugar no tiene teléfono, la ficha ofrece el número nacional de su tipo (`numeroAlternativo` en `lib/detail.ts`): 105 para comisarías, 116 para bomberos y 106 para lo demás.
 
 La interfaz todavía no muestra `soloPersonal` ni `ubicacionAproximada`. Mientras los datos no estén revisados, `NEXT_PUBLIC_AVISO_DATOS` se queda en `true`.
 

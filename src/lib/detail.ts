@@ -9,7 +9,16 @@ export interface Detail {
   /** Enlace tel: del lugar, o "" si la fuente no trae un teléfono usable. */
   tel: string;
   route: string;
+  /** Número nacional que se ofrece si el lugar no tiene teléfono: el que atiende ese tipo de emergencia. */
+  alternativa: { numero: string; quien: string };
   rows: { k: string; v: string }[];
+}
+
+/** 105 para la policía, 116 para los bomberos; para todo lo demás (salud), el 106 del SAMU. */
+export function numeroAlternativo(type: PlaceType): Detail['alternativa'] {
+  if (type === 'comisaria') return { numero: '105', quien: 'Central de emergencias de la PNP' };
+  if (type === 'bomberos') return { numero: '116', quien: 'Central de emergencias de los bomberos' };
+  return { numero: '106', quien: 'ambulancia SAMU' };
 }
 
 // Solo datos que trae la fuente: ni seguros ni servicios, que ninguna fuente publica todavía.
@@ -19,8 +28,10 @@ export function buildDetail(p: Place): Detail {
     typeLabel: TYPES[p.type],
     tel: p.phone ? telOf(p.phone) : '',
     route: routeUrl(p),
+    alternativa: numeroAlternativo(p.type),
     rows: [
-      { k: 'Dirección', v: p.address },
+      // Las comisarías del MININTER no traen dirección.
+      { k: 'Dirección', v: p.address || 'Sin dirección registrada' },
       // Algunas fuentes (CGBVP) no siempre traen el distrito.
       { k: 'Ubicación', v: [p.city, p.dept].filter(Boolean).join(', ') },
       // No se inventa un horario: si no atiende 24 horas, el dato real aún no lo tenemos.

@@ -124,15 +124,38 @@ Al resolver uno, márcalo como resuelto con la fecha y el commit, o bórralo.
 
 - **Qué pasa:** además del caso 1 (coordenadas por defecto en Lima), hay registros con el departamento mal
   puesto y las coordenadas bien.
-- **Ejemplo:** "Centro Medico Bracamonte" figura en Lima pero está en Casma (Áncash), a 400 m de la
-  compañía de bomberos de Casma.
+- **Ejemplos:**
+  - "Centro Medico Bracamonte" figura en Lima pero está en Casma (Áncash), a 400 m de la compañía de
+    bomberos de Casma.
+  - Al cruzar con las comisarías del MININTER (que traen el código INEI del distrito): "Puesto de Salud
+    Huacapampa" figura en Lambayeque y está junto a la comisaría de Huacapampa (Cajamarca); "Dr. Soriano"
+    figura en La Libertad y está junto a la comisaría Conde de la Vega (Lima); "Nuevo Chirimoto" figura en
+    Amazonas y está junto a la comisaría de Nuevo Chirimoto (San Martín, en el límite entre ambos).
 - **Idea:** la misma comprobación por departamento del caso 1 los encontraría.
 
-### 7. Nombres y direcciones sin tildes ni formato uniforme
+### 7. Comisarías sin teléfono ni dirección
+
+- **Qué pasa:** la capa del MININTER (`scripts/fuentes/pnp.ts`) trae nombre, distrito y coordenadas de las
+  1332 comisarías básicas y las 45 de Familia, pero no dirección ni teléfono. El teléfono se toma de una
+  estación de policía de OpenStreetMap a menos de 50 m, cuando la hay.
+- **Cuántas:** al 22/10/2026 se publican 1377; solo 83 tienen teléfono y ninguna tiene dirección. La lista
+  de las que no tienen teléfono la regenera `npm run datos` en `datos-crudos/revision/pnp-<fecha>.csv`.
+- **Mientras tanto:** la ficha dice "Sin dirección registrada" y ofrece llamar al 105 (Central de
+  emergencias de la PNP).
+- **Idea:** pedir al MININTER el directorio telefónico de comisarías (hay prontuarios de la PNP que
+  circulan en PDF y Excel, pero no en una fuente oficial reutilizable), o agregar los teléfonos a OSM.
+
+### 8. Horario de las comisarías
+
+- Igual que con los bomberos (punto 4): la fuente no dice el horario, así que se publica `open24: false`.
+  En la práctica, las comisarías básicas atienden las 24 horas. Si se confirma, marcarlo en `lib/pnp.ts`.
+
+### 9. Nombres y direcciones sin tildes ni formato uniforme
 
 - **Qué pasa:** los nombres vienen tal cual de RENIPRESS: sin tildes ("Policlinico", "Imagenes Medicas"),
   a veces en mayúsculas, y direcciones abreviadas ("1ER 2DO 3ER y 5TO Piso"). En el CGBVP pasa lo mismo
-  con varias compañías nuevas ("SANTA MARIA DE HUACHIPA", "EL TAMBO").
+  con varias compañías nuevas ("SANTA MARIA DE HUACHIPA", "EL TAMBO"). El MININTER publica todo en
+  mayúsculas y sin tildes: `lib/pnp.ts` lo pasa a "Comisaría PNP Mariscal Caceres", sin inventar tildes.
 - **Por qué importa:** se lee peor y la búsqueda por nombre depende de `normalize()` para no fallar.
 - **Idea:** no corregir a mano. Si se hace algo, que sea una normalización conservadora en el script de
   publicación (espacios, mayúsculas sostenidas), sin inventar tildes.

@@ -40,7 +40,7 @@ export function InstitutionView({ det, nearby, user = null }: Props) {
           {p.open24 && <span className="chip-red">Atiende 24 horas</span>}
         </div>
         {ambulancia && <p className="prose nota-ambulancias">{NOTA_AMBULANCIAS}</p>}
-        {!det.tel && <p className="muted ficha-sin-telefono">Este lugar no tiene teléfono registrado. En una emergencia, llama al 106.</p>}
+        {!det.tel && <p className="muted ficha-sin-telefono">{`Este lugar no tiene teléfono registrado. En una emergencia, llama al ${det.alternativa.numero}.`}</p>}
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginBottom: 32 }}>
           {det.tel ? (
             <a href={det.tel} className="b b-xl b-red">
@@ -48,10 +48,10 @@ export function InstitutionView({ det, nearby, user = null }: Props) {
               <span>Llamar {p.phone}</span>
             </a>
           ) : (
-            <a href="tel:106" className="b b-xl b-red">
+            <a href={`tel:${det.alternativa.numero}`} className="b b-xl b-red">
               <PhoneIcon size={18} />
-              <span>Llamar 106</span>
-              <span className="sr-only"> (ambulancia SAMU)</span>
+              <span>Llamar {det.alternativa.numero}</span>
+              <span className="sr-only">{` (${det.alternativa.quien})`}</span>
             </a>
           )}
           {!ambulancia && (
