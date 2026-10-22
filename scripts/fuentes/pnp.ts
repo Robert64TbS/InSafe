@@ -1,15 +1,17 @@
 /**
  * Comisarías básicas y de Familia de la PNP, con teléfonos de OpenStreetMap (ver src/lib/pnp.ts).
  *
- * Usa la descarga más reciente de datos-crudos/pnp/; si no hay ninguna (por ejemplo, en el build de
- * Vercel), descarga una. Deja en datos-crudos/revision/ las descartadas y las que no tienen teléfono.
+ * El servidor del MININTER no responde fuera del Perú: el build de Vercel no puede descargarlo. Por eso
+ * `npm run datos:comisarias` (corrido desde el Perú) guarda una copia reducida en datos-fuentes/pnp/,
+ * que SÍ se sube al repositorio, y el build solo la lee. Para actualizar los datos: correr ese comando
+ * y subir el archivo nuevo. Deja en datos-crudos/revision/ las descartadas y las que no tienen teléfono.
  *
  * Fuentes:
  * - Servicio ArcGIS del MININTER (el que usa "Ubica tu Comisaría"). Cita: "MININTER – PNP, Equipo
  *   Especial de Gestión del PP 0030", con la fecha de la descarga.
  * - Overpass (OpenStreetMap). Licencia ODbL: hay que citar "© colaboradores de OpenStreetMap".
  */
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   convertirBasica,
@@ -23,7 +25,8 @@ import {
 import type { LatLon, Place } from '../../src/lib/types';
 import { celdaCsv, consultarOverpass, descargaMasReciente, pedirJson } from './red';
 
-const CARPETA_PNP = join(process.cwd(), 'datos-crudos', 'pnp');
+/** En el repositorio (no en datos-crudos/, que git ignora): el build no puede descargarla. */
+const CARPETA_PNP = join(process.cwd(), 'datos-fuentes', 'pnp');
 const CARPETA_REVISION = join(process.cwd(), 'datos-crudos', 'revision');
 
 const SERVICIO = 'https://seguridadciudadana.mininter.gob.pe/arcgis/rest/services/servicios_ogc/policia_nacional_peru/MapServer';
@@ -78,20 +81,41 @@ function comprobarCampos(lista: { attributes: object }[], campos: string[], que:
 const CAMPOS_BASICAS = ['departamento', 'distrito', 'comisaria', 'cod_cpnp', 'cod_uni'];
 const CAMPOS_FAMILIA = ['nombdep', 'nombdist', 'comisaria_familia', 'cod_uni'];
 
-/** Descarga las dos capas y las estaciones de policía de OSM a datos-crudos/pnp/. Devuelve la ruta. */
+/** De OSM solo hacen falta las estaciones con teléfono, y de ellas posición, nombre y teléfono. */
+function reducirOsm(elementos: ElementoOsm[]): ElementoOsm[] {
+  return elementos
+    .filter((e) => e.tags?.phone || e.tags?.['contact:phone'])
+    .map((e) => {
+      const tags: Record<string, string> = {};
+      for (const k of ['name', 'phone', 'contact:phone']) if (e.tags?.[k]) tags[k] = e.tags[k];
+      return e.lat !== undefined ? { lat: e.lat, lon: e.lon, tags } : { center: e.center, tags };
+    });
+}
+
+/** Un registro por línea: el archivo se sube a git y así los cambios entre descargas se leen en el diff. */
+const lineas = (lista: unknown[]) => `[\n${lista.map((x) => JSON.stringify(x)).join(',\n')}\n]`;
+
+/**
+ * Descarga las dos capas y las estaciones de policía de OSM y deja una copia reducida en
+ * datos-fuentes/pnp/ (borra las anteriores). Devuelve la ruta.
+ */
 export async function descargarComisarias(): Promise<string> {
   const basicas = await descargarCapa<ComisariaBasica>(CAPA_BASICAS, CAMPOS_BASICAS);
   comprobarCampos(basicas, CAMPOS_BASICAS, 'comisarías básicas');
   const familia = await descargarCapa<ComisariaFamilia>(CAPA_FAMILIA, CAMPOS_FAMILIA);
   comprobarCampos(familia, CAMPOS_FAMILIA, 'comisarías de Familia');
-  const osm = await consultarOverpass<ElementoOsm>('police');
+  const osm = reducirOsm(await consultarOverpass<ElementoOsm>('police'));
 
   const fecha = new Date().toISOString().slice(0, 10);
-  const datos: DescargaComisarias = { fecha, basicas, familia, osm };
   mkdirSync(CARPETA_PNP, { recursive: true });
+  for (const viejo of readdirSync(CARPETA_PNP)) if (/^comisarias-.*\.json$/.test(viejo)) rmSync(join(CARPETA_PNP, viejo));
   const ruta = join(CARPETA_PNP, `comisarias-${fecha}.json`);
-  writeFileSync(ruta, JSON.stringify(datos));
-  console.log(`Descargado: ${basicas.length} comisarías básicas, ${familia.length} de Familia, ${osm.length} estaciones de OSM → ${ruta}`);
+  writeFileSync(
+    ruta,
+    `{"fecha":${JSON.stringify(fecha)},\n"basicas":${lineas(basicas)},\n"familia":${lineas(familia)},\n"osm":${lineas(osm)}}\n`
+  );
+  console.log(`Descargado: ${basicas.length} comisarías básicas, ${familia.length} de Familia, ${osm.length} estaciones de OSM con teléfono → ${ruta}`);
+  console.log('Sube este archivo al repositorio: el build de Vercel no puede descargarlo.');
   return ruta;
 }
 
@@ -115,8 +139,14 @@ function escribirRevision(fecha: string, descartes: { nombre: string; motivo: Mo
 export async function cargarComisarias(): Promise<Place[]> {
   let ruta = descargaMasReciente(CARPETA_PNP, 'comisarias');
   if (!ruta) {
-    console.log(`No hay ninguna descarga en ${CARPETA_PNP}: descargando del MININTER y de OpenStreetMap…`);
-    ruta = await descargarComisarias();
+    console.log(`No hay ninguna copia en ${CARPETA_PNP}: descargando del MININTER y de OpenStreetMap…`);
+    try {
+      ruta = await descargarComisarias();
+    } catch (e) {
+      throw new Error(
+        `${e instanceof Error ? e.message : e}\nEl servidor del MININTER solo responde desde el Perú. Corre \`npm run datos:comisarias\` en tu computadora y sube el archivo de datos-fuentes/pnp/.`
+      );
+    }
   }
   const { fecha, basicas, familia, osm } = JSON.parse(readFileSync(ruta, 'utf8')) as DescargaComisarias;
   const telefonos = telefonosDeOverpass(osm);

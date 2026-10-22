@@ -17,7 +17,7 @@ npm run build          # exporta el sitio a out/
 npm run preview        # sirve out/ en http://localhost:4173, como lo haría el hosting
 npm run datos:descargar  # baja el CSV más reciente de RENIPRESS a datos-crudos/ (para DATOS_FUENTE=renipress)
 npm run datos:bomberos   # baja las compañías del CGBVP y las estaciones de OSM a datos-crudos/ (para cgbvp)
-npm run datos:comisarias # baja las comisarías del MININTER y las estaciones de policía de OSM (para pnp)
+npm run datos:comisarias # baja las comisarías del MININTER (solo desde el Perú) a datos-fuentes/pnp/; sube ese archivo
 npm run datos          # vuelve a generar public/datos/ desde la fuente elegida
 ```
 
@@ -118,7 +118,7 @@ public/datos/
   4. Las compañías sin coordenadas **no se publican**; quedan en `datos-crudos/revision/cgbvp-<fecha>.csv` y en [docs/problemas-datos.md](docs/problemas-datos.md).
   5. `open24` queda en `false`: la API no dice el horario y no se inventa.
 - **`pnp`**: comisarías básicas y de Familia ([scripts/fuentes/pnp.ts](scripts/fuentes/pnp.ts), [lib/pnp.ts](src/lib/pnp.ts)).
-  1. `npm run datos:comisarias` descarga a `datos-crudos/pnp/comisarias-<fecha>.json`:
+  1. `npm run datos:comisarias` descarga y guarda una copia reducida en **`datos-fuentes/pnp/comisarias-<fecha>.json`, que sí se sube al repositorio** (borra la anterior). El servidor del MININTER no responde fuera del Perú, así que el build de Vercel no puede descargarlo: solo lee esa copia. **Para actualizar las comisarías, corre el comando desde el Perú y sube el archivo nuevo.** Descarga:
      - las capas 5 ("Comisarías Básicas", 1332) y 7 ("Comisarías Familia", 45) del servicio ArcGIS del MININTER que usa [Ubica tu Comisaría](https://aplicaciones.mininter.gob.pe/ubicatucomisaria/) (`seguridadciudadana.mininter.gob.pe/…/policia_nacional_peru/MapServer`), en páginas de 1000 y en lat/lon. Es la misma base que el reporte de las 1332 comisarías básicas del MININTER. Cita: "MININTER – PNP, Equipo Especial de Gestión del PP 0030" (en el pie de página);
      - las estaciones `amenity=police` del Perú desde Overpass (OSM, ODbL).
   2. Departamento, distrito y coordenadas vienen de la capa. El nombre pasa de "CPNP 21 DE ABRIL" a "Comisaría PNP 21 de Abril". El id es `<departamento>-c<código de comisaría>` (básicas) o `<departamento>-f<código de unidad>` (Familia).
