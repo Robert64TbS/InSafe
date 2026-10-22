@@ -16,6 +16,7 @@ npm test               # tests de la lógica (Vitest)
 npm run build          # exporta el sitio a out/
 npm run preview        # sirve out/ en http://localhost:4173, como lo haría el hosting
 npm run datos:descargar  # baja el CSV más reciente de RENIPRESS a datos-crudos/ (para DATOS_FUENTE=renipress)
+npm run datos:bomberos   # baja las compañías del CGBVP y las estaciones de OSM a datos-crudos/ (para cgbvp)
 npm run datos          # vuelve a generar public/datos/ desde la fuente elegida
 ```
 
@@ -33,7 +34,7 @@ Las `NEXT_PUBLIC_*` las **incrusta Next en el bundle del navegador al compilar**
 
 | Variable | Uso | Por defecto |
 | --- | --- | --- |
-| `DATOS_FUENTE` | Qué lugares publica `npm run datos`: `ejemplo` o `renipress`. Solo la leen los scripts, no llega al navegador | `ejemplo` |
+| `DATOS_FUENTE` | Qué lugares publica `npm run datos`: `ejemplo`, `renipress` o `cgbvp`, o varias separadas por comas (`renipress,cgbvp`). Solo la leen los scripts, no llega al navegador | `ejemplo` |
 | `NEXT_PUBLIC_TILE_URL` | Plantilla de teselas del mapa (`{z}/{x}/{y}`, opcional `{s}` y `{r}`) | CARTO `voyager` |
 | `NEXT_PUBLIC_TILE_ATTRIBUTION` | Texto de atribución en la esquina del mapa | `© OpenStreetMap © CARTO` |
 | `NEXT_PUBLIC_AVISO_DATOS` | Muestra el aviso "datos sin verificar" con datos reales. Con datos de ejemplo el aviso sale siempre. Ponla en `false` solo con datos revisados | `true` |
@@ -88,7 +89,7 @@ public/datos/
 - **Estados:** cargando, error (con reintento y los números de emergencia a la vista), sin conexión y "sin lugares registrados cerca" (`components/EstadoCarga.tsx`).
 - **Esquema:** `Place` en `lib/types.ts`. `fuente` indica el origen del dato (`ejemplo`, `renipress`, `osm`, `pnp`, `cgbvp`, `registro`).
 
-**Generación.** [scripts/generar-datos.ts](scripts/generar-datos.ts) carga los lugares de la fuente que dice `DATOS_FUENTE` y los pasa a `publicar()` ([scripts/publicar.ts](scripts/publicar.ts)), que fija el formato de arriba. Cada fuente nueva solo tiene que devolver `Place[]`; la interfaz no cambia.
+**Generación.** [scripts/generar-datos.ts](scripts/generar-datos.ts) carga los lugares de las fuentes que dice `DATOS_FUENTE` (una o varias, separadas por comas), los junta y los pasa a `publicar()` ([scripts/publicar.ts](scripts/publicar.ts)), que fija el formato de arriba. Cada fuente nueva solo tiene que devolver `Place[]`; la interfaz no cambia.
 
 - **`ejemplo`** (por defecto): `lib/directorioEjemplo.ts`, 132 lugares inventados alrededor de 12 capitales, con semilla fija. Lejos de esas capitales, "Cerca de ti" muestra el estado vacío.
 - **`renipress`**: hospitales, clínicas, policlínicos y postas reales del [RENIPRESS de SUSALUD](https://www.datosabiertos.gob.pe/dataset/registro-nacional-de-entidades-prestadoras-de-servicios-de-salud-renipress) (CSV mensual, licencia ODC-BY: hay que citar "Fuente: SUSALUD, RENIPRESS").
@@ -105,6 +106,16 @@ public/datos/
      - `soloPersonal`: sanidades de las FF. AA., de la PNP y del INPE.
      - `ubicacionAproximada`: 3 o más lugares con las mismas coordenadas (suele ser el centro de la ciudad).
   3. Deja en `datos-crudos/revision/renipress-<fecha>.csv` los lugares para revisar a mano: coordenadas compartidas, sin teléfono o sanidades.
+- **`cgbvp`**: compañías de bomberos del CGBVP ([scripts/fuentes/cgbvp.ts](scripts/fuentes/cgbvp.ts), [lib/cgbvp.ts](src/lib/cgbvp.ts)).
+  1. `npm run datos:bomberos` descarga a `datos-crudos/cgbvp/bomberos-<fecha>.json`:
+     - nombre, dirección y teléfonos de la API del [portal del CGBVP](https://portal.bomberosperu.gob.pe/comandancias-departamentales/) (`/api/Comandancia` y `/api/Compania/{comandancia}`). No está documentada y pide `Referer` y `User-Agent` de navegador; si cambia de forma, el script falla en vez de publicar datos vacíos;
+     - las estaciones `amenity=fire_station` del Perú desde Overpass (OpenStreetMap, licencia **ODbL**: el pie de página cita "© colaboradores de OpenStreetMap").
+     
+     Las dos fuentes fallan a ratos: cada pedido se reintenta 4 veces. Si no hay ninguna descarga, `npm run datos` la hace sola (así funciona el build de Vercel).
+  2. La API no trae coordenadas: se toman de OSM uniendo por **número de compañía** ("Roma Nº2" ↔ "Compañía de Bomberos Roma Nº 2"). Si OSM tiene dos estaciones lejanas con el mismo número, desempata el nombre.
+  3. El departamento sale de la comandancia, con las excepciones de `DEPARTAMENTO_POR_NUMERO` (compañías de Pasco y Loreto que atienden comandancias vecinas). El id es `<departamento>-b<número>`.
+  4. Las compañías sin coordenadas **no se publican**; quedan en `datos-crudos/revision/cgbvp-<fecha>.csv` y en [docs/problemas-datos.md](docs/problemas-datos.md).
+  5. `open24` queda en `false`: la API no dice el horario y no se inventa.
 
 La interfaz todavía no muestra `soloPersonal` ni `ubicacionAproximada`. Mientras los datos no estén revisados, `NEXT_PUBLIC_AVISO_DATOS` se queda en `true`.
 

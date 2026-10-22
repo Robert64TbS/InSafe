@@ -26,6 +26,9 @@ describe('normalizarTelefono', () => {
     expect(normalizarTelefono('4210788 / 999079591', 'Lima')).toBe('(01) 421-0788');
     expect(normalizarTelefono('NO TIENE / 976-930600', 'Piura')).toBe('976 930 600');
     expect(normalizarTelefono('(01) 6124100 Y (044) 604300 ANEXO 4948', 'Lima')).toBe('(01) 612-4100');
+    // Así separa los números la API del CGBVP.
+    expect(normalizarTelefono('427-9161 - 426-9445', 'Lima')).toBe('(01) 427-9161');
+    expect(normalizarTelefono('074-222422 - 074-23-3333', 'Lambayeque')).toBe('(074) 222-422');
   });
 
   it('devuelve vacío si no hay un número usable', () => {

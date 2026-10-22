@@ -32,6 +32,11 @@ describe('buildDetail', () => {
     expect(fila(p, 'Teléfono')).toBe('Sin teléfono registrado');
   });
 
+  it('sin distrito muestra solo el departamento', () => {
+    expect(fila(lugar(), 'Ubicación')).toBe('Tacna, Tacna');
+    expect(fila(lugar({ city: '' }), 'Ubicación')).toBe('Tacna');
+  });
+
   it('no inventa servicios ni horarios', () => {
     expect(fila(lugar(), 'Servicios')).toBeUndefined();
     expect(fila(lugar({ open24: false }), 'Horario')).toBe('Sin horario registrado. Llama antes de ir.');
