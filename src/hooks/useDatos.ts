@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation } from '@/components/LocationProvider';
-import { ordenarPorDistancia } from '@/lib/cercania';
-import { cargarAlrededor, ErrorDatos, type TipoErrorDatos } from '@/lib/datos';
+import type { Rectangulo } from '@/lib/celdas';
+import { lugaresEnZona, ordenarPorDistancia } from '@/lib/cercania';
+import { cargarAlrededor, cargarEnZona, ErrorDatos, type TipoErrorDatos } from '@/lib/datos';
 import type { NearPlace } from '@/lib/types';
 
 export type EstadoCarga<T> =
@@ -54,4 +55,11 @@ export function useCercanos() {
   const { pos } = useLocation();
   const clave = `${pos.lat.toFixed(4)},${pos.lon.toFixed(4)}`;
   return useCarga<NearPlace[]>(clave, () => cargarAlrededor(pos).then((l) => ordenarPorDistancia(pos, l)));
+}
+
+/** Lugares dentro de la zona del mapa, desde su centro. Con `zona` nula no carga nada. */
+export function useEnZona(zona: Rectangulo | null) {
+  const { pos } = useLocation();
+  const clave = zona && [zona.sur, zona.oeste, zona.norte, zona.este, pos.lat, pos.lon].map((n) => n.toFixed(4)).join(',');
+  return useCarga<NearPlace[]>(clave, () => (zona ? cargarEnZona(zona).then((l) => lugaresEnZona(zona, pos, l)) : Promise.resolve([])));
 }

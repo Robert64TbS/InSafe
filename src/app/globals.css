@@ -80,20 +80,17 @@ a:hover {
 }
 
 /* Leaflet */
-/* Mapa base apagado: casi sin color y con un matiz cálido que casa con el fondo del sitio, para que los
-   marcadores sean lo único con color. Los marcadores llevan contorno oscuro de 2 px para separarse del fondo;
-   se probó con el mapa a todo color y con un mapa totalmente plano, y ambos funcionaban peor. */
-.leaflet-tile-pane {
-  filter: grayscale(0.9) sepia(0.06) brightness(1.01) contrast(0.98);
-}
-/* En oscuro se invierten las teselas claras (sirve con cualquier proveedor) y se bajan para que no deslumbren. */
+/* Mapa base a color y sin filtro en claro: calles, parques y agua ayudan a ubicarse rápido. El mapa en gris se
+   veía apagado. Los marcadores se separan del fondo con su contorno oscuro de 2 px, no por ser lo único con color. */
+/* En oscuro las teselas se atenúan en vez de invertirse: invertidas, las calles quedaban casi negras y no se
+   distinguían. Atenuadas conservan calles, parques y agua sin deslumbrar. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) .leaflet-tile-pane {
-    filter: invert(1) hue-rotate(180deg) grayscale(0.85) brightness(0.85) contrast(0.9);
+    filter: brightness(0.75) contrast(1.1) saturate(0.9);
   }
 }
 :root[data-theme='dark'] .leaflet-tile-pane {
-  filter: invert(1) hue-rotate(180deg) grayscale(0.85) brightness(0.85) contrast(0.9);
+  filter: brightness(0.75) contrast(1.1) saturate(0.9);
 }
 .leaflet-container {
   font-family: var(--font-body);
@@ -116,6 +113,41 @@ a:hover {
 .leaflet-tooltip-top::before {
   border-top-color: var(--color-bg);
 }
+/* Ventana de un punto del mapa (MapView: ventanaPunto). Con `.leaflet-container` delante para ganarle a
+   leaflet.css, que se carga después. */
+.leaflet-container .leaflet-popup-content-wrapper {
+  background: var(--color-bg);
+  color: var(--color-text);
+  border: var(--borde);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+}
+.leaflet-container .leaflet-popup-tip { background: var(--color-bg); }
+.leaflet-container .leaflet-popup-content {
+  margin: 12px 44px 14px 14px;
+  font-family: var(--font-body);
+  font-size: var(--text-meta);
+  line-height: 1.4;
+}
+.leaflet-container .leaflet-popup a.leaflet-popup-close-button {
+  width: 44px;
+  height: 44px;
+  font: 400 24px/44px var(--font-body);
+  color: var(--color-neutral-700);
+}
+.leaflet-container .leaflet-popup a.leaflet-popup-close-button:hover { color: var(--color-text); }
+.punto-nombre {
+  margin: 0 0 2px;
+  font-weight: 700;
+  font-size: var(--text-body);
+  overflow-wrap: anywhere;
+}
+.punto-ventana .meta { margin: 0 0 10px; }
+.punto-acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+.punto-acciones .meta { margin: 0; align-self: center; }
+/* Leaflet pinta de azul todos los enlaces del mapa: los botones recuperan su color. */
+.leaflet-container .punto-acciones a.b-dark { color: var(--color-bg); }
+.leaflet-container .punto-acciones a.b-line { color: var(--color-text); }
 .leaflet-bar a,
 .leaflet-bar {
   border-radius: var(--radius-md) !important;
@@ -170,6 +202,42 @@ a:hover {
 .map-btn:hover { background: var(--color-neutral-200); }
 .map-btn:active { background: var(--color-neutral-300); }
 .map-btn:disabled { opacity: 0.45; cursor: progress; }
+/* "Buscar en esta zona" (y su aviso de acercar): flota arriba al centro, entre el zoom y los controles propios. */
+.map-buscar {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1001;
+  max-width: calc(100% - 120px);
+  box-shadow: var(--shadow-sm);
+  /* Cabe en una línea desde 360 px; partido en dos se lee peor. */
+  white-space: nowrap;
+}
+.map-buscar-aviso {
+  margin: 0;
+  padding: 8px 12px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  border: var(--borde-control);
+  border-radius: var(--radius-md);
+  font-size: var(--text-meta);
+  text-align: center;
+  white-space: normal;
+}
+/* Aviso de "Cerca de ti" cuando la lista muestra la zona del mapa y no tu entorno. */
+.aviso-zona {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+  padding: 12px 16px;
+  border: var(--borde);
+  border-radius: var(--radius-md);
+}
+.aviso-zona p { margin: 0; }
 /* Los botones de zoom de Leaflet con la misma forma que los nuestros. */
 .leaflet-bar { border: var(--borde-control) !important; box-shadow: var(--shadow-sm) !important; }
 .leaflet-bar a {
@@ -750,6 +818,41 @@ select.f-input {
 @media (prefers-reduced-motion: no-preference) {
   .map-aviso { transition: opacity 150ms ease; }
 }
+
+/* Cuadro numerado con el color del tipo de lugar, igual que el marcador del mapa. Colores en --num-bg / --num-fg. */
+.num-lugar {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  background: var(--num-bg, var(--color-text));
+  color: var(--num-fg, var(--color-bg));
+  border: 2px solid var(--color-text);
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  font-size: var(--text-meta);
+}
+
+/* "También cerca" en la ficha (components/InstitutionView.tsx): numerados como en el mapa. */
+.cerca-ficha { margin-top: 32px; }
+.cerca-ficha-titulo { font-weight: 700; font-size: 19px; margin: 0 0 12px; letter-spacing: normal; }
+.cerca-ficha-lista { list-style: none; margin: 0; padding: 0; border-top: var(--borde); }
+.cerca-ficha-fila {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 44px;
+  padding: 14px 8px 14px 0;
+  border-bottom: var(--borde);
+  color: var(--color-text);
+  text-decoration: none;
+}
+.cerca-ficha-fila[data-resaltado="true"] { background: var(--color-neutral-100); }
+.cerca-ficha-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.cerca-ficha-nombre { font-weight: 700; font-size: var(--text-body); overflow-wrap: anywhere; }
+.cerca-ficha-dist { font-weight: 700; font-size: var(--text-meta); white-space: nowrap; }
 
 /* Estados de carga de datos (components/EstadoCarga.tsx). */
 .estado-carga { display: flex; flex-direction: column; }

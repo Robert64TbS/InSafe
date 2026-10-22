@@ -2,15 +2,16 @@
 
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import { NOTA_AMBULANCIAS } from '@/data/content';
-import { useCercanos } from '@/hooks/useDatos';
-import { RADIO_CERCA_KM } from '@/lib/celdas';
+import { NOTA_AMBULANCIAS, TYPES } from '@/data/content';
+import { fmt } from '@/lib/format';
+import { useCercanos, useEnZona } from '@/hooks/useDatos';
+import { RADIO_CERCA_KM, type Rectangulo } from '@/lib/celdas';
 import { TYPE_COLOR } from '@/lib/typeColors';
 import { AvisoDatos } from './AvisoDatos';
 import { EstadoCarga } from './EstadoCarga';
 import { LocateIcon } from './Icons';
 import { useAutoLocate, useLocation, useLocationLabels } from './LocationProvider';
-import { MapView, type MapMarker } from './MapView';
+import { MapView, type MapMarker, type PuntoMapa } from './MapView';
 import { PlaceRow } from './PlaceRow';
 import { Section } from './Section';
 
@@ -41,17 +42,44 @@ export function NearYou() {
   const [cat, setCat] = useState<string>('todos');
   const [sel, setSel] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
+  // Zona del mapa elegida con "Buscar en esta zona". Vale solo para la ubicación desde la que se eligió:
+  // si la ubicación cambia, se vuelve a buscar cerca de ti.
+  const [zonaElegida, setZonaElegida] = useState<{ zona: Rectangulo; desde: string } | null>(null);
+  const clavePos = `${pos.lat},${pos.lon}`;
+  const zona = zonaElegida?.desde === clavePos ? zonaElegida.zona : null;
 
-  const [carga, reintentar] = useCercanos();
+  const cerca = useCercanos();
+  const enZona = useEnZona(zona);
+  const [carga, reintentar] = zona ? enZona : cerca;
+  const donde = zona ? 'en esta zona del mapa' : `a menos de ${RADIO_CERCA_KM} km`;
+
+  const cambiarZona = (z: Rectangulo | null) => {
+    setZonaElegida(z && { zona: z, desde: clavePos });
+    setSel(null);
+    setShowAll(false);
+  };
   const near = useMemo(() => (carga.estado === 'listo' ? carga.datos : []), [carga]);
   const nearTodos = useMemo(() => near.filter((p) => !FUERA_DE_TODOS.has(p.type)), [near]);
   const filtered = useMemo(() => (cat === 'todos' ? nearTodos : near.filter((p) => p.type === cat)), [near, nearTodos, cat]);
   const shown = useMemo(() => filtered.slice(0, showAll ? LISTA_MAXIMA : LISTA_INICIAL), [filtered, showAll]);
 
-  // El mapa muestra los mismos lugares que la lista: con datos reales puede haber más de mil en 25 km.
+  // Los de la lista van con número; el resto de los encontrados, como puntos (pueden ser más de mil en 25 km).
   const markers = useMemo<MapMarker[]>(
     () => shown.map((p, i) => ({ id: p.id, n: i + 1, lat: p.lat, lon: p.lon, name: p.name, sel: sel === p.id, color: TYPE_COLOR[p.type] })),
     [shown, sel]
+  );
+  const puntos = useMemo<PuntoMapa[]>(
+    () =>
+      filtered.slice(shown.length).map((p) => ({
+        id: p.id,
+        lat: p.lat,
+        lon: p.lon,
+        name: p.name,
+        colorVar: `--type-${p.type}`,
+        detalle: `${TYPES[p.type]} · ${fmt(p.d)}`,
+        telefono: p.phone
+      })),
+    [filtered, shown.length]
   );
 
   const hayLugares = carga.estado === 'listo' && near.length > 0;
@@ -63,21 +91,34 @@ export function NearYou() {
         estado="vacio"
         que="los lugares cercanos"
         vacio={
-          <>
-            <p className="estado-titulo">{`No tenemos lugares registrados a menos de ${RADIO_CERCA_KM} km de ${status === 'ok' ? 'ti' : 'Lima Centro'}.`}</p>
-            <p className="muted prose">
-              {status === 'ok' ? 'Busca por departamento en el directorio o, en una emergencia, llama al 106.' : 'Comparte tu ubicación para buscar cerca de ti, o busca por departamento en el directorio.'}
-            </p>
-            <div className="fila">
-              {status !== 'ok' && (
-                <button type="button" onClick={locate} className="b b-md b-dark">
+          zona ? (
+            <>
+              <p className="estado-titulo">No tenemos lugares registrados en esta zona del mapa.</p>
+              <p className="muted prose">Mueve o aleja el mapa y vuelve a buscar. En una emergencia, llama al 106.</p>
+              <div className="fila">
+                <button type="button" onClick={() => cambiarZona(null)} className="b b-md b-dark">
                   <LocateIcon size={16} />
-                  <span>Usar mi ubicación</span>
+                  <span>Volver a cerca de mí</span>
                 </button>
-              )}
-              <Link href="/directorio" className="b b-md b-line">Buscar en el directorio</Link>
-            </div>
-          </>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="estado-titulo">{`No tenemos lugares registrados a menos de ${RADIO_CERCA_KM} km de ${status === 'ok' ? 'ti' : 'Lima Centro'}.`}</p>
+              <p className="muted prose">
+                {status === 'ok' ? 'Busca por departamento en el directorio o, en una emergencia, llama al 106.' : 'Comparte tu ubicación para buscar cerca de ti, o busca por departamento en el directorio.'}
+              </p>
+              <div className="fila">
+                {status !== 'ok' && (
+                  <button type="button" onClick={locate} className="b b-md b-dark">
+                    <LocateIcon size={16} />
+                    <span>Usar mi ubicación</span>
+                  </button>
+                )}
+                <Link href="/directorio" className="b b-md b-line">Buscar en el directorio</Link>
+              </div>
+            </>
+          )
         }
       />
     ) : null;
@@ -98,6 +139,24 @@ export function NearYou() {
         </button>
       </div>
       <AvisoDatos donde="cerca" />
+      {zona && (
+        <div className="aviso-zona">
+          <p role="status" className="meta">
+            {/* Sin número: el de "Todos" no cuenta veterinarias ni ambulancias, y dos cifras distintas confundirían. */}
+            {carga.estado === 'listo'
+              ? near.length > 0
+                ? 'Mostrando lugares de esta zona del mapa, del centro hacia afuera.'
+                : 'No hay lugares registrados en esta zona del mapa.'
+              : carga.estado === 'cargando'
+                ? 'Buscando lugares en esta zona del mapa…'
+                : 'No se pudo buscar en esta zona del mapa.'}
+          </p>
+          <button type="button" onClick={() => cambiarZona(null)} className="b b-sm b-line">
+            <LocateIcon size={16} />
+            <span>Volver a cerca de mí</span>
+          </button>
+        </div>
+      )}
       {/* Sin lugares cerca o con error, el aviso va antes del mapa: en móvil, después quedaría fuera de la vista. */}
       {aviso && <div className="regla-arriba" style={{ marginBottom: 24 }}>{aviso}</div>}
       {hayLugares && (
@@ -131,12 +190,14 @@ export function NearYou() {
           <MapView
             label="Mapa de lugares cercanos"
             markers={markers}
+            puntos={puntos}
             user={pos}
-            fitKey={`home|${cat}|${showAll}|${pos.lat}|${pos.lon}|${carga.estado}`}
+            fitKey={zona ? null : `home|${cat}|${showAll}|${pos.lat}|${pos.lon}|${carga.estado}`}
             onSelect={(id) => setSel((s) => (s === id ? null : id))}
+            onBuscarZona={cambiarZona}
             style={{ aspectRatio: '1/1', maxHeight: 640 }}
           />
-          {hayLugares && <div className="muted meta" style={{ marginTop: 10 }}>Toca un número en el mapa para resaltarlo en la lista.</div>}
+          {hayLugares && <div className="muted meta" style={{ marginTop: 10 }}>Toca un número para resaltarlo en la lista, o un punto para ver cómo llamar.</div>}
         </div>
         <div className={hayLugares || carga.estado === 'cargando' ? 'regla-arriba' : undefined}>
           {carga.estado === 'cargando' && <EstadoCarga estado="cargando" que="los lugares cercanos" filas={5} />}
@@ -144,7 +205,7 @@ export function NearYou() {
             <EstadoCarga
               estado="vacio"
               que="los lugares cercanos"
-              vacio={<p className="estado-titulo">{`No hay ${(TABS.find(([k]) => k === cat)?.[1] ?? 'lugares').toLowerCase()} registrados a menos de ${RADIO_CERCA_KM} km.`}</p>}
+              vacio={<p className="estado-titulo">{`No hay ${(TABS.find(([k]) => k === cat)?.[1] ?? 'lugares').toLowerCase()} registrados ${donde}.`}</p>}
             />
           )}
           {shown.map((p, i) => (
@@ -163,7 +224,9 @@ export function NearYou() {
           )}
           {showAll && filtered.length > LISTA_MAXIMA && (
             <p className="muted meta cerca-mas">
-              {`Hay ${filtered.length} lugares a menos de ${RADIO_CERCA_KM} km. Para ver todos, `}
+              {zona
+                ? `Hay ${filtered.length} lugares ${donde}. Para ver otros, acerca el mapa y vuelve a buscar, o `
+                : `Hay ${filtered.length} lugares ${donde}. Para ver todos, `}
               <Link href="/directorio">busca en el directorio</Link>.
             </p>
           )}

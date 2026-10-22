@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { celdasAlrededor, claveCelda, TAM_CELDA } from './celdas';
+import { celdasAlrededor, celdasEnRectangulo, claveCelda, TAM_CELDA } from './celdas';
 
 const LIMA = { lat: -12.0464, lon: -77.0428 };
 
@@ -31,5 +31,20 @@ describe('celdasAlrededor', () => {
 
   it('con un radio menor que la celda pide como mucho 4 celdas', () => {
     expect(celdasAlrededor(LIMA, (TAM_CELDA * 111) / 4).length).toBeLessThanOrEqual(4);
+  });
+});
+
+describe('celdasEnRectangulo', () => {
+  it('cubre las cuatro esquinas y el centro sin repetir claves', () => {
+    const r = { sur: -12.2, oeste: -77.2, norte: -11.9, este: -76.9 };
+    const claves = celdasEnRectangulo(r);
+    expect(new Set(claves).size).toBe(claves.length);
+    for (const [lat, lon] of [[r.sur, r.oeste], [r.sur, r.este], [r.norte, r.oeste], [r.norte, r.este], [LIMA.lat, LIMA.lon]]) {
+      expect(claves).toContain(claveCelda(lat, lon));
+    }
+  });
+
+  it('un rectángulo dentro de una celda pide solo esa celda', () => {
+    expect(celdasEnRectangulo({ sur: -12.05, oeste: -77.05, norte: -12.04, este: -77.04 })).toEqual([claveCelda(LIMA.lat, LIMA.lon)]);
   });
 });

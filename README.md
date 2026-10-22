@@ -34,7 +34,7 @@ Las `NEXT_PUBLIC_*` las **incrusta Next en el bundle del navegador al compilar**
 | Variable | Uso | Por defecto |
 | --- | --- | --- |
 | `DATOS_FUENTE` | Qué lugares publica `npm run datos`: `ejemplo` o `renipress`. Solo la leen los scripts, no llega al navegador | `ejemplo` |
-| `NEXT_PUBLIC_TILE_URL` | Plantilla de teselas del mapa (`{z}/{x}/{y}`, opcional `{s}` y `{r}`) | CARTO `light_all` |
+| `NEXT_PUBLIC_TILE_URL` | Plantilla de teselas del mapa (`{z}/{x}/{y}`, opcional `{s}` y `{r}`) | CARTO `voyager` |
 | `NEXT_PUBLIC_TILE_ATTRIBUTION` | Texto de atribución en la esquina del mapa | `© OpenStreetMap © CARTO` |
 | `NEXT_PUBLIC_AVISO_DATOS` | Muestra el aviso "datos sin verificar" con datos reales. Con datos de ejemplo el aviso sale siempre. Ponla en `false` solo con datos revisados | `true` |
 | `NEXT_PUBLIC_MEDIA_PLACEHOLDERS` | Muestra los recuadros "video / ilustración en preparación" en las guías | `false` |
@@ -129,8 +129,10 @@ Envoltorio de **Leaflet** usado en tres lugares: *Cerca de ti*, mascotas y ficha
 
 - Leaflet se importa de forma dinámica dentro de un `useEffect`, porque necesita `window`. El mapa se crea una vez y se destruye al desmontar.
 - Marcadores `divIcon` numerados y coloreados por tipo (`lib/typeColors.ts`), con nombre accesible; el seleccionado se resalta. "Tú estás aquí" es un círculo.
+- **Puntos** (`puntos`): el resto de los lugares encontrados, sin número, dibujados en canvas (aguanta miles). Al tocarlos abren una ventana con "Llamar" y "Ver ficha". No entran en el orden de tabulación: con teclado o lector de pantalla se usa la lista.
 - **`fitKey`**: el encuadre automático (`fitBounds`) solo se recalcula cuando esta clave cambia (categoría, posición o carga de datos), así el mapa no "salta" al seleccionar un marcador.
 - Controles propios: centrar en mi ubicación, ver todos y pantalla completa nativa (se oculta en iPhone, que no la soporta).
+- **"Buscar en esta zona"** (`onBuscarZona`): al mover o alejar el mapa a mano aparece el botón; pide las celdas de la zona visible (`cargarEnZona`) y la lista pasa a mostrar los lugares desde el centro del mapa, con la distancia desde ti. Con zoom menor que 11 pide acercar el mapa. "Volver a cerca de mí" regresa al radio de 25 km.
 - En pantallas táctiles el mapa se mueve con dos dedos, para no atrapar el scroll de la página. Respeta "reducir movimiento".
 - **"Cómo llegar"** no usa el mapa: abre Google Maps con `destination=lat,lon` (`routeUrl`). **"Llamar"** usa `tel:`.
 
