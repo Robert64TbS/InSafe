@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { TYPES } from '@/data/content';
+import { BuscarIcon } from './Icons';
 
 export interface DirFilters {
   q: string;
@@ -64,35 +65,38 @@ export function DirectoryFilters({ initial, departamentos }: { initial: DirFilte
         if (timer.current) clearTimeout(timer.current);
         push(f);
       }}
-      style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'flex-end', padding: 16, background: 'var(--color-surface)', marginBottom: 24 }}
+      className="filtros-directorio"
     >
-      <label className="f-field f-label" style={{ flex: '2 1 260px' }}>
+      <label className="f-field f-label filtro-buscar">
         <span>Buscar por nombre o dirección</span>
-        <input type="search" name="q" value={f.q} onChange={(e) => update({ q: e.target.value }, true)} placeholder="ej. Hospital Regional" className="f-input" style={{ background: 'var(--color-bg)' }} />
+        <span className="campo-con-icono">
+          <BuscarIcon size={18} />
+          <input type="search" name="q" value={f.q} onChange={(e) => update({ q: e.target.value }, true)} placeholder="ej. Hospital Regional" className="f-input filtro-campo" />
+        </span>
       </label>
-      <label className="f-field f-label" style={{ flex: '1 1 180px' }}>
+      <label className="f-field f-label filtro-select">
         <span>Departamento</span>
-        <select name="depto" value={f.depto} onChange={(e) => update({ depto: e.target.value })} className="f-input" style={{ background: 'var(--color-bg)' }}>
+        <select name="depto" value={f.depto} onChange={(e) => update({ depto: e.target.value })} className="f-input filtro-campo">
           <option value="">Todo el Perú</option>
           {opcionesDepto.map((d) => (
             <option key={d} value={d}>{d}</option>
           ))}
         </select>
       </label>
-      <label className="f-field f-label" style={{ flex: '1 1 180px' }}>
+      <label className="f-field f-label filtro-select">
         <span>Tipo</span>
-        <select name="tipo" value={f.tipo} onChange={(e) => update({ tipo: e.target.value })} className="f-input" style={{ background: 'var(--color-bg)' }}>
+        <select name="tipo" value={f.tipo} onChange={(e) => update({ tipo: e.target.value })} className="f-input filtro-campo">
           <option value="">Todos los tipos</option>
           {Object.entries(TYPES).map(([k, label]) => (
             <option key={k} value={k}>{label}</option>
           ))}
         </select>
       </label>
-      <label style={{ flex: '0 0 auto', display: 'flex', alignItems: 'center', gap: 8, minHeight: 44, fontSize: 'var(--text-meta)', cursor: 'pointer' }}>
+      <label className="filtro-24h">
         <input type="checkbox" name="h24" value="1" checked={f.h24} onChange={(e) => update({ h24: e.target.checked })} className="f-check" />
         <span>Solo 24 horas</span>
       </label>
-      <button type="button" onClick={() => update({ q: '', depto: '', tipo: '', h24: false })} className="b b-md b-line" style={{ padding: '8px 14px' }}>
+      <button type="button" onClick={() => update({ q: '', depto: '', tipo: '', h24: false })} className="b b-md b-line filtro-limpiar">
         Limpiar filtros
       </button>
     </form>

@@ -28,16 +28,19 @@ export function Header() {
           <span aria-hidden className="marca-cuadro" />
           <span>InSafe</span>
         </Link>
-        {/* Atajo al directorio en escritorio ancho. En móvil ya está la pestaña Directorio de la barra inferior. */}
-        <Form action="/directorio" role="search" className="buscador-cabecera">
-          <label htmlFor="buscar-cabecera" className="sr-only">
-            Buscar en el directorio
-          </label>
-          <input id="buscar-cabecera" name="q" type="search" placeholder="Hospital, comisaría, posta…" className="buscador-cabecera-campo" />
-          <button type="submit" className="buscador-cabecera-boton" aria-label="Buscar">
-            <BuscarIcon size={18} />
-          </button>
-        </Form>
+        {/* Atajo al directorio en escritorio ancho. En móvil ya está la pestaña Directorio de la barra inferior,
+            y dentro del directorio sobra: ahí está su propio buscador. */}
+        {!pathname.startsWith('/directorio') && (
+          <Form action="/directorio" role="search" className="buscador-cabecera">
+            <label htmlFor="buscar-cabecera" className="sr-only">
+              Buscar en el directorio
+            </label>
+            <input id="buscar-cabecera" name="q" type="search" placeholder="Hospital, comisaría, posta…" className="buscador-cabecera-campo" />
+            <button type="submit" className="buscador-cabecera-boton" aria-label="Buscar">
+              <BuscarIcon size={18} />
+            </button>
+          </Form>
+        )}
         {/* En móvil esta navegación se oculta: la reemplaza <BarraInferior />. */}
         <nav aria-label="Principal" className="site-nav">
           {NAV.map(({ label, href, icono: Icono, active }) => (

@@ -294,7 +294,7 @@ export const AVISOS_DATOS: Record<"ejemplo" | "real", Record<LugarAviso, string>
   },
   real: {
     cerca: "Datos sin verificar: los lugares vienen de registros públicos y pueden estar desactualizados. Llama antes de ir. En una emergencia, llama al 106.",
-    directorio: "Datos sin verificar: vienen de registros públicos y pueden estar desactualizados. Por ahora solo hay establecimientos de salud.",
+    directorio: "Datos sin verificar: vienen de registros públicos y pueden estar desactualizados. Llama antes de ir.",
     mascotas: "Datos sin verificar: vienen de registros públicos y pueden estar desactualizados. Llama antes de ir.",
     ficha: "Dato sin verificar: viene de un registro público y puede estar desactualizado. Llama antes de ir. En una emergencia, llama al 106.",
   },
