@@ -391,6 +391,13 @@ a:hover {
   background: var(--color-neutral-200);
   color: var(--color-neutral-800);
 }
+/* Chip del tipo de lugar: el ícono acompaña al nombre, no lo reemplaza. */
+.chip-tipo {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.chip-tipo svg { flex: none; }
 .chip-red {
   background: var(--color-accent-100);
   color: var(--color-accent-800);
@@ -490,6 +497,7 @@ select.f-input {
    y la navegación pasa a la barra inferior. */
 .site-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; font-size: var(--text-meta); }
 .site-nav a[aria-current='page'] { font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+}
 .call-short { display: none; }
 .selector-tema { width: 44px; justify-content: center; padding: 0; }
 
@@ -685,8 +693,18 @@ select.f-input {
 .segmento[aria-pressed="true"],
 .segmento[aria-current="page"] { background: var(--color-text); color: var(--color-bg); font-weight: 700; }
 .segmento-cuenta { font-size: var(--text-label); opacity: 0.8; }
-/* Muestra del color de cada tipo de lugar, igual que su marcador en el mapa. */
-.segmento-color { width: 10px; height: 10px; flex: none; border-radius: 2px; box-shadow: 0 0 0 1px var(--color-bg); }
+/* Ícono de cada tipo de lugar sobre su color, igual que su marcador en el mapa. */
+.segmento-tipo {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border-radius: var(--radius-sm);
+  background: var(--tipo-bg);
+  color: var(--tipo-fg);
+  box-shadow: 0 0 0 1px var(--color-bg);
+}
 .segmento-inactivo { color: var(--color-neutral-500); cursor: default; }
 .segmento-inactivo:hover { background: transparent; color: var(--color-neutral-500); }
 
@@ -850,6 +868,8 @@ select.f-input {
 .cerca-ficha-fila[data-resaltado="true"] { background: var(--color-neutral-100); }
 .cerca-ficha-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .cerca-ficha-nombre { font-weight: 700; font-size: var(--text-body); overflow-wrap: anywhere; }
+.cerca-ficha-tipo { display: inline-flex; align-items: center; gap: 5px; }
+.cerca-ficha-tipo svg { flex: none; }
 .cerca-ficha-dist { font-weight: 700; font-size: var(--text-meta); white-space: nowrap; }
 
 /* Estados de carga de datos (components/EstadoCarga.tsx). */

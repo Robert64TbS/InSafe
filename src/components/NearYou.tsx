@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import { NOTA_AMBULANCIAS, TYPES } from '@/data/content';
 import { fmt } from '@/lib/format';
 import { useCercanos, useEnZona } from '@/hooks/useDatos';
@@ -9,7 +9,7 @@ import { RADIO_CERCA_KM, type Rectangulo } from '@/lib/celdas';
 import { TYPE_COLOR } from '@/lib/typeColors';
 import { AvisoDatos } from './AvisoDatos';
 import { EstadoCarga } from './EstadoCarga';
-import { LocateIcon } from './Icons';
+import { IconoTipo, LocateIcon } from './Icons';
 import { useAutoLocate, useLocation, useLocationLabels } from './LocationProvider';
 import { MapView, type MapMarker, type PuntoMapa } from './MapView';
 import { PlaceRow } from './PlaceRow';
@@ -175,7 +175,11 @@ export function NearYou() {
                 }}
                 className="segmento"
               >
-                {k !== 'todos' && <span aria-hidden className="segmento-color" style={{ background: `var(--type-${k})` }} />}
+                {k !== 'todos' && (
+                  <span aria-hidden className="segmento-tipo" style={{ '--tipo-bg': TYPE_COLOR[k].bg, '--tipo-fg': TYPE_COLOR[k].fg } as CSSProperties}>
+                    <IconoTipo tipo={k} />
+                  </span>
+                )}
                 <span>{text}</span>
                 <span className="segmento-cuenta">{count}</span>
               </button>

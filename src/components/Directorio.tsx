@@ -11,7 +11,7 @@ import { hrefFicha, slugDepartamento } from '@/lib/ids';
 import { AvisoDatos } from './AvisoDatos';
 import { DirectoryFilters } from './DirectoryFilters';
 import { EstadoCarga } from './EstadoCarga';
-import { ArrowIcon } from './Icons';
+import { ArrowIcon, IconoTipo } from './Icons';
 
 /**
  * Directorio filtrado en el navegador. Con un departamento elegido se descarga solo su archivo;
@@ -66,7 +66,10 @@ export function Directorio() {
                 </span>
                 <span style={{ flex: '1 1 140px', fontSize: 'var(--text-meta)' }}>{`${r.city}, ${r.dept}`}</span>
                 <span style={{ flex: '1 1 120px', display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                  <span className="chip">{TYPES[r.type]}</span>
+                  <span className="chip chip-tipo">
+                    <IconoTipo tipo={r.type} />
+                    {TYPES[r.type]}
+                  </span>
                   {r.open24 && <span className="chip-red">24 h</span>}
                 </span>
                 {r.phone ? (

@@ -4,7 +4,7 @@ import { carMin, fmt, routeUrl, telOf, walkMin } from '@/lib/format';
 import { hrefFicha } from '@/lib/ids';
 import { TYPE_COLOR } from '@/lib/typeColors';
 import type { NearPlace } from '@/lib/types';
-import { PhoneIcon } from './Icons';
+import { IconoTipo, PhoneIcon } from './Icons';
 
 interface Props {
   place: NearPlace;
@@ -45,7 +45,12 @@ export function PlaceRow({ place: p, n, selected, onPick, variant = 'general' }:
           <span style={{ fontWeight: 700, fontSize: 'var(--text-body)', whiteSpace: 'nowrap' }}>{fmt(p.d)}</span>
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 6px', margin: '6px 0' }}>
-          {!vet && <span className="chip">{TYPES[p.type]}</span>}
+          {!vet && (
+            <span className="chip chip-tipo">
+              <IconoTipo tipo={p.type} />
+              {TYPES[p.type]}
+            </span>
+          )}
           {p.open24 && <span className="chip-red">Atiende 24 horas</span>}
           {!ambulancia && (
             <span className="muted meta">
