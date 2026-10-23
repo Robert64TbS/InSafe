@@ -5,7 +5,6 @@ export type PlaceType =
   | 'posta'
   | 'bomberos'
   | 'comisaria'
-  | 'farmacia'
   | 'veterinaria'
   | 'ambulancia';
 

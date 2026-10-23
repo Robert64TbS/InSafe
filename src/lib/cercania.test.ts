@@ -8,7 +8,7 @@ import type { Place } from './types';
 const POS = { lat: -12.0464, lon: -77.0428 };
 const enKm = (id: string, kmNorte: number): Place => ({
   id,
-  type: 'farmacia',
+  type: 'veterinaria',
   name: id,
   open24: false,
   dept: 'Lima',

@@ -71,7 +71,6 @@ export function generarDirectorioEjemplo(): Place[] {
         true,
       ],
       ["comisaria", `Comisaría ${pick(barrios)}`, true],
-      ["farmacia", `Botica ${pick(saints)}`, r() > 0.5],
       [
         "veterinaria",
         `Veterinaria ${pick(["Huellitas", "Patitas", "San Roque", "Amigo Fiel", "Cuatro Patas"])}`,

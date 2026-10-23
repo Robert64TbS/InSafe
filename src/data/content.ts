@@ -11,7 +11,6 @@ export const TYPES: Record<PlaceType, string> = {
   posta: "Posta médica",
   bomberos: "Bomberos",
   comisaria: "Comisaría",
-  farmacia: "Farmacia",
   veterinaria: "Veterinaria",
   ambulancia: "Ambulancia",
 };

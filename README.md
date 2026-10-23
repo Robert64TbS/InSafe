@@ -1,6 +1,6 @@
 # InSafe · frontend (Next.js)
 
-Directorio de emergencias del Perú: hospitales, clínicas, policlínicos, postas, bomberos, comisarías, farmacias y veterinarias cerca del usuario, con llamada y ruta en un toque, números de emergencia y guías de primeros auxilios. Pensado para celular y sin registro. Proyecto de **bien público**.
+Directorio de emergencias del Perú: hospitales, clínicas, policlínicos, postas, bomberos, comisarías y veterinarias cerca del usuario, con llamada y ruta en un toque, números de emergencia y guías de primeros auxilios. Pensado para celular y sin registro. Proyecto de **bien público**.
 
 Es la migración del prototipo `../Sitio InSafe.dc.html` a Next.js 16 (App Router, React 19, TypeScript). El HTML original se conserva como referencia de diseño.
 
@@ -47,7 +47,7 @@ Todas las páginas son archivos estáticos. Las que dependen de la URL o de la u
 
 | Ruta | Contenido |
 | --- | --- |
-| `/` | Inicio: números de emergencia, *Cerca de ti* (mapa), mascotas, farmacias cerca, guías y FAQ (`/#cerca`, `/#auxilios`, `/#faq`) |
+| `/` | Inicio: números de emergencia, *Cerca de ti* (mapa), mascotas, guías y FAQ (`/#cerca`, `/#auxilios`, `/#faq`) |
 | `/directorio?q=&depto=&tipo=&h24=1&pagina=` | Directorio nacional. Los filtros viven en la URL y se aplican en el navegador |
 | `/institucion?id=<departamento>-<código>` | Ficha de una institución |
 | `/reportar?id=…` | Reportar un dato incorrecto de una ficha (envío simulado) |

@@ -12,7 +12,7 @@ const archivo = Archivo({ subsets: ['latin'], weight: ['400', '600', '700'], var
 export const metadata: Metadata = {
   title: { default: 'InSafe · Directorio de emergencias del Perú', template: '%s · InSafe' },
   description:
-    'Encuentra hospitales, clínicas, postas, bomberos, comisarías, farmacias y veterinarias cerca de ti en el Perú, con teléfono y cómo llegar.',
+    'Encuentra hospitales, clínicas, postas, bomberos, comisarías y veterinarias cerca de ti en el Perú, con teléfono y cómo llegar.',
   applicationName: 'InSafe',
   openGraph: { siteName: 'InSafe', locale: 'es_PE', type: 'website' }
 };
