@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Faq, GuideAccordion } from '@/components/Accordions';
 import { ArrowIcon } from '@/components/Icons';
-import { Pharmacies, PetsTeaser } from '@/components/HomeNearbyBlocks';
+import { PetsTeaser } from '@/components/HomeNearbyBlocks';
 import { LocateAndGoButton } from '@/components/LocateAndGoButton';
 import { NearYou } from '@/components/NearYou';
 import { Section } from '@/components/Section';
@@ -10,7 +10,7 @@ import { ALL_GUIDES } from '@/lib/guides';
 
 const STEPS = [
   ['01', 'Comparte tu ubicación', 'Solo se usa en tu teléfono para calcular distancias. No la guardamos.'],
-  ['02', 'Elige lo que necesitas', 'Hospital, clínica, posta, bomberos, comisaría, farmacia o veterinaria. Lo más cercano aparece primero.'],
+  ['02', 'Elige lo que necesitas', 'Hospital, clínica, posta, bomberos, comisaría o veterinaria. Lo más cercano aparece primero.'],
   ['03', 'Llama o ve directo', 'Con un toque llamas o abres la ruta en tu app de mapas.']
 ];
 
@@ -48,7 +48,6 @@ export default function HomePage() {
 
       <NearYou />
       <PetsTeaser />
-      <Pharmacies />
 
       <Section pad="section">
         <h2 className="h-section">Cómo funciona</h2>
@@ -83,7 +82,7 @@ export default function HomePage() {
         <div className="split">
           <h2 className="titulo-banda">¿Tu institución no aparece? Regístrala gratis.</h2>
           <div className="banda-acciones">
-            <p>Hospitales, clínicas, postas, compañías de bomberos, comisarías, farmacias y veterinarias de todo el Perú.</p>
+            <p>Hospitales, clínicas, postas, compañías de bomberos, comisarías y veterinarias de todo el Perú.</p>
             <Link href="/registrar" className="b b-xl b-inverso">
               <span>Enviar solicitud de registro</span>
               <ArrowIcon />

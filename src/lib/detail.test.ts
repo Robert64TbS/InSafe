@@ -63,10 +63,10 @@ describe('nearbyOf', () => {
   const a = (id: string, dLat: number, cambios: Partial<Place> = {}) => lugar({ id, lat: -18.0066 + dLat, ...cambios });
 
   it('da los 4 más cercanos, sin el propio lugar, con lo que necesita el mapa', () => {
-    const pool = [lugar(), a('lejos', 0.05), a('c1', 0.001, { type: 'farmacia' }), a('c3', 0.003), a('c2', 0.002), a('c4', 0.004)];
+    const pool = [lugar(), a('lejos', 0.05), a('c1', 0.001, { type: 'veterinaria' }), a('c3', 0.003), a('c2', 0.002), a('c4', 0.004)];
     const cerca = nearbyOf(lugar(), pool);
     expect(cerca.map((x) => x.id)).toEqual(['c1', 'c2', 'c3', 'c4']);
-    expect(cerca[0]).toMatchObject({ type: 'farmacia', typeLabel: 'Farmacia', lon: -70.2463, href: '/institucion?id=c1' });
+    expect(cerca[0]).toMatchObject({ type: 'veterinaria', typeLabel: 'Veterinaria', lon: -70.2463, href: '/institucion?id=c1' });
     expect(cerca[0].lat).toBeCloseTo(-18.0056, 6);
     expect(cerca[0].dist).toBe('110 m');
   });

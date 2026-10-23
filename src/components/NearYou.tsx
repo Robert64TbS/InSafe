@@ -24,7 +24,6 @@ const TABS = [
   ['ambulancia', 'Ambulancias'],
   ['bomberos', 'Bomberos'],
   ['comisaria', 'Comisarías'],
-  ['farmacia', 'Farmacias'],
   ['veterinaria', 'Veterinarias']
 ] as const;
 

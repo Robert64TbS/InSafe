@@ -7,7 +7,7 @@ import { Section } from '@/components/Section';
 
 export const metadata: Metadata = {
   title: 'Directorio nacional',
-  description: 'Busca hospitales, clínicas, postas, bomberos, comisarías, farmacias y veterinarias por nombre, departamento y tipo en todo el Perú.'
+  description: 'Busca hospitales, clínicas, postas, bomberos, comisarías y veterinarias por nombre, departamento y tipo en todo el Perú.'
 };
 
 // Los filtros viven en la URL (?q=&depto=&tipo=&h24=1&pagina=) y se aplican en el navegador:

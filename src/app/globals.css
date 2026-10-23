@@ -42,8 +42,6 @@
   --type-posta: #6b6845;
   --type-bomberos: #b35c14; /* naranja quemado (antes #9a4f43, demasiado cerca del rojo); 4,7:1 con blanco */
   --type-comisaria: #3f5f58;
-  --type-farmacia: #d5a75b;
-  --type-farmacia-fg: #201e1d; /* la mostaza es clara: lleva texto oscuro */
   --type-veterinaria: #8a6532;
   --type-ambulancia: #3b6ea5; /* azul más vivo que el policlínico, lejos del rojo; 5,3:1 con blanco */
 }
