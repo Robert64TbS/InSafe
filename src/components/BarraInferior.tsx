@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState, type ComponentType, type KeyboardEvent, type SVGProps } from 'react';
 import { AuxiliosIcon, BuscarIcon, CerrarIcon, DocumentoIcon, HuellaIcon, MasIcon, MenuIcon, SiguienteIcon, UbicacionIcon } from './Icons';
+import { REGISTRO_ACTIVO } from '@/data/content';
 import { SelectorTemaOpciones } from './SelectorTema';
 
 type Icono = ComponentType<{ size?: number } & SVGProps<SVGSVGElement>>;
@@ -16,7 +17,7 @@ const PESTANAS: { texto: string; href: string; icono: Icono; activa: (p: string)
 
 const EN_MAS: { texto: string; href: string; icono: Icono }[] = [
   { texto: 'Mascotas', href: '/mascotas', icono: HuellaIcon },
-  { texto: 'Registrar institución', href: '/registrar', icono: MasIcon },
+  ...(REGISTRO_ACTIVO ? [{ texto: 'Registrar institución', href: '/registrar', icono: MasIcon }] : []),
   { texto: 'Privacidad', href: '/privacidad', icono: DocumentoIcon },
   { texto: 'Aviso legal', href: '/aviso-legal', icono: DocumentoIcon }
 ];

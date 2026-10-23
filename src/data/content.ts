@@ -239,6 +239,12 @@ export const PET_GUIDES: GuideRow[] = [
     ],
   ],
 ];
+/**
+ * Registro de instituciones (/registrar). Apagado por defecto: mientras no haya quién revise las solicitudes,
+ * no se muestran los enlaces ni el formulario, y la página dice que aún no está disponible.
+ */
+export const REGISTRO_ACTIVO = process.env.NEXT_PUBLIC_REGISTRO_INSTITUCIONES === "true";
+
 export const FAQS: [string, string][] = [
   [
     "¿Guardan mi ubicación?",
@@ -254,7 +260,9 @@ export const FAQS: [string, string][] = [
   ],
   [
     "¿Cómo agrego una institución que no aparece?",
-    "Desde la página Registrar institución. En esta versión de prueba el formulario todavía no envía datos; cuando el sitio esté en línea verificaremos la información y te avisaremos por correo al publicar la ficha.",
+    REGISTRO_ACTIVO
+      ? "Desde la página Registrar institución. En esta versión de prueba el formulario todavía no envía datos; cuando el sitio esté en línea verificaremos la información y te avisaremos por correo al publicar la ficha."
+      : "Por ahora no recibimos solicitudes de registro. Si un lugar tiene un dato equivocado, avísanos desde su ficha con «Reportar un dato incorrecto».",
   ],
   [
     "¿Funciona sin internet?",

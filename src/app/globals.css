@@ -1000,3 +1000,25 @@ select.f-input {
 .campo-con-icono { position: relative; display: flex; }
 .campo-con-icono > svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--color-neutral-700); pointer-events: none; }
 .campo-con-icono > input { flex: 1; min-width: 0; padding-left: 40px; }
+
+/* Pie de página (components/Footer.tsx). */
+.pie { border-top: var(--borde); }
+.pie-columnas { padding-top: clamp(32px, 5vw, 48px); padding-bottom: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 32px; }
+.pie-marca { display: flex; flex-direction: column; gap: 10px; }
+.pie-logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
+.pie-logo-cuadro { display: block; width: 16px; height: 16px; background: var(--color-accent); border-radius: var(--radius-sm); }
+.pie-descripcion { max-width: 240px; }
+.pie-columna { display: flex; flex-direction: column; font-size: var(--text-meta); }
+.pie-rotulo { font-size: var(--text-label); letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-neutral-700); margin-bottom: 4px; }
+.pie-final { padding-top: 16px; padding-bottom: 32px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; border-top: var(--borde); }
+
+/* Página de registro de instituciones (app/registrar/page.tsx). */
+.registro { display: flex; flex-wrap: wrap; gap: 40px 64px; align-items: flex-start; }
+.registro-intro { flex: 1 1 320px; }
+.registro-titulo { margin: 0 0 16px; text-wrap: balance; }
+.registro-texto { margin: 0 0 32px; max-width: 440px; color: var(--color-neutral-800); }
+.registro-pasos { list-style: none; margin: 0; padding: 0; border-top: var(--borde); }
+.registro-paso { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 12px; padding: 16px 0; border-bottom: var(--borde); }
+.registro-paso-numero { font-weight: 700; font-size: 24px; color: var(--color-neutral-600); }
+.registro-paso-titulo { display: block; font-size: var(--text-body); margin-bottom: 2px; }
+.registro-formulario { flex: 2 1 520px; min-width: 0; }

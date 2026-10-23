@@ -9,7 +9,7 @@ import { SelectorTema } from './SelectorTema';
 
 type Icono = ComponentType<{ size?: number } & SVGProps<SVGSVGElement>>;
 
-// Solo lo que sirve para encontrar ayuda. "Registrar institución" vive en el pie y en la hoja "Más" del móvil.
+// Solo lo que sirve para encontrar ayuda. "Registrar institución" (si está activo) vive en el pie y en la hoja "Más".
 // Los íconos son los mismos de la barra inferior, para que escritorio y móvil se reconozcan igual.
 const NAV: { label: string; href: string; icono: Icono; active: (p: string) => boolean }[] = [
   { label: 'Cerca de ti', href: '/#cerca', icono: UbicacionIcon, active: (p) => p === '/' },
