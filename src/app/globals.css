@@ -391,6 +391,13 @@ a:hover {
   background: var(--color-neutral-200);
   color: var(--color-neutral-800);
 }
+/* Chip del tipo de lugar: el ícono acompaña al nombre, no lo reemplaza. */
+.chip-tipo {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.chip-tipo svg { flex: none; }
 .chip-red {
   background: var(--color-accent-100);
   color: var(--color-accent-800);
@@ -403,6 +410,10 @@ a:hover {
   background: var(--color-accent-100);
   color: var(--color-accent-800);
 }
+/* Con ícono de alerta a la izquierda, alineado con la primera línea del texto. */
+.notice-con-icono { display: flex; align-items: flex-start; gap: 10px; }
+.notice-con-icono > svg { flex: none; margin-top: 1px; }
+.notice-con-icono > div { min-width: 0; }
 
 /* Campos de formulario (16 px: iOS no hace zoom al enfocar) */
 .f-field {
@@ -490,6 +501,69 @@ select.f-input {
    y la navegación pasa a la barra inferior. */
 .site-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; font-size: var(--text-meta); }
 .site-nav a[aria-current='page'] { font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.site-nav-enlace { gap: 6px; }
+.site-nav-enlace svg { flex: none; }
+/* En tablet (720–1023 px) no cabe todo en una fila: sin íconos y con el 106 corto, para que el botón no baje. */
+@media (max-width: 1023px) {
+  .site-nav { gap: 0 12px; }
+  .site-nav-enlace svg { display: none; }
+  .call-long { display: none; }
+  .call-short { display: inline; }
+}
+
+/* Cabecera fija (components/Header.tsx). */
+.cabecera { position: sticky; top: 0; z-index: 1000; background: var(--color-bg); border-bottom: var(--borde); }
+.cabecera-fila { padding-top: 12px; padding-bottom: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-right: auto;
+  text-decoration: none;
+  color: var(--color-text);
+  font-weight: 700;
+  font-size: 19px;
+  letter-spacing: -0.01em;
+}
+.marca-cuadro { display: block; width: 18px; height: 18px; background: var(--color-accent); border-radius: var(--radius-sm); }
+/* Buscador compacto: solo en escritorio ancho, donde cabe sin empujar el 106. */
+.buscador-cabecera { display: none; }
+@media (min-width: 1200px) {
+  .buscador-cabecera {
+    display: flex;
+    align-items: stretch;
+    width: 260px;
+    border: 1px solid var(--color-neutral-300);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+  }
+  .buscador-cabecera:focus-within { border-color: var(--color-text); }
+}
+.buscador-cabecera-campo {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 4px 0 12px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: var(--text-meta);
+  color: var(--color-text);
+  caret-color: var(--color-text);
+}
+.buscador-cabecera-campo::placeholder { color: var(--color-neutral-700); }
+.buscador-cabecera-campo:focus-visible { outline: none; }
+.buscador-cabecera:has(.buscador-cabecera-campo:focus-visible) { outline: 2px solid var(--color-text); outline-offset: 2px; }
+.buscador-cabecera-boton {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+}
 .call-short { display: none; }
 .selector-tema { width: 44px; justify-content: center; padding: 0; }
 
@@ -685,8 +759,18 @@ select.f-input {
 .segmento[aria-pressed="true"],
 .segmento[aria-current="page"] { background: var(--color-text); color: var(--color-bg); font-weight: 700; }
 .segmento-cuenta { font-size: var(--text-label); opacity: 0.8; }
-/* Muestra del color de cada tipo de lugar, igual que su marcador en el mapa. */
-.segmento-color { width: 10px; height: 10px; flex: none; border-radius: 2px; box-shadow: 0 0 0 1px var(--color-bg); }
+/* Ícono de cada tipo de lugar sobre su color, igual que su marcador en el mapa. */
+.segmento-tipo {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border-radius: var(--radius-sm);
+  background: var(--tipo-bg);
+  color: var(--tipo-fg);
+  box-shadow: 0 0 0 1px var(--color-bg);
+}
 .segmento-inactivo { color: var(--color-neutral-500); cursor: default; }
 .segmento-inactivo:hover { background: transparent; color: var(--color-neutral-500); }
 
@@ -850,6 +934,8 @@ select.f-input {
 .cerca-ficha-fila[data-resaltado="true"] { background: var(--color-neutral-100); }
 .cerca-ficha-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .cerca-ficha-nombre { font-weight: 700; font-size: var(--text-body); overflow-wrap: anywhere; }
+.cerca-ficha-tipo { display: inline-flex; align-items: center; gap: 5px; }
+.cerca-ficha-tipo svg { flex: none; }
 .cerca-ficha-dist { font-weight: 700; font-size: var(--text-meta); white-space: nowrap; }
 
 /* Estados de carga de datos (components/EstadoCarga.tsx). */
@@ -869,3 +955,87 @@ select.f-input {
 .estado-vacio p,
 .estado-error p { margin: 0; }
 .estado-titulo { font-weight: 700; font-size: var(--text-body); }
+
+/* Acordeón de guías de primeros auxilios (components/Accordions.tsx). */
+.grilla-guias { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); align-items: start; }
+.guia-item { height: 100%; }
+.guia-boton {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 20px;
+  border: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.guia-boton[aria-expanded="true"] { background: var(--color-neutral-200); }
+.guia-encabezado { display: flex; flex-direction: column; gap: 6px; }
+.guia-titulo { font-weight: 700; font-size: 19px; }
+.guia-signo { font-weight: 700; font-size: 22px; line-height: 1; }
+/* Con aire arriba: pegados a la franja gris del encabezado abierto, los pasos se leían apretados. */
+.guia-pasos {
+  margin: 0;
+  padding: 20px 20px 20px 40px;
+  font-size: var(--text-body);
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.guia-enlace { min-height: 44px; margin: 0 20px 16px; padding: 8px 0; font-size: var(--text-meta); }
+
+/* Filtros del directorio (components/DirectoryFilters.tsx). */
+.filtros-directorio { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; padding: 16px; background: var(--color-surface); margin-bottom: 24px; }
+.filtro-buscar { flex: 2 1 260px; }
+.filtro-select { flex: 1 1 180px; }
+.filtro-campo { background: var(--color-bg); }
+.filtro-24h { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: var(--text-meta); cursor: pointer; }
+.filtro-limpiar { padding: 8px 14px; }
+/* Campo con ícono a la izquierda (la lupa del buscador). El ícono no recibe clics: tocarlo enfoca el campo. */
+.campo-con-icono { position: relative; display: flex; }
+.campo-con-icono > svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--color-neutral-700); pointer-events: none; }
+.campo-con-icono > input { flex: 1; min-width: 0; padding-left: 40px; }
+
+/* Pie de página (components/Footer.tsx). */
+.pie { border-top: var(--borde); }
+.pie-columnas { padding-top: clamp(32px, 5vw, 48px); padding-bottom: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 32px; }
+.pie-marca { display: flex; flex-direction: column; gap: 10px; }
+.pie-logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
+.pie-logo-cuadro { display: block; width: 16px; height: 16px; background: var(--color-accent); border-radius: var(--radius-sm); }
+.pie-descripcion { max-width: 240px; }
+.pie-columna { display: flex; flex-direction: column; font-size: var(--text-meta); }
+.pie-rotulo { font-size: var(--text-label); letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-neutral-700); margin-bottom: 4px; }
+.pie-final { padding-top: 16px; padding-bottom: 32px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; border-top: var(--borde); }
+.pie-final a { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Página de registro de instituciones (app/registrar/page.tsx). */
+.registro { display: flex; flex-wrap: wrap; gap: 40px 64px; align-items: flex-start; }
+.registro-intro { flex: 1 1 320px; }
+.registro-titulo { margin: 0 0 16px; text-wrap: balance; }
+.registro-texto { margin: 0 0 32px; max-width: 440px; color: var(--color-neutral-800); }
+.registro-pasos { list-style: none; margin: 0; padding: 0; border-top: var(--borde); }
+.registro-paso { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 12px; padding: 16px 0; border-bottom: var(--borde); }
+.registro-paso-numero { font-weight: 700; font-size: 24px; color: var(--color-neutral-600); }
+.registro-paso-titulo { display: block; font-size: var(--text-body); margin-bottom: 2px; }
+.registro-formulario { flex: 2 1 520px; min-width: 0; }
+
+/* Páginas legales (components/LegalPage.tsx). */
+.legal { padding-top: clamp(24px, 4vw, 40px); padding-bottom: clamp(40px, 6vw, 72px); }
+.legal-columnas { display: flex; flex-wrap: wrap; gap: 32px 64px; align-items: flex-start; }
+.legal-lateral { flex: 1 1 280px; }
+.legal-titulo { font-size: clamp(36px, 5vw, 60px); line-height: 1; letter-spacing: -0.03em; margin: 0 0 16px; }
+.legal-fecha { margin-bottom: 16px; }
+.legal-borrador { max-width: 340px; }
+.legal-otro { margin-top: 12px; font-weight: 700; font-size: var(--text-meta); }
+.legal-body { flex: 2 1 560px; min-width: 0; font-size: var(--text-body); line-height: 1.6; border-top: var(--borde); }
+.legal-body a { color: var(--color-text); text-decoration: underline; text-underline-offset: 3px; }
+.legal-h { font-size: 20px; margin: 24px 0 8px; letter-spacing: normal; line-height: 1.12; max-width: var(--measure); }
+.legal-p { margin: 0 0 12px; }
+.legal-p-ultimo { margin: 0; }
+/* Advertencia que abre el aviso legal: InSafe no es un servicio de emergencia. */
+.aviso-legal-destacado { margin: 24px 0 8px; padding: 16px 18px; border-radius: var(--radius-md); background: var(--color-text); color: var(--color-bg); font-weight: 700; font-size: 17px; line-height: 1.4; }

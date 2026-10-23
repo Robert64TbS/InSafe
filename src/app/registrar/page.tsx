@@ -1,11 +1,15 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { RegisterForm } from '@/components/RegisterForm';
 import { Section } from '@/components/Section';
+import { REGISTRO_ACTIVO } from '@/data/content';
 
 export const metadata: Metadata = {
   title: 'Registrar institución',
-  description: 'Si representas a una institución o conoces una que falta, envíanos sus datos. Publicar es gratuito.'
+  description: 'Si representas a una institución o conoces una que falta, envíanos sus datos. Publicar es gratuito.',
+  // Con el registro apagado la página solo dice que no está disponible: no tiene sentido que la indexen.
+  ...(REGISTRO_ACTIVO ? {} : { robots: { index: false } })
 };
 
 const STEPS = [
@@ -15,28 +19,41 @@ const STEPS = [
 ];
 
 export default function RegistrarPage() {
+  if (!REGISTRO_ACTIVO) {
+    return (
+      <Section>
+        <Breadcrumbs items={[{ label: 'Registrar institución' }]} />
+        <h1 className="h-page registro-titulo">El registro de instituciones aún no está disponible</h1>
+        <p className="prose registro-texto">
+          Por ahora no recibimos solicitudes. Si un lugar del directorio tiene un dato equivocado, avísanos desde su ficha con «Reportar un dato incorrecto».
+        </p>
+        <Link href="/directorio" className="b b-lg b-dark">
+          Ir al directorio
+        </Link>
+      </Section>
+    );
+  }
+
   return (
     <Section>
       <Breadcrumbs items={[{ label: 'Registrar institución' }]} />
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '40px 64px', alignItems: 'flex-start' }}>
-        <div className="sticky-md" style={{ flex: '1 1 320px' }}>
-          <h1 className="h-page" style={{ margin: '0 0 16px', textWrap: 'balance' }}>Registra una institución</h1>
-          <p className="prose" style={{ margin: '0 0 32px', maxWidth: 440, color: 'var(--color-neutral-800)' }}>
-            Si representas a una institución o conoces una que falta, envíanos sus datos. Publicar es gratuito.
-          </p>
-          <ol style={{ listStyle: 'none', margin: 0, padding: 0, borderTop: 'var(--borde)' }}>
+      <div className="registro">
+        <div className="sticky-md registro-intro">
+          <h1 className="h-page registro-titulo">Registra una institución</h1>
+          <p className="prose registro-texto">Si representas a una institución o conoces una que falta, envíanos sus datos. Publicar es gratuito.</p>
+          <ol className="registro-pasos">
             {STEPS.map(([n, title, text]) => (
-              <li key={n} style={{ display: 'grid', gridTemplateColumns: '48px minmax(0,1fr)', gap: 12, padding: '16px 0', borderBottom: 'var(--borde)' }}>
-                <span aria-hidden style={{ fontWeight: 700, fontSize: 24, color: 'var(--color-neutral-600)' }}>{n}</span>
+              <li key={n} className="registro-paso">
+                <span aria-hidden className="registro-paso-numero">{n}</span>
                 <span>
-                  <strong style={{ display: 'block', fontSize: 'var(--text-body)', marginBottom: 2 }}>{title}</strong>
+                  <strong className="registro-paso-titulo">{title}</strong>
                   <span className="muted meta">{text}</span>
                 </span>
               </li>
             ))}
           </ol>
         </div>
-        <div style={{ flex: '2 1 520px', minWidth: 0 }}>
+        <div className="registro-formulario">
           <RegisterForm />
         </div>
       </div>

@@ -239,6 +239,12 @@ export const PET_GUIDES: GuideRow[] = [
     ],
   ],
 ];
+/**
+ * Registro de instituciones (/registrar). Apagado por defecto: mientras no haya quién revise las solicitudes,
+ * no se muestran los enlaces ni el formulario, y la página dice que aún no está disponible.
+ */
+export const REGISTRO_ACTIVO = process.env.NEXT_PUBLIC_REGISTRO_INSTITUCIONES === "true";
+
 export const FAQS: [string, string][] = [
   [
     "¿Guardan mi ubicación?",
@@ -250,11 +256,13 @@ export const FAQS: [string, string][] = [
   ],
   [
     "¿De dónde salen los datos?",
-    "Por ahora son datos de ejemplo, solo para probar el sitio: no los uses para decidir adónde ir. La versión final se alimentará de registros públicos como RENIPRESS de SUSALUD, el MINSA, el Cuerpo General de Bomberos y la Policía Nacional, y de solicitudes verificadas de las propias instituciones. Cada ficha mostrará cuándo se verificó por última vez.",
+    "De registros públicos: establecimientos de salud de RENIPRESS (SUSALUD), comisarías del MININTER y compañías de bomberos del CGBVP, con ubicaciones y teléfonos de OpenStreetMap. Todavía no los verificamos uno por uno, así que pueden estar desactualizados: llama antes de ir.",
   ],
   [
     "¿Cómo agrego una institución que no aparece?",
-    "Desde la página Registrar institución. En esta versión de prueba el formulario todavía no envía datos; cuando el sitio esté en línea verificaremos la información y te avisaremos por correo al publicar la ficha.",
+    REGISTRO_ACTIVO
+      ? "Desde la página Registrar institución. En esta versión de prueba el formulario todavía no envía datos; cuando el sitio esté en línea verificaremos la información y te avisaremos por correo al publicar la ficha."
+      : "Por ahora no recibimos solicitudes de registro. Si un lugar tiene un dato equivocado, avísanos desde su ficha con «Reportar un dato incorrecto».",
   ],
   [
     "¿Funciona sin internet?",
@@ -294,7 +302,7 @@ export const AVISOS_DATOS: Record<"ejemplo" | "real", Record<LugarAviso, string>
   },
   real: {
     cerca: "Datos sin verificar: los lugares vienen de registros públicos y pueden estar desactualizados. Llama antes de ir. En una emergencia, llama al 106.",
-    directorio: "Datos sin verificar: vienen de registros públicos y pueden estar desactualizados. Por ahora solo hay establecimientos de salud.",
+    directorio: "Datos sin verificar: vienen de registros públicos y pueden estar desactualizados. Llama antes de ir.",
     mascotas: "Datos sin verificar: vienen de registros públicos y pueden estar desactualizados. Llama antes de ir.",
     ficha: "Dato sin verificar: viene de un registro público y puede estar desactualizado. Llama antes de ir. En una emergencia, llama al 106.",
   },

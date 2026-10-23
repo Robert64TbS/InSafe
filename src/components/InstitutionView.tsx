@@ -7,7 +7,7 @@ import type { Detail, NearbyItem } from '@/lib/detail';
 import { TYPE_COLOR } from '@/lib/typeColors';
 import type { LatLon } from '@/lib/types';
 import { AvisoDatos } from './AvisoDatos';
-import { PhoneIcon } from './Icons';
+import { IconoTipo, PhoneIcon } from './Icons';
 import { MapView, type MapMarker } from './MapView';
 
 interface Props {
@@ -36,7 +36,10 @@ export function InstitutionView({ det, nearby, user = null }: Props) {
         <AvisoDatos donde="ficha" origen={p.fuente === 'ejemplo' ? 'ejemplo' : 'real'} />
         <h1 style={{ fontSize: 'clamp(34px,4.6vw,56px)', lineHeight: 1.02, letterSpacing: '-0.03em', margin: '0 0 16px', textWrap: 'balance', overflowWrap: 'anywhere' }}>{p.name}</h1>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 24 }}>
-          <span className="chip">{det.typeLabel}</span>
+          <span className="chip chip-tipo">
+            <IconoTipo tipo={p.type} />
+            {det.typeLabel}
+          </span>
           {p.open24 && <span className="chip-red">Atiende 24 horas</span>}
         </div>
         {ambulancia && <p className="prose nota-ambulancias">{NOTA_AMBULANCIAS}</p>}
@@ -105,7 +108,10 @@ export function InstitutionView({ det, nearby, user = null }: Props) {
                       </span>
                       <span className="cerca-ficha-texto">
                         <span className="cerca-ficha-nombre">{n.name}</span>
-                        <span className="muted meta">{n.typeLabel}</span>
+                        <span className="muted meta cerca-ficha-tipo">
+                          <IconoTipo tipo={n.type} />
+                          {n.typeLabel}
+                        </span>
                       </span>
                       <span className="cerca-ficha-dist">{n.dist}</span>
                     </Link>

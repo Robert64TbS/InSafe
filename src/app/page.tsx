@@ -5,7 +5,7 @@ import { PetsTeaser } from '@/components/HomeNearbyBlocks';
 import { LocateAndGoButton } from '@/components/LocateAndGoButton';
 import { NearYou } from '@/components/NearYou';
 import { Section } from '@/components/Section';
-import { NUMBERS } from '@/data/content';
+import { NUMBERS, REGISTRO_ACTIVO } from '@/data/content';
 import { ALL_GUIDES } from '@/lib/guides';
 
 const STEPS = [
@@ -73,23 +73,25 @@ export default function HomePage() {
         <GuideAccordion guides={mainGuides} />
       </Section>
 
-      <Section id="faq" pad="section" innerStyle={{ display: 'flex', flexWrap: 'wrap', gap: '24px 48px' }}>
+      <Section id="faq" pad="section" last={!REGISTRO_ACTIVO} innerStyle={{ display: 'flex', flexWrap: 'wrap', gap: '24px 48px' }}>
         <h2 className="h-section" style={{ flex: '1 1 280px', margin: 0 }}>Preguntas frecuentes</h2>
         <Faq />
       </Section>
 
-      <Section pad="none" last className="banda-invertida">
-        <div className="split">
-          <h2 className="titulo-banda">¿Tu institución no aparece? Regístrala gratis.</h2>
-          <div className="banda-acciones">
-            <p>Hospitales, clínicas, postas, compañías de bomberos, comisarías y veterinarias de todo el Perú.</p>
-            <Link href="/registrar" className="b b-xl b-inverso">
-              <span>Enviar solicitud de registro</span>
-              <ArrowIcon />
-            </Link>
+      {REGISTRO_ACTIVO && (
+        <Section pad="none" last className="banda-invertida">
+          <div className="split">
+            <h2 className="titulo-banda">¿Tu institución no aparece? Regístrala gratis.</h2>
+            <div className="banda-acciones">
+              <p>Hospitales, clínicas, postas, compañías de bomberos, comisarías y veterinarias de todo el Perú.</p>
+              <Link href="/registrar" className="b b-xl b-inverso">
+                <span>Enviar solicitud de registro</span>
+                <ArrowIcon />
+              </Link>
+            </div>
           </div>
-        </div>
-      </Section>
+        </Section>
+      )}
     </>
   );
 }
