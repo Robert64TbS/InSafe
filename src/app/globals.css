@@ -1011,6 +1011,7 @@ select.f-input {
 .pie-columna { display: flex; flex-direction: column; font-size: var(--text-meta); }
 .pie-rotulo { font-size: var(--text-label); letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-neutral-700); margin-bottom: 4px; }
 .pie-final { padding-top: 16px; padding-bottom: 32px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; border-top: var(--borde); }
+.pie-final a { text-decoration: underline; text-underline-offset: 3px; }
 
 /* Página de registro de instituciones (app/registrar/page.tsx). */
 .registro { display: flex; flex-wrap: wrap; gap: 40px 64px; align-items: flex-start; }
@@ -1022,3 +1023,19 @@ select.f-input {
 .registro-paso-numero { font-weight: 700; font-size: 24px; color: var(--color-neutral-600); }
 .registro-paso-titulo { display: block; font-size: var(--text-body); margin-bottom: 2px; }
 .registro-formulario { flex: 2 1 520px; min-width: 0; }
+
+/* Páginas legales (components/LegalPage.tsx). */
+.legal { padding-top: clamp(24px, 4vw, 40px); padding-bottom: clamp(40px, 6vw, 72px); }
+.legal-columnas { display: flex; flex-wrap: wrap; gap: 32px 64px; align-items: flex-start; }
+.legal-lateral { flex: 1 1 280px; }
+.legal-titulo { font-size: clamp(36px, 5vw, 60px); line-height: 1; letter-spacing: -0.03em; margin: 0 0 16px; }
+.legal-fecha { margin-bottom: 16px; }
+.legal-borrador { max-width: 340px; }
+.legal-otro { margin-top: 12px; font-weight: 700; font-size: var(--text-meta); }
+.legal-body { flex: 2 1 560px; min-width: 0; font-size: var(--text-body); line-height: 1.6; border-top: var(--borde); }
+.legal-body a { color: var(--color-text); text-decoration: underline; text-underline-offset: 3px; }
+.legal-h { font-size: 20px; margin: 24px 0 8px; letter-spacing: normal; line-height: 1.12; max-width: var(--measure); }
+.legal-p { margin: 0 0 12px; }
+.legal-p-ultimo { margin: 0; }
+/* Advertencia que abre el aviso legal: InSafe no es un servicio de emergencia. */
+.aviso-legal-destacado { margin: 24px 0 8px; padding: 16px 18px; border-radius: var(--radius-md); background: var(--color-text); color: var(--color-bg); font-weight: 700; font-size: 17px; line-height: 1.4; }

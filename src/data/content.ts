@@ -256,7 +256,7 @@ export const FAQS: [string, string][] = [
   ],
   [
     "¿De dónde salen los datos?",
-    "Por ahora son datos de ejemplo, solo para probar el sitio: no los uses para decidir adónde ir. La versión final se alimentará de registros públicos como RENIPRESS de SUSALUD, el MINSA, el Cuerpo General de Bomberos y la Policía Nacional, y de solicitudes verificadas de las propias instituciones. Cada ficha mostrará cuándo se verificó por última vez.",
+    "De registros públicos: establecimientos de salud de RENIPRESS (SUSALUD), comisarías del MININTER y compañías de bomberos del CGBVP, con ubicaciones y teléfonos de OpenStreetMap. Todavía no los verificamos uno por uno, así que pueden estar desactualizados: llama antes de ir.",
   ],
   [
     "¿Cómo agrego una institución que no aparece?",

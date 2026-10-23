@@ -31,7 +31,12 @@ export function Footer() {
         </div>
       </div>
       <div className="container muted meta pie-final">
-        <span>InSafe · Versión de prueba</span>
+        <span>
+          InSafe · Versión de prueba · Un proyecto de{' '}
+          <a href="https://inscode.pe" target="_blank" rel="noopener noreferrer" className="link-ink">
+            InsCode<span className="sr-only"> (se abre en otra pestaña)</span>
+          </a>
+        </span>
         {/* OSM (ODbL) y el MININTER piden citar la fuente donde se usan sus datos. */}
         <span>Comisarías: MININTER – PNP, PP 0030 · Mapa, bomberos y teléfonos de comisarías © colaboradores de OpenStreetMap (ODbL) · © CARTO</span>
       </div>
