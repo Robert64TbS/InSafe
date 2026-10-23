@@ -410,6 +410,10 @@ a:hover {
   background: var(--color-accent-100);
   color: var(--color-accent-800);
 }
+/* Con ícono de alerta a la izquierda, alineado con la primera línea del texto. */
+.notice-con-icono { display: flex; align-items: flex-start; gap: 10px; }
+.notice-con-icono > svg { flex: none; margin-top: 1px; }
+.notice-con-icono > div { min-width: 0; }
 
 /* Campos de formulario (16 px: iOS no hace zoom al enfocar) */
 .f-field {

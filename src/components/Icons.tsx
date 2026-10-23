@@ -251,3 +251,13 @@ export function IconoTipo({ tipo, size = 14, ...p }: { tipo: PlaceType; size?: n
     </svg>
   );
 }
+
+/** Triángulo de alerta de Lucide, para los avisos críticos (components/Notice.tsx). */
+export function AlertaIcon({ size = 18, ...p }: { size?: number } & SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} width={size} height={size} strokeWidth={2} {...p}>
+      <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
+      <path d="M12 9v4M12 17h.01" />
+    </svg>
+  );
+}
