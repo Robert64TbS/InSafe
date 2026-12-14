@@ -1,0 +1,4 @@
+{
+  "$comentario": "Correcciones manuales que se aplican encima de los datos importados en cada build (ver src/lib/correcciones.ts). Cada una lleva id, motivo y solo los campos que cambian: type, name, open24, phone, address u ocultar. Ejemplo: { \"id\": \"lima-00006207\", \"motivo\": \"Confirmado por teléfono el 14/12/2026\", \"open24\": true }",
+  "correcciones": []
+}

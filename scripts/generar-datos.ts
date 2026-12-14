@@ -6,8 +6,13 @@
  *   pnp        comisarías básicas y de Familia del MININTER con teléfonos de OpenStreetMap; ídem
  * Ejemplo: DATOS_FUENTE=renipress,cgbvp,pnp
  *
+ * Después aplica las correcciones manuales de datos-fuentes/correcciones.json.
+ *
  * Corre solo antes de `npm run dev` y `npm run build`. El formato lo fija publicar().
  */
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { aplicarCorrecciones, type Correccion } from '../src/lib/correcciones';
 import { generarDirectorioEjemplo } from '../src/lib/directorioEjemplo';
 import type { Place } from '../src/lib/types';
 import { cargarBomberos } from './fuentes/cgbvp';
@@ -28,6 +33,23 @@ const FUENTES: Record<string, () => Place[] | Promise<Place[]>> = {
   pnp: cargarComisarias
 };
 
+const ARCHIVO_CORRECCIONES = join(process.cwd(), 'datos-fuentes', 'correcciones.json');
+
+/** Aplica datos-fuentes/correcciones.json (ver src/lib/correcciones.ts). Avisa de las que no encuentran su lugar. */
+function corregir(lugares: Place[]): Place[] {
+  if (!existsSync(ARCHIVO_CORRECCIONES)) return lugares;
+  const { correcciones } = JSON.parse(readFileSync(ARCHIVO_CORRECCIONES, 'utf8')) as { correcciones: Correccion[] };
+  const sinMotivo = correcciones.filter((c) => !c.motivo?.trim());
+  if (sinMotivo.length) throw new Error(`correcciones.json: falta el motivo en ${sinMotivo.map((c) => c.id).join(', ')}.`);
+  const r = aplicarCorrecciones(lugares, correcciones);
+  console.log(`Correcciones: ${correcciones.length - r.sinLugar.length} aplicadas, ${lugares.length - r.lugares.length} lugares ocultos.`);
+  // Con datos de ejemplo los ids reales no existen: el aviso solo sirve con fuentes reales.
+  if (r.sinLugar.length && lugares.some((p) => p.fuente !== 'ejemplo')) {
+    console.log(`  sin lugar (revisa el id): ${r.sinLugar.map((c) => c.id).join(', ')}`);
+  }
+  return r.lugares;
+}
+
 async function main() {
   const fuentes = [...new Set((process.env.DATOS_FUENTE || 'ejemplo').split(',').map((f) => f.trim()).filter(Boolean))];
   const desconocidas = fuentes.filter((f) => !FUENTES[f]);
@@ -37,7 +59,7 @@ async function main() {
   const lugares: Place[] = [];
   for (const f of fuentes) lugares.push(...(await FUENTES[f]()));
 
-  const indice = publicar(lugares);
+  const indice = publicar(corregir(lugares));
   const total = indice.departamentos.reduce((s, d) => s + d.total, 0);
   console.log(`Datos (${fuentes.join(' + ')}): ${total} lugares, ${indice.departamentos.length} departamentos, ${indice.celdas.length} celdas → public/datos`);
 }

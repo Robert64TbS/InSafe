@@ -51,6 +51,8 @@ export interface IndiceDatos {
   celdas: string[];
   /** Fuentes de los lugares publicados. Falta en índices anteriores: se tratan como de ejemplo. */
   fuentes?: FuenteDato[];
+  /** Lugares publicados de cada tipo. Un tipo sin lugares no aparece. Falta en índices anteriores. */
+  tipos?: Partial<Record<PlaceType, number>>;
 }
 
 /** Contenido de public/datos/departamentos/<slug>.json y public/datos/celdas/<clave>.json. */
