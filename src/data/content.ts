@@ -245,6 +245,15 @@ export const PET_GUIDES: GuideRow[] = [
  */
 export const REGISTRO_ACTIVO = process.env.NEXT_PUBLIC_REGISTRO_INSTITUCIONES === "true";
 
+/**
+ * Reportar un dato incorrecto (/reportar). Apagado por defecto: mientras el formulario no envíe a ningún
+ * lado, ofrecerlo haría creer que el aviso nos llega. Se oculta el enlace de la ficha y la página lo dice.
+ */
+export const REPORTES_ACTIVO = process.env.NEXT_PUBLIC_REPORTE_DATOS === "true";
+
+/** Frase que lleva a corregir un dato desde la ficha; vacía si los reportes están apagados. */
+export const INVITACION_REPORTE = REPORTES_ACTIVO ? "Si un lugar tiene un dato equivocado, avísanos desde su ficha con «Reportar un dato incorrecto»." : "";
+
 export const FAQS: [string, string][] = [
   [
     "¿Guardan mi ubicación?",
@@ -262,7 +271,7 @@ export const FAQS: [string, string][] = [
     "¿Cómo agrego una institución que no aparece?",
     REGISTRO_ACTIVO
       ? "Desde la página Registrar institución. En esta versión de prueba el formulario todavía no envía datos; cuando el sitio esté en línea verificaremos la información y te avisaremos por correo al publicar la ficha."
-      : "Por ahora no recibimos solicitudes de registro. Si un lugar tiene un dato equivocado, avísanos desde su ficha con «Reportar un dato incorrecto».",
+      : `Por ahora no recibimos solicitudes de registro. ${INVITACION_REPORTE}`.trim(),
   ],
   [
     "¿Funciona sin internet?",

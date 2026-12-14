@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { RegisterForm } from '@/components/RegisterForm';
 import { Section } from '@/components/Section';
-import { REGISTRO_ACTIVO } from '@/data/content';
+import { INVITACION_REPORTE, REGISTRO_ACTIVO } from '@/data/content';
 
 export const metadata: Metadata = {
   title: 'Registrar institución',
@@ -25,7 +25,7 @@ export default function RegistrarPage() {
         <Breadcrumbs items={[{ label: 'Registrar institución' }]} />
         <h1 className="h-page registro-titulo">El registro de instituciones aún no está disponible</h1>
         <p className="prose registro-texto">
-          Por ahora no recibimos solicitudes. Si un lugar del directorio tiene un dato equivocado, avísanos desde su ficha con «Reportar un dato incorrecto».
+          {`Por ahora no recibimos solicitudes. ${INVITACION_REPORTE}`.trim()}
         </p>
         <Link href="/directorio" className="b b-lg b-dark">
           Ir al directorio

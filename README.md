@@ -42,6 +42,7 @@ Las `NEXT_PUBLIC_*` las **incrusta Next en el bundle del navegador al compilar**
 | `NEXT_PUBLIC_TILE_ATTRIBUTION` | Texto de atribución en la esquina del mapa | `© OpenStreetMap © CARTO` |
 | `NEXT_PUBLIC_AVISO_DATOS` | Muestra el aviso "datos sin verificar" con datos reales. Con datos de ejemplo el aviso sale siempre. Ponla en `false` solo con datos revisados | `true` |
 | `NEXT_PUBLIC_REGISTRO_INSTITUCIONES` | Activa el registro de instituciones: el formulario de `/registrar` y sus enlaces en el inicio, el pie y el menú «Más». En `false`, la página solo dice que aún no está disponible | `false` |
+| `NEXT_PUBLIC_REPORTE_DATOS` | Activa «Reportar un dato incorrecto»: el enlace de cada ficha, el formulario de `/reportar` y las menciones en la FAQ y en la política de privacidad. En `false`, la página solo dice que aún no está disponible. Déjala así mientras el envío sea simulado | `false` |
 | `NEXT_PUBLIC_MEDIA_PLACEHOLDERS` | Muestra los recuadros "video / ilustración en preparación" en las guías | `false` |
 
 ## Rutas
@@ -53,7 +54,7 @@ Todas las páginas son archivos estáticos. Las que dependen de la URL o de la u
 | `/` | Inicio: números de emergencia, *Cerca de ti* (mapa), mascotas, guías y FAQ (`/#cerca`, `/#auxilios`, `/#faq`) |
 | `/directorio?q=&depto=&tipo=&h24=1&pagina=` | Directorio nacional. Los filtros viven en la URL y se aplican en el navegador |
 | `/institucion?id=<departamento>-<código>` | Ficha de una institución |
-| `/reportar?id=…` | Reportar un dato incorrecto de una ficha (envío simulado) |
+| `/reportar?id=…` | Reportar un dato incorrecto de una ficha (envío simulado). Solo con `NEXT_PUBLIC_REPORTE_DATOS=true`; si no, avisa que aún no está disponible |
 | `/mascotas` | Veterinarias cercanas con mapa y guías para mascotas |
 | `/primeros-auxilios`, `/primeros-auxilios/[slug]` | Listado y guía paso a paso (qué hacer, cuándo llamar, qué evitar) |
 | `/registrar` | Formulario de alta / sugerencia de institución (envío simulado). Solo con `NEXT_PUBLIC_REGISTRO_INSTITUCIONES=true`; si no, avisa que aún no está disponible |

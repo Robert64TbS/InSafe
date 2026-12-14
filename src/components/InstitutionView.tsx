@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useMemo, useState, type CSSProperties } from 'react';
-import { NOTA_AMBULANCIAS } from '@/data/content';
+import { NOTA_AMBULANCIAS, REPORTES_ACTIVO } from '@/data/content';
 import type { Detail, NearbyItem } from '@/lib/detail';
 import { wazeUrl } from '@/lib/format';
 import { TYPE_COLOR } from '@/lib/typeColors';
@@ -100,11 +100,13 @@ export function InstitutionView({ det, nearby, user = null }: Props) {
         <p className="muted meta prose ficha-nota">
           Información referencial. Si no es una emergencia, llama antes de ir para confirmar horarios y servicios.
         </p>
-        <p className="meta ficha-reportar">
-          <Link href={`/reportar?id=${encodeURIComponent(p.id)}`} className="tap-coarse">
-            Reportar un dato incorrecto
-          </Link>
-        </p>
+        {REPORTES_ACTIVO && (
+          <p className="meta ficha-reportar">
+            <Link href={`/reportar?id=${encodeURIComponent(p.id)}`} className="tap-coarse">
+              Reportar un dato incorrecto
+            </Link>
+          </p>
+        )}
       </div>
       <div>
         <MapView

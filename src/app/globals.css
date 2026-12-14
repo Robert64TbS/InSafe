@@ -1323,6 +1323,10 @@ select.f-input {
 .registro-intro { flex: 1 1 320px; }
 .registro-titulo { margin: 0 0 16px; text-wrap: balance; }
 .registro-texto { margin: 0 0 32px; max-width: 440px; color: var(--color-neutral-800); }
+/* Página de /reportar. */
+.reporte { max-width: 640px; }
+.reporte-titulo { margin: 0 0 12px; }
+.reporte-texto { margin: 0 0 28px; }
 .registro-pasos { list-style: none; margin: 0; padding: 0; border-top: var(--borde); }
 .registro-paso { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 12px; padding: 16px 0; border-bottom: var(--borde); }
 .registro-paso-numero { font-weight: 700; font-size: 24px; color: var(--color-neutral-600); }
