@@ -1,0 +1,40 @@
+# Actualiza los datos del sitio una vez al mes.
+#
+# El sitio es estático: los lugares se descargan y publican durante el build (`prebuild` → `npm run datos`).
+# Este workflow no construye nada: solo le pide a Vercel un deploy nuevo de `main` mediante un Deploy Hook,
+# y el build de Vercel vuelve a descargar las fuentes que no se guardan en el repositorio (RENIPRESS, bomberos, veterinarias).
+#
+# Si una fuente falla, el build de Vercel falla y sigue publicada la versión anterior: el sitio nunca queda sin datos.
+# Las comisarías no se actualizan así (el MININTER no responde fuera del Perú): ver el README.
+#
+# Requiere el secreto VERCEL_DEPLOY_HOOK con la URL del Deploy Hook (Vercel → Settings → Git → Deploy Hooks).
+
+name: Actualizar datos
+
+on:
+  schedule:
+    # Día 5 de cada mes a las 11:00 UTC (6:00 a. m. en Lima). SUSALUD publica el CSV de RENIPRESS a inicios de mes.
+    - cron: '0 11 5 * *'
+  # Botón "Run workflow" en la pestaña Actions, para actualizar cuando haga falta.
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  redeploy:
+    name: Pedir un deploy nuevo a Vercel
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Llamar al Deploy Hook
+        env:
+          DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$DEPLOY_HOOK" ]; then
+            echo "::error::Falta el secreto VERCEL_DEPLOY_HOOK (Settings → Secrets and variables → Actions)."
+            exit 1
+          fi
+          # La URL va por variable de entorno, no en el comando, para que no aparezca en el registro.
+          curl --fail --silent --show-error --retry 3 --retry-delay 10 -X POST "$DEPLOY_HOOK"
+          echo
+          echo "Deploy pedido. El avance se ve en el panel de Vercel."

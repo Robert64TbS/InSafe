@@ -156,6 +156,18 @@ Los problemas encontrados en los datos publicados se anotan en [`docs/problemas-
 - La ficha solo muestra datos que trae la fuente: ya no hay seguros ni servicios fijos por tipo.
 - En *Cerca de ti*, el mapa muestra los mismos lugares que la lista: 5, o hasta 30 al expandirla. Para ver más, se va al directorio.
 
+### Actualización mensual de los datos
+
+Los datos solo cambian con un deploy nuevo, porque se descargan durante el build. [`.github/workflows/actualizar-datos.yml`](.github/workflows/actualizar-datos.yml) lo pide a Vercel el **día 5 de cada mes** (SUSALUD publica RENIPRESS a inicios de mes), y también se puede lanzar a mano desde la pestaña *Actions* → *Actualizar datos* → *Run workflow*.
+
+- Configuración, una sola vez:
+  1. En Vercel: *Settings → Git → Deploy Hooks*, crea un hook para la rama `main`.
+  2. En GitHub: *Settings → Secrets and variables → Actions*, guarda su URL como secreto `VERCEL_DEPLOY_HOOK`. La URL permite lanzar deploys: no la pongas en el código ni en `.env`.
+- Se actualizan las fuentes que el build descarga solo: RENIPRESS, bomberos y veterinarias. Si una fuente falla, el build falla y sigue publicada la versión anterior.
+- **No se actualizan solas:**
+  - las comisarías: corre `npm run datos:comisarias` desde el Perú y sube el archivo. Cada 3 a 6 meses basta;
+  - el registro de InSafe, que se edita a mano.
+
 ### Ubicación (`components/LocationProvider.tsx`)
 
 Contexto global montado en el layout, así que la posición se conserva al navegar entre páginas.
