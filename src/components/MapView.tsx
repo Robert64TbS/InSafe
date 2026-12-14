@@ -7,7 +7,7 @@ import 'leaflet/dist/leaflet.css';
 import Link from 'next/link';
 import { agruparEnPantalla, anchoMarcador, textoGrupo } from '@/lib/agrupar';
 import type { Rectangulo } from '@/lib/celdas';
-import { routeUrl, telOf } from '@/lib/format';
+import { telOf, urlEnMapa } from '@/lib/format';
 import { hrefFicha } from '@/lib/ids';
 import { TRAZOS_TIPO } from '@/lib/trazosTipo';
 import type { LatLon, PlaceType } from '@/lib/types';
@@ -27,7 +27,7 @@ export interface MapMarker {
   detalle?: string;
   /** Vacío o ausente si no hay teléfono registrado. */
   telefono?: string;
-  /** Mostrar "Cómo llegar" en la tarjeta (no para ambulancias). */
+  /** Mostrar "Ver en el mapa" (Google Maps) en la tarjeta (no para ambulancias). */
   ruta?: boolean;
 }
 
@@ -219,7 +219,7 @@ export function MapView({ markers, puntos = SIN_PUNTOS, user, fitKey, onSelect, 
   const [avisoDosDedos, setAvisoDosDedos] = useState(false);
   const [zonaMovida, setZonaMovida] = useState<'no' | 'buscar' | 'acercar'>('no');
   const [zoom, setZoom] = useState<number | null>(null);
-  // Marcador tocado en el mapa: su tarjeta (llamar, cómo llegar) se ve mientras siga resaltado.
+  // Marcador tocado en el mapa: su tarjeta (llamar, ver en Google Maps) se ve mientras siga resaltado.
   const [tarjeta, setTarjeta] = useState<string | null>(null);
   // Grupo de marcadores en el mismo sitio: la tarjeta lista sus lugares para elegir uno.
   const [grupo, setGrupo] = useState<string[] | null>(null);
@@ -572,8 +572,8 @@ export function MapView({ markers, puntos = SIN_PUNTOS, user, fitKey, onSelect, 
                 <span className="muted meta">Sin teléfono registrado</span>
               )}
               {tarjetaMk.ruta && (
-                <a href={routeUrl(tarjetaMk)} target="_blank" rel="noopener noreferrer" className="b b-sm b-line">
-                  Cómo llegar<span className="sr-only">{` a ${tarjetaMk.name} (se abre en otra pestaña)`}</span>
+                <a href={urlEnMapa(tarjetaMk)} target="_blank" rel="noopener noreferrer" className="b b-sm b-line">
+                  Ver en el mapa<span className="sr-only">{` ${tarjetaMk.name} en Google Maps (se abre en otra pestaña)`}</span>
                 </a>
               )}
               {tarjetaMk.id && (

@@ -32,7 +32,7 @@ export function LeyendaMapa({ tipos, hayPuntos }: { tipos: PlaceType[]; hayPunto
           </li>
         )}
       </ul>
-      <p className="muted">Toca un número o un círculo para ver cómo llamar o llegar.</p>
+      <p className="muted">Toca un número o un círculo para llamar o ver el lugar en Google Maps.</p>
     </div>
   );
 }

@@ -25,8 +25,13 @@ export const miles = (n: number): string => {
   return s.replace(/^-/, '').length < 5 ? s : s.replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f');
 };
 
-export const routeUrl = (p: LatLon): string =>
-  `https://www.google.com/maps/dir/?api=1&destination=${p.lat.toFixed(5)},${p.lon.toFixed(5)}`;
+/**
+ * Abre Google Maps con el lugar marcado, no con la ruta: quien está apurado ve primero dónde queda, y el botón
+ * "Indicaciones" de Google está a un toque. Por coordenadas y no por nombre, para que no muestre otro local
+ * con un nombre parecido. Solo viajan las coordenadas del lugar, nunca las de la persona.
+ */
+export const urlEnMapa = (p: LatLon): string =>
+  `https://www.google.com/maps/search/?api=1&query=${p.lat.toFixed(5)},${p.lon.toFixed(5)}`;
 
 /** Abre la ruta en Waze (muy usado en Lima para manejar). */
 export const wazeUrl = (p: LatLon): string => `https://waze.com/ul?ll=${p.lat.toFixed(5)},${p.lon.toFixed(5)}&navigate=yes`;

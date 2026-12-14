@@ -8,7 +8,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'InSafe: emergencias cerca de ti',
     short_name: 'InSafe',
-    description: 'Hospitales, clínicas, postas, bomberos, comisarías y veterinarias cerca de ti en el Perú, con teléfono y cómo llegar.',
+    description: 'Hospitales, clínicas, postas, bomberos, comisarías y veterinarias cerca de ti en el Perú, con teléfono y ubicación en el mapa.',
     lang: 'es-PE',
     start_url: '/',
     scope: '/',

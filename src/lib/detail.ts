@@ -1,5 +1,5 @@
 import { FUENTES_DATOS, TYPES } from '@/data/content';
-import { fmt, hav, routeUrl, telOf } from './format';
+import { fmt, hav, telOf, urlEnMapa } from './format';
 import { hrefFicha } from './ids';
 import type { Place, PlaceType } from './types';
 
@@ -8,7 +8,8 @@ export interface Detail {
   typeLabel: string;
   /** Enlace tel: del lugar, o "" si la fuente no trae un teléfono usable. */
   tel: string;
-  route: string;
+  /** Google Maps con el lugar marcado. */
+  enMapa: string;
   /**
    * Número nacional que se ofrece si el lugar no tiene teléfono: el que atiende ese tipo de emergencia.
    * null para las veterinarias: no hay un número nacional para mascotas.
@@ -56,7 +57,7 @@ export function buildDetail(p: Place): Detail {
     place: p,
     typeLabel: TYPES[p.type],
     tel: p.phone ? telOf(p.phone) : '',
-    route: routeUrl(p),
+    enMapa: urlEnMapa(p),
     alternativa: numeroAlternativo(p.type),
     rows: [
       // Las comisarías del MININTER no traen dirección.
