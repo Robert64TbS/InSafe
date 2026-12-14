@@ -4,7 +4,8 @@
  *   renipress  establecimientos de salud reales de SUSALUD; si no hay CSV local, lo descarga
  *   cgbvp      compañías de bomberos del CGBVP con coordenadas de OpenStreetMap; si no hay descarga, la hace
  *   pnp        comisarías básicas y de Familia del MININTER con teléfonos de OpenStreetMap; ídem
- * Ejemplo: DATOS_FUENTE=renipress,cgbvp,pnp
+ *   veterinarias  veterinarias de OpenStreetMap; ídem
+ * Ejemplo: DATOS_FUENTE=renipress,cgbvp,pnp,veterinarias
  *
  * Después aplica las correcciones manuales de datos-fuentes/correcciones.json.
  *
@@ -18,6 +19,7 @@ import type { Place } from '../src/lib/types';
 import { cargarBomberos } from './fuentes/cgbvp';
 import { cargarComisarias } from './fuentes/pnp';
 import { cargarRenipress } from './fuentes/renipress';
+import { cargarVeterinarias } from './fuentes/veterinarias';
 import { publicar } from './publicar';
 
 try {
@@ -30,7 +32,8 @@ const FUENTES: Record<string, () => Place[] | Promise<Place[]>> = {
   ejemplo: generarDirectorioEjemplo,
   renipress: cargarRenipress,
   cgbvp: cargarBomberos,
-  pnp: cargarComisarias
+  pnp: cargarComisarias,
+  veterinarias: cargarVeterinarias
 };
 
 const ARCHIVO_CORRECCIONES = join(process.cwd(), 'datos-fuentes', 'correcciones.json');

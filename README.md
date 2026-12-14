@@ -18,6 +18,7 @@ npm run preview        # sirve out/ en http://localhost:4173, como lo haría el 
 npm run datos:descargar  # baja el CSV más reciente de RENIPRESS a datos-crudos/ (para DATOS_FUENTE=renipress)
 npm run datos:bomberos   # baja las compañías del CGBVP y las estaciones de OSM a datos-crudos/ (para cgbvp)
 npm run datos:comisarias # baja las comisarías del MININTER (solo desde el Perú) a datos-fuentes/pnp/; sube ese archivo
+npm run datos:veterinarias # baja las veterinarias de OpenStreetMap a datos-crudos/veterinarias/
 npm run datos          # vuelve a generar public/datos/ desde la fuente elegida
 ```
 
@@ -35,7 +36,7 @@ Las `NEXT_PUBLIC_*` las **incrusta Next en el bundle del navegador al compilar**
 
 | Variable | Uso | Por defecto |
 | --- | --- | --- |
-| `DATOS_FUENTE` | Qué lugares publica `npm run datos`: `ejemplo`, `renipress`, `cgbvp` o `pnp`, o varias separadas por comas (`renipress,cgbvp,pnp`). Solo la leen los scripts, no llega al navegador | `ejemplo` |
+| `DATOS_FUENTE` | Qué lugares publica `npm run datos`: `ejemplo`, `renipress`, `cgbvp`, `pnp` o `veterinarias`, o varias separadas por comas (`renipress,cgbvp,pnp,veterinarias`). Solo la leen los scripts, no llega al navegador | `ejemplo` |
 | `NEXT_PUBLIC_TILE_URL` | Plantilla de teselas del mapa (`{z}/{x}/{y}`, opcional `{s}` y `{r}`) | CARTO `voyager` |
 | `NEXT_PUBLIC_TILE_ATTRIBUTION` | Texto de atribución en la esquina del mapa | `© OpenStreetMap © CARTO` |
 | `NEXT_PUBLIC_AVISO_DATOS` | Muestra el aviso "datos sin verificar" con datos reales. Con datos de ejemplo el aviso sale siempre. Ponla en `false` solo con datos revisados | `true` |
@@ -80,7 +81,8 @@ No hay servidor ni base de datos que consultar: los lugares se publican como arc
 public/datos/
 ├─ indice.json                    departamentos (con totales), celdas que existen, fecha de generación
 ├─ departamentos/<slug>.json      lugares de un departamento → directorio y fichas
-└─ celdas/<fila>_<columna>.json   lugares de una celda de 0,25° (~28 km) → "Cerca de ti"
+├─ celdas/<fila>_<columna>.json   lugares de una celda de 0,25° (~28 km) → "Cerca de ti"
+└─ distritos.json                 punto central de cada ciudad o distrito → elegir zona sin GPS
 ```
 
 - **"Cerca de ti":** el navegador pide solo las celdas que tocan un radio de 25 km alrededor de la persona (`lib/celdas.ts`). Luego ordena por distancia en el propio teléfono (`lib/cercania.ts`). **La ubicación nunca se envía a ningún servidor.**
@@ -125,6 +127,15 @@ public/datos/
   2. Departamento, distrito y coordenadas vienen de la capa. El nombre pasa de "CPNP 21 DE ABRIL" a "Comisaría PNP 21 de Abril". El id es `<departamento>-c<código de comisaría>` (básicas) o `<departamento>-f<código de unidad>` (Familia).
   3. La capa no trae dirección ni teléfono. El teléfono sale de una estación de policía de OSM a menos de 50 m (sin serenazgo, policía municipal ni de turismo); hoy son 83 de 1377. La ficha sin teléfono ofrece el **105**.
   4. Deja en `datos-crudos/revision/pnp-<fecha>.csv` las descartadas y las que no tienen teléfono.
+
+- **`veterinarias`**: veterinarias de OpenStreetMap ([scripts/fuentes/veterinarias.ts](scripts/fuentes/veterinarias.ts), [lib/veterinariasOsm.ts](src/lib/veterinariasOsm.ts)).
+  1. `npm run datos:veterinarias` descarga a `datos-crudos/veterinarias/veterinarias-<fecha>.json` los `amenity=veterinary` del Perú desde Overpass (OSM, ODbL), agrupados por departamento (`ISO3166-2`, PE-LMA cuenta como Lima). Si no hay descarga, `npm run datos` la hace sola.
+  2. Se publican las que tienen nombre, coordenadas y departamento. `open24` solo con `opening_hours=24/7`. El id es `<departamento>-osm<n|w|r><id de OSM>`.
+  3. OSM no tiene todas las veterinarias: mientras el índice no traiga ninguna (`tipos.veterinaria`), la sección Mascotas no promete veterinarias y ofrece buscarlas en Google Maps.
+
+**Correcciones manuales.** Después de juntar las fuentes, `npm run datos` aplica [`datos-fuentes/correcciones.json`](datos-fuentes/correcciones.json) (`lib/correcciones.ts`): por id de lugar se puede ocultar un lugar o cambiar su tipo, nombre, `open24`, teléfono o dirección, siempre con un `motivo`. El script avisa de los ids que ya no existen. Úsalo para lo que la fuente tiene mal y no se arregla con una regla general (por ejemplo, un hospital que sí atiende 24 h o un teléfono que ya no contesta).
+
+**Distritos.** `publicar()` también escribe `public/datos/distritos.json`: el punto central (mediana) de los lugares de cada ciudad o distrito, sin los de ubicación aproximada (`lib/distritos.ts`). Sirve para elegir la zona a mano cuando no hay permiso de ubicación y para decir el distrito más cercano sin mandar la ubicación a ningún servidor. El índice trae además `tipos`, la cantidad de lugares de cada tipo.
 
 Cuando un lugar no tiene teléfono, la ficha ofrece el número nacional de su tipo (`numeroAlternativo` en `lib/detail.ts`): 105 para comisarías, 116 para bomberos y 106 para lo demás.
 

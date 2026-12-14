@@ -32,16 +32,23 @@ const OVERPASS = 'https://overpass-api.de/api/interpreter';
 // Overpass pide identificarse y rechaza (406) un User-Agent que imita a un navegador.
 const USER_AGENT_OVERPASS = 'InSafe/0.1 (directorio de emergencias del Peru)';
 
-/** Elementos de OSM del Perú con `amenity=<valor>` (nodos con lat/lon; vías y relaciones con `center`). */
-export async function consultarOverpass<T>(amenity: string): Promise<T[]> {
-  const consulta = `[out:json][timeout:120];area["ISO3166-1"="PE"][admin_level=2]->.pe;nwr["amenity"="${amenity}"](area.pe);out tags center;`;
+/** Resultado de una consulta de Overpass escrita a mano (ver la de veterinarias en src/lib/veterinariasOsm.ts). */
+export async function consultarOverpassQL<T>(consulta: string): Promise<T[]> {
   const res = await pedirJson<{ elements: T[] }>(OVERPASS, {
     method: 'POST',
     headers: { 'User-Agent': USER_AGENT_OVERPASS, 'Content-Type': 'application/x-www-form-urlencoded' },
     body: `data=${encodeURIComponent(consulta)}`
   });
-  if (!Array.isArray(res.elements) || res.elements.length === 0) throw new Error(`Overpass no devolvió ningún amenity=${amenity}.`);
+  if (!Array.isArray(res.elements)) throw new Error('Overpass respondió sin la lista "elements".');
   return res.elements;
+}
+
+/** Elementos de OSM del Perú con `amenity=<valor>` (nodos con lat/lon; vías y relaciones con `center`). */
+export async function consultarOverpass<T>(amenity: string): Promise<T[]> {
+  const consulta = `[out:json][timeout:120];area["ISO3166-1"="PE"][admin_level=2]->.pe;nwr["amenity"="${amenity}"](area.pe);out tags center;`;
+  const elementos = await consultarOverpassQL<T>(consulta);
+  if (elementos.length === 0) throw new Error(`Overpass no devolvió ningún amenity=${amenity}.`);
+  return elementos;
 }
 
 /** La descarga más reciente "<prefijo>-AAAA-MM-DD.json" de una carpeta, o null si no hay ninguna. */
