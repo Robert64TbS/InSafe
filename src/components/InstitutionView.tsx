@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useMemo, useState, type CSSProperties } from 'react';
 import { NOTA_AMBULANCIAS } from '@/data/content';
 import type { Detail, NearbyItem } from '@/lib/detail';
+import { wazeUrl } from '@/lib/format';
 import { TYPE_COLOR } from '@/lib/typeColors';
 import type { LatLon } from '@/lib/types';
 import { AvisoDatos } from './AvisoDatos';
@@ -26,7 +27,17 @@ export function InstitutionView({ det, nearby, user = null }: Props) {
   const markers = useMemo<MapMarker[]>(
     () => [
       { id: null, n: '+', lat: p.lat, lon: p.lon, name: p.name, sel: true },
-      ...nearby.map((x, i) => ({ id: x.id, n: i + 1, lat: x.lat, lon: x.lon, name: x.name, sel: sel === x.id, color: TYPE_COLOR[x.type] }))
+      ...nearby.map((x, i) => ({
+        id: x.id,
+        n: i + 1,
+        lat: x.lat,
+        lon: x.lon,
+        name: x.name,
+        sel: sel === x.id,
+        color: TYPE_COLOR[x.type],
+        detalle: `${x.typeLabel} · a ${x.dist} de aquí`,
+        ruta: x.type !== 'ambulancia'
+      }))
     ],
     [p.lat, p.lon, p.name, nearby, sel]
   );
@@ -34,8 +45,8 @@ export function InstitutionView({ det, nearby, user = null }: Props) {
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,420px),1fr))', gap: '32px 48px', alignItems: 'start' }}>
       <div>
         <AvisoDatos donde="ficha" origen={p.fuente === 'ejemplo' ? 'ejemplo' : 'real'} />
-        <h1 style={{ fontSize: 'clamp(34px,4.6vw,56px)', lineHeight: 1.02, letterSpacing: '-0.03em', margin: '0 0 16px', textWrap: 'balance', overflowWrap: 'anywhere' }}>{p.name}</h1>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 24 }}>
+        <h1 className="ficha-titulo">{p.name}</h1>
+        <div className="ficha-chips">
           <span className="chip chip-tipo">
             <IconoTipo tipo={p.type} />
             {det.typeLabel}
@@ -44,7 +55,7 @@ export function InstitutionView({ det, nearby, user = null }: Props) {
         </div>
         {ambulancia && <p className="prose nota-ambulancias">{NOTA_AMBULANCIAS}</p>}
         {!det.tel && <p className="muted ficha-sin-telefono">{`Este lugar no tiene teléfono registrado. En una emergencia, llama al ${det.alternativa.numero}.`}</p>}
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginBottom: 32 }}>
+        <div className="ficha-acciones">
           {det.tel ? (
             <a href={det.tel} className="b b-xl b-red">
               <PhoneIcon size={18} />
@@ -59,7 +70,12 @@ export function InstitutionView({ det, nearby, user = null }: Props) {
           )}
           {!ambulancia && (
             <a href={det.route} target="_blank" rel="noopener noreferrer" className="b b-xl b-line">
-              Cómo llegar<span className="sr-only"> (se abre en otra pestaña)</span>
+              Cómo llegar<span className="sr-only"> con Google Maps (se abre en otra pestaña)</span>
+            </a>
+          )}
+          {!ambulancia && (
+            <a href={wazeUrl(p)} target="_blank" rel="noopener noreferrer" className="b b-xl b-text">
+              Abrir en Waze<span className="sr-only"> (se abre en otra pestaña)</span>
             </a>
           )}
         </div>

@@ -2,35 +2,42 @@
 
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import { useCercanos } from '@/hooks/useDatos';
+import { TYPES } from '@/data/content';
+import { useCercanos, useHayTipo } from '@/hooks/useDatos';
 import { RADIO_CERCA_KM } from '@/lib/celdas';
+import { fmt } from '@/lib/format';
 import { TYPE_COLOR } from '@/lib/typeColors';
 import { AvisoDatos } from './AvisoDatos';
 import { EstadoCarga } from './EstadoCarga';
-import { LocateIcon } from './Icons';
-import { useAutoLocate, useLocation, useLocationLabels } from './LocationProvider';
+import { EstadoUbicacion } from './EstadoUbicacion';
+import { esUbicacionReal, useAutoLocate, useLocation } from './LocationProvider';
 import { MapView, type MapMarker } from './MapView';
 import { PlaceRow } from './PlaceRow';
 
-/** Titular con botón de ubicación y estado actual. */
-export function PetsHero() {
-  const { locate } = useLocation();
-  const { label, color, locateLabel } = useLocationLabels();
+/** Búsqueda en Google Maps sin enviar la ubicación desde aquí: Maps usa la suya, si el usuario se la dio. */
+export const BUSCAR_VETERINARIAS_MAPS = 'https://www.google.com/maps/search/veterinaria+24+horas';
+
+/** Enlace a la búsqueda de veterinarias en Google Maps, para cuando no las tenemos registradas. */
+export function BuscarVeterinariasMaps({ clase = 'b b-md b-line' }: { clase?: string }) {
   return (
-    <div className="split" style={{ gap: '24px 64px', marginBottom: 'clamp(28px,4vw,48px)' }}>
+    <a href={BUSCAR_VETERINARIAS_MAPS} target="_blank" rel="noopener noreferrer" className={clase}>
+      Buscar veterinarias en Google Maps<span className="sr-only"> (se abre en otra pestaña)</span>
+    </a>
+  );
+}
+
+/** Titular con el estado de la ubicación. */
+export function PetsHero() {
+  const hayVets = useHayTipo('veterinaria');
+  return (
+    <div className="split mascotas-cabeza">
       <h1 className="h-hero">Emergencias para tu mascota</h1>
       <div>
-        <p className="lead" style={{ margin: '0 0 20px', maxWidth: 480 }}>Veterinarias cerca de ti, cuáles atienden las 24 horas y qué hacer mientras llegas.</p>
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px 16px' }}>
-          <button type="button" onClick={locate} className="b b-lg b-red">
-            <LocateIcon />
-            <span>{locateLabel}</span>
-          </button>
-          <span role="status" className="meta" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ width: 10, height: 10, background: color, display: 'block', flex: 'none' }} />
-            <span>{label}</span>
-          </span>
-        </div>
+        <p className="lead mascotas-lead">
+          {hayVets === false ? 'Qué hacer mientras llegas al veterinario y dónde buscar uno abierto.' : 'Veterinarias cerca de ti, cuáles atienden las 24 horas y qué hacer mientras llegas.'}
+        </p>
+        {/* Botón oscuro: el rojo queda para llamar en una urgencia. */}
+        {hayVets !== false && <EstadoUbicacion botonPrincipal="b-dark" />}
       </div>
     </div>
   );
@@ -38,20 +45,56 @@ export function PetsHero() {
 
 /** Mapa y lista de veterinarias cercanas. */
 export function VetsNearby() {
-  const { pos } = useLocation();
+  const { pos, status } = useLocation();
   useAutoLocate();
+  const real = esUbicacionReal(status);
+  const hayVets = useHayTipo('veterinaria');
   const [sel, setSel] = useState<string | null>(null);
   const [carga, reintentar] = useCercanos();
   const vets = useMemo(() => (carga.estado === 'listo' ? carga.datos.filter((p) => p.type === 'veterinaria') : []), [carga]);
   const markers = useMemo<MapMarker[]>(
-    () => vets.map((p, i) => ({ id: p.id, n: i + 1, lat: p.lat, lon: p.lon, name: p.name, sel: sel === p.id, color: TYPE_COLOR[p.type] })),
-    [vets, sel]
+    () =>
+      vets.map((p, i) => ({
+        id: p.id,
+        n: i + 1,
+        lat: p.lat,
+        lon: p.lon,
+        name: p.name,
+        sel: sel === p.id,
+        color: TYPE_COLOR[p.type],
+        detalle: `${TYPES[p.type]} · ${real ? '' : 'a '}${fmt(p.d)}${p.open24 ? ' · Atiende 24 horas' : ''}`,
+        telefono: p.phone,
+        ruta: true
+      })),
+    [vets, sel, real]
   );
   const toggle = (id: string) => setSel((s) => (s === id ? null : id));
+
+  // Sin ninguna veterinaria en los datos, un mapa vacío solo haría esperar: se dice y se ofrece otra vía.
+  if (hayVets === false) {
+    return (
+      <div className="regla-arriba">
+        <EstadoCarga
+          estado="vacio"
+          que="las veterinarias"
+          vacio={
+            <>
+              <p className="estado-titulo">Todavía no tenemos veterinarias en el directorio.</p>
+              <p className="muted prose">Estamos sumándolas. Mientras tanto, búscalas en Google Maps y llama antes de ir para confirmar que atienden emergencias.</p>
+              <div className="fila">
+                <BuscarVeterinariasMaps clase="b b-md b-dark" />
+              </div>
+            </>
+          }
+        />
+      </div>
+    );
+  }
+
   return (
     <>
       <AvisoDatos donde="mascotas" />
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,380px),1fr))', gap: 24, alignItems: 'start' }}>
+      <div className="cerca-rejilla">
         <MapView label="Mapa de veterinarias cercanas" markers={markers} user={pos} fitKey={`pet|${pos.lat}|${pos.lon}|${carga.estado}`} onSelect={toggle} style={{ aspectRatio: '1/1', maxHeight: 560 }} />
         <div className="regla-arriba">
           {carga.estado !== 'listo' && (
@@ -61,13 +104,20 @@ export function VetsNearby() {
             <EstadoCarga
               estado="vacio"
               que="las veterinarias cercanas"
-              vacio={<p className="estado-titulo">{`No tenemos veterinarias registradas a menos de ${RADIO_CERCA_KM} km.`}</p>}
+              vacio={
+                <>
+                  <p className="estado-titulo">{`No tenemos veterinarias registradas a menos de ${RADIO_CERCA_KM} km.`}</p>
+                  <div className="fila">
+                    <BuscarVeterinariasMaps />
+                  </div>
+                </>
+              }
             />
           )}
           {vets.map((p, i) => (
-            <PlaceRow key={p.id} place={p} n={i + 1} variant="vet" selected={sel === p.id} onPick={() => toggle(p.id)} />
+            <PlaceRow key={p.id} place={p} n={i + 1} variant="vet" selected={sel === p.id} desdeUbicacionReal={real} onPick={() => toggle(p.id)} />
           ))}
-          <Link href="/directorio?tipo=veterinaria" className="b b-text" style={{ display: 'flex', minHeight: 48, padding: '8px 4px', borderBottom: 'var(--borde)', fontSize: 'var(--text-meta)' }}>
+          <Link href="/directorio?tipo=veterinaria" className="b b-text cerca-ver-mas">
             Buscar veterinarias en todo el Perú
           </Link>
         </div>

@@ -4,8 +4,10 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import type { Canvas, LayerGroup, Map as LeafletMap, Marker } from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import Link from 'next/link';
+import { agruparEnPantalla, textoGrupo } from '@/lib/agrupar';
 import type { Rectangulo } from '@/lib/celdas';
-import { telOf } from '@/lib/format';
+import { routeUrl, telOf } from '@/lib/format';
 import { hrefFicha } from '@/lib/ids';
 import type { LatLon } from '@/lib/types';
 import { BuscarIcon, CrosshairIcon, MapPinnedIcon, MaximizeIcon, MinimizeIcon } from './Icons';
@@ -20,6 +22,12 @@ export interface MapMarker {
   sel: boolean;
   /** Fondo y texto del marcador cuando no está seleccionado (por tipo de lugar). */
   color?: { bg: string; fg: string };
+  /** Para la tarjeta que se abre al tocar el marcador: "Hospital · 1,2 km". */
+  detalle?: string;
+  /** Vacío o ausente si no hay teléfono registrado. */
+  telefono?: string;
+  /** Mostrar "Cómo llegar" en la tarjeta (no para ambulancias). */
+  ruta?: boolean;
 }
 
 /** Lugar encontrado que no está en la lista: se dibuja como punto y al tocarlo abre una ventana para llamar. */
@@ -131,6 +139,12 @@ const reducirMovimiento = () => window.matchMedia('(prefers-reduced-motion: redu
 const esTactil = () => window.matchMedia('(pointer: coarse)').matches;
 
 const SIN_PUNTOS: PuntoMapa[] = [];
+/** Dos marcadores a menos de esta distancia en pantalla se dibujan como uno solo ("1–3"). */
+const RADIO_GRUPO_PX = 30;
+const ZOOM_MAX = 19;
+
+const estiloMarcador = (sel: boolean, color?: { bg: string; fg: string }) =>
+  `--mk-bg:${sel ? 'var(--color-text)' : (color?.bg ?? 'var(--color-text)')};--mk-fg:${sel ? 'var(--color-bg)' : (color?.fg ?? 'var(--color-bg)')}`;
 
 export function MapView({ markers, puntos = SIN_PUNTOS, user, fitKey, onSelect, onBuscarZona, label, style }: Props) {
   const elRef = useRef<HTMLDivElement>(null);
@@ -152,6 +166,19 @@ export function MapView({ markers, puntos = SIN_PUNTOS, user, fitKey, onSelect, 
   const [ready, setReady] = useState(false);
   const [avisoDosDedos, setAvisoDosDedos] = useState(false);
   const [zonaMovida, setZonaMovida] = useState<'no' | 'buscar' | 'acercar'>('no');
+  const [zoom, setZoom] = useState<number | null>(null);
+  // Marcador tocado en el mapa: su tarjeta (llamar, cómo llegar) se ve mientras siga resaltado.
+  const [tarjeta, setTarjeta] = useState<string | null>(null);
+  // Grupo de marcadores en el mismo sitio: la tarjeta lista sus lugares para elegir uno.
+  const [grupo, setGrupo] = useState<string[] | null>(null);
+  const abrirTarjetaRef = useRef((id: string) => {
+    setGrupo(null);
+    setTarjeta(id);
+  });
+  const abrirGrupoRef = useRef((ids: string[]) => {
+    setTarjeta(null);
+    setGrupo(ids);
+  });
   const { locate, status } = useLocation();
   const canFullscreen = useSyncExternalStore(noSubscribe, () => document.fullscreenEnabled, () => false);
   const isFullscreen = useSyncExternalStore(subscribeFullscreen, () => !!document.fullscreenElement, () => false);
@@ -197,18 +224,21 @@ export function MapView({ markers, puntos = SIN_PUNTOS, user, fitKey, onSelect, 
       const quieto = reducirMovimiento();
       tactilRef.current = tactil;
       const map = L.map(elRef.current, {
+        zoomControl: false,
         scrollWheelZoom: false,
         dragging: !tactil,
         zoomAnimation: !quieto,
         fadeAnimation: !quieto,
         markerZoomAnimation: !quieto
       });
-      L.tileLayer(TILE_URL, { subdomains: 'abcd', maxZoom: 19, attribution: TILE_ATTRIBUTION }).addTo(map);
+      L.control.zoom({ zoomInTitle: 'Acercar', zoomOutTitle: 'Alejar' }).addTo(map);
+      L.tileLayer(TILE_URL, { subdomains: 'abcd', maxZoom: ZOOM_MAX, attribution: TILE_ATTRIBUTION }).addTo(map);
       // `tolerance` agranda la zona que responde al toque alrededor de cada punto (el punto mide 12 px).
       lienzoRef.current = L.canvas({ padding: 0.5, tolerance: 10 });
       puntosRef.current = L.layerGroup().addTo(map);
       layerRef.current = L.layerGroup().addTo(map);
       map.on('dragstart dblclick', marcarUsuario);
+      map.on('zoomend', () => setZoom(map.getZoom()));
       map.on('moveend', () => {
         const por = movidoPorRef.current;
         movidoPorRef.current = null;
@@ -236,43 +266,15 @@ export function MapView({ markers, puntos = SIN_PUNTOS, user, fitKey, onSelect, 
     };
   }, []);
 
-  // Dibujar marcadores cuando cambian los datos.
+  // Dibujar marcadores cuando cambian los datos o el zoom (los que se tapan se agrupan de nuevo).
   useEffect(() => {
     const L = libRef.current,
       map = mapRef.current,
       layer = layerRef.current;
     if (!ready || !L || !map || !layer) return;
     layer.clearLayers();
-    const pts: [number, number][] = [];
-    markers.forEach((k) => {
-      const icon = L.divIcon({
-        className: '',
-        iconSize: [32, 32],
-        iconAnchor: [16, 16],
-        html: `<div style="width:32px;height:32px;display:grid;place-items:center;box-sizing:border-box;background:${k.sel ? 'var(--color-text)' : (k.color?.bg ?? 'var(--color-text)')};color:${k.sel ? 'var(--color-bg)' : (k.color?.fg ?? 'var(--color-bg)')};border:2px solid var(--color-text);border-radius:var(--radius-sm);${k.sel ? 'box-shadow:0 0 0 2px var(--color-bg),0 0 0 4px var(--color-text);' : ''}font:700 14px/1 var(--font-body),sans-serif">${k.n}</div>`
-      });
-      const id = k.id;
-      // Solo los marcadores que hacen algo al pulsarlos entran en el orden de tabulación.
-      const mk = L.marker([k.lat, k.lon], { icon, zIndexOffset: k.sel ? 1000 : 0, keyboard: !!id });
-      // Sin esto, un lector de pantalla solo anuncia el número ("1, botón").
-      etiquetar(mk, id ? `${k.name}, número ${k.n} de la lista. ${k.sel ? 'Resaltado' : 'Resaltar en la lista'}` : k.name);
-      mk.addTo(layer).bindTooltip(textoTooltip(k.name), { direction: 'top', offset: [0, -14] });
-      if (id) mk.on('click', () => onSelectRef.current?.(id));
-      pts.push([k.lat, k.lon]);
-    });
-    if (user) {
-      const icon = L.divIcon({
-        className: '',
-        iconSize: [20, 20],
-        iconAnchor: [10, 10],
-        // Círculo (los lugares son cuadrados): se distingue por forma, no por color.
-        html: '<div style="width:20px;height:20px;box-sizing:border-box;border-radius:50%;background:var(--color-text);border:3px solid var(--color-bg);box-shadow:0 0 0 2px var(--color-text)"></div>'
-      });
-      const yo = L.marker([user.lat, user.lon], { icon, zIndexOffset: 2000, keyboard: false });
-      etiquetar(yo, 'Tu ubicación');
-      yo.addTo(layer).bindTooltip('Tú estás aquí', { direction: 'top', offset: [0, -10] });
-      pts.push([user.lat, user.lon]);
-    }
+    const pts: [number, number][] = markers.map((k) => [k.lat, k.lon]);
+    if (user) pts.push([user.lat, user.lon]);
     // Sin clave se olvida el último encuadre: al volver a la misma clave, el mapa se reajusta otra vez.
     if (fitKey === null) fittedRef.current = null;
     else if (fittedRef.current !== fitKey && pts.length) {
@@ -282,7 +284,91 @@ export function MapView({ markers, puntos = SIN_PUNTOS, user, fitKey, onSelect, 
       if (pts.length > 1) map.fitBounds(pts, { padding: [36, 36], maxZoom: 16, animate });
       else map.setView(pts[0], 16, { animate });
     }
-  }, [ready, markers, user, fitKey]);
+
+    // Antes del primer encuadre el mapa no tiene vista y no se puede saber qué se tapa.
+    const conVista = typeof map.getZoom() === 'number';
+    const grupos = conVista
+      ? agruparEnPantalla(
+          markers.map((k) => ({ k, ...map.latLngToContainerPoint([k.lat, k.lon]) })),
+          RADIO_GRUPO_PX
+        ).map((g) => g.map((x) => x.k))
+      : markers.map((k) => [k]);
+
+    for (const g of grupos) {
+      const k = g[0];
+      if (g.length === 1) {
+        const icon = L.divIcon({
+          className: '',
+          iconSize: [32, 32],
+          iconAnchor: [16, 16],
+          html: `<div class="mk${k.sel ? ' mk-sel' : ''}" style="${estiloMarcador(k.sel, k.color)}">${k.n}</div>`
+        });
+        const id = k.id;
+        // Solo los marcadores que hacen algo al pulsarlos entran en el orden de tabulación.
+        const mk = L.marker([k.lat, k.lon], { icon, zIndexOffset: k.sel ? 1000 : 0, keyboard: !!id, interactive: !!id });
+        // Sin esto, un lector de pantalla solo anuncia el número ("1, botón").
+        etiquetar(mk, id ? `${k.name}, número ${k.n} de la lista. ${k.sel ? 'Resaltado' : 'Resaltar y ver cómo llamar'}` : k.name);
+        mk.addTo(layer);
+        // En táctil el nombre sale en la tarjeta; el tooltip solo ayuda con mouse.
+        if (!tactilRef.current) mk.bindTooltip(textoTooltip(k.name), { direction: 'top', offset: [0, -14] });
+        if (id)
+          mk.on('click', () => {
+            if (!k.sel) onSelectRef.current?.(id);
+            abrirTarjetaRef.current(id);
+          });
+        continue;
+      }
+      const sel = g.some((x) => x.sel);
+      const texto = textoGrupo(g.map((x) => x.n));
+      const ancho = Math.max(32, 14 + texto.length * 9);
+      const icon = L.divIcon({
+        className: '',
+        iconSize: [ancho, 32],
+        iconAnchor: [ancho / 2, 16],
+        html: `<div class="mk mk-grupo${sel ? ' mk-sel' : ''}" style="${estiloMarcador(sel, k.color)}">${texto}</div>`
+      });
+      const ids = g.map((x) => x.id).filter((x): x is string => !!x);
+      const mk = L.marker([k.lat, k.lon], { icon, zIndexOffset: sel ? 1000 : 500, keyboard: true });
+      etiquetar(mk, `Lugares ${texto} de la lista, muy juntos en el mapa. Acercar para separarlos`);
+      mk.addTo(layer);
+      if (!tactilRef.current) mk.bindTooltip(textoTooltip(g.map((x) => `${x.n}. ${x.name}`).join(' · ')), { direction: 'top', offset: [0, -14] });
+      mk.on('click', () => {
+        const zona = L.latLngBounds(g.map((x) => [x.lat, x.lon] as [number, number]));
+        // En el mismo edificio (o ya sin más zoom) acercar no los separa: se elige de una lista.
+        const juntos = map.getZoom() >= ZOOM_MAX - 1 || zona.getNorthEast().distanceTo(zona.getSouthWest()) < 15;
+        if (juntos) return abrirGrupoRef.current(ids);
+        movidoPorRef.current = 'codigo';
+        map.fitBounds(zona, { padding: [80, 80], maxZoom: ZOOM_MAX - 1, animate: !reducirMovimiento() });
+      });
+    }
+
+    if (user) {
+      const icon = L.divIcon({
+        className: '',
+        iconSize: [20, 20],
+        iconAnchor: [10, 10],
+        // Círculo (los lugares son cuadrados): se distingue por forma, no por color.
+        html: '<div class="mk-yo"></div>'
+      });
+      // No se puede tocar: decía "Tú estás aquí" en un tooltip que repetía la etiqueta y tapaba los lugares.
+      const yo = L.marker([user.lat, user.lon], { icon, zIndexOffset: 2000, keyboard: false, interactive: false });
+      etiquetar(yo, 'Tu ubicación');
+      yo.addTo(layer);
+    }
+  }, [ready, markers, user, fitKey, zoom]);
+
+  // Al resaltar un lugar desde la lista, si quedó fuera de la vista el mapa se mueve hasta él.
+  const selId = markers.find((k) => k.sel)?.id ?? null;
+  useEffect(() => {
+    const map = mapRef.current;
+    const k = markers.find((m) => m.id === selId);
+    if (!ready || !map || !k || typeof map.getZoom() !== 'number') return;
+    if (map.getBounds().pad(-0.15).contains([k.lat, k.lon])) return;
+    movidoPorRef.current = 'codigo';
+    map.panTo([k.lat, k.lon], { animate: !reducirMovimiento() });
+    // Solo cuando cambia el resaltado, no cada vez que cambian los marcadores.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, selId]);
 
   // Dibujar los puntos cuando cambian o cambia el tema (el borde usa el color de texto del tema).
   useEffect(() => {
@@ -341,6 +427,12 @@ export function MapView({ markers, puntos = SIN_PUNTOS, user, fitKey, onSelect, 
     movidoPorRef.current = 'codigo';
     if (pts.length > 1) map.fitBounds(pts, { padding: [36, 36], maxZoom: 16, animate: !reducirMovimiento() });
   };
+  const tarjetaMk = markers.find((k) => k.id === tarjeta && k.sel) ?? null;
+  const grupoMks = grupo ? markers.filter((k) => k.id && grupo.includes(k.id)) : [];
+  const cerrarTarjetas = () => {
+    setTarjeta(null);
+    setGrupo(null);
+  };
   const buscarZona = () => {
     const map = mapRef.current;
     if (!map || !onBuscarZona) return;
@@ -388,7 +480,7 @@ export function MapView({ markers, puntos = SIN_PUNTOS, user, fitKey, onSelect, 
             </button>
           )}
           {canFit && (
-            <button type="button" className="map-btn" onClick={fitAll} aria-label="Ver todos los lugares en el mapa" title="Ver todos los lugares">
+            <button type="button" className="map-btn" onClick={fitAll} aria-label="Ajustar el mapa a la lista" title="Ajustar el mapa a la lista">
               <MapPinnedIcon />
             </button>
           )}
@@ -404,6 +496,69 @@ export function MapView({ markers, puntos = SIN_PUNTOS, user, fitKey, onSelect, 
             </button>
           )}
         </div>
+        {tarjetaMk && (
+          <section className="map-tarjeta" aria-label={tarjetaMk.name} aria-live="polite" onKeyDown={(e) => e.key === 'Escape' && cerrarTarjetas()}>
+            <button type="button" className="map-tarjeta-cerrar" onClick={cerrarTarjetas} aria-label="Cerrar">
+              ×
+            </button>
+            <p className="map-tarjeta-nombre">
+              <span className="map-tarjeta-n">{tarjetaMk.n}</span>
+              {tarjetaMk.name}
+            </p>
+            {tarjetaMk.detalle && <p className="meta muted map-tarjeta-detalle">{tarjetaMk.detalle}</p>}
+            <div className="map-tarjeta-acciones">
+              {tarjetaMk.telefono ? (
+                <a href={telOf(tarjetaMk.telefono)} className="b b-sm b-dark">
+                  {`Llamar ${tarjetaMk.telefono}`}
+                  <span className="sr-only">{` a ${tarjetaMk.name}`}</span>
+                </a>
+              ) : (
+                <span className="muted meta">Sin teléfono registrado</span>
+              )}
+              {tarjetaMk.ruta && (
+                <a href={routeUrl(tarjetaMk)} target="_blank" rel="noopener noreferrer" className="b b-sm b-line">
+                  Cómo llegar<span className="sr-only">{` a ${tarjetaMk.name} (se abre en otra pestaña)`}</span>
+                </a>
+              )}
+              {tarjetaMk.id && (
+                <Link href={hrefFicha(tarjetaMk.id)} prefetch={false} className="b b-sm b-text">
+                  Ver ficha<span className="sr-only">{` de ${tarjetaMk.name}`}</span>
+                </Link>
+              )}
+            </div>
+          </section>
+        )}
+        {grupoMks.length > 0 && (
+          <section className="map-tarjeta" aria-label="Lugares en el mismo sitio" aria-live="polite" onKeyDown={(e) => e.key === 'Escape' && cerrarTarjetas()}>
+            <button type="button" className="map-tarjeta-cerrar" onClick={cerrarTarjetas} aria-label="Cerrar">
+              ×
+            </button>
+            <p className="map-tarjeta-nombre">En el mismo sitio</p>
+            <ul className="map-tarjeta-lista">
+              {grupoMks.map((k) => (
+                <li key={k.id}>
+                  <button
+                    type="button"
+                    className="map-tarjeta-opcion"
+                    onClick={() => {
+                      const id = k.id as string;
+                      if (!k.sel) onSelect?.(id);
+                      abrirTarjetaRef.current(id);
+                    }}
+                  >
+                    <span className="map-tarjeta-n">{k.n}</span>
+                    <span>{k.name}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        {isFullscreen && (
+          <a href="tel:106" className="b b-sm b-red map-106">
+            Llamar al 106<span className="sr-only"> (SAMU, emergencias médicas)</span>
+          </a>
+        )}
       </div>
     </div>
   );

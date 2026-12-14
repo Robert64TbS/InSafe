@@ -18,6 +18,8 @@ npm run preview        # sirve out/ en http://localhost:4173, como lo haría el 
 npm run datos:descargar  # baja el CSV más reciente de RENIPRESS a datos-crudos/ (para DATOS_FUENTE=renipress)
 npm run datos:bomberos   # baja las compañías del CGBVP y las estaciones de OSM a datos-crudos/ (para cgbvp)
 npm run datos:comisarias # baja las comisarías del MININTER (solo desde el Perú) a datos-fuentes/pnp/; sube ese archivo
+npm run datos:veterinarias # baja las veterinarias de OpenStreetMap a datos-crudos/veterinarias/
+npm run datos:geocodificar # completa con Nominatim las coordenadas que faltan en datos-fuentes/registro/
 npm run datos          # vuelve a generar public/datos/ desde la fuente elegida
 ```
 
@@ -35,7 +37,7 @@ Las `NEXT_PUBLIC_*` las **incrusta Next en el bundle del navegador al compilar**
 
 | Variable | Uso | Por defecto |
 | --- | --- | --- |
-| `DATOS_FUENTE` | Qué lugares publica `npm run datos`: `ejemplo`, `renipress`, `cgbvp` o `pnp`, o varias separadas por comas (`renipress,cgbvp,pnp`). Solo la leen los scripts, no llega al navegador | `ejemplo` |
+| `DATOS_FUENTE` | Qué lugares publica `npm run datos`: `ejemplo`, `renipress`, `cgbvp`, `pnp`, `veterinarias` o `registro`, o varias separadas por comas (`renipress,cgbvp,pnp,veterinarias,registro`). Solo la leen los scripts, no llega al navegador | `ejemplo` |
 | `NEXT_PUBLIC_TILE_URL` | Plantilla de teselas del mapa (`{z}/{x}/{y}`, opcional `{s}` y `{r}`) | CARTO `voyager` |
 | `NEXT_PUBLIC_TILE_ATTRIBUTION` | Texto de atribución en la esquina del mapa | `© OpenStreetMap © CARTO` |
 | `NEXT_PUBLIC_AVISO_DATOS` | Muestra el aviso "datos sin verificar" con datos reales. Con datos de ejemplo el aviso sale siempre. Ponla en `false` solo con datos revisados | `true` |
@@ -80,7 +82,8 @@ No hay servidor ni base de datos que consultar: los lugares se publican como arc
 public/datos/
 ├─ indice.json                    departamentos (con totales), celdas que existen, fecha de generación
 ├─ departamentos/<slug>.json      lugares de un departamento → directorio y fichas
-└─ celdas/<fila>_<columna>.json   lugares de una celda de 0,25° (~28 km) → "Cerca de ti"
+├─ celdas/<fila>_<columna>.json   lugares de una celda de 0,25° (~28 km) → "Cerca de ti"
+└─ distritos.json                 punto central de cada ciudad o distrito → elegir zona sin GPS
 ```
 
 - **"Cerca de ti":** el navegador pide solo las celdas que tocan un radio de 25 km alrededor de la persona (`lib/celdas.ts`). Luego ordena por distancia en el propio teléfono (`lib/cercania.ts`). **La ubicación nunca se envía a ningún servidor.**
@@ -126,6 +129,20 @@ public/datos/
   3. La capa no trae dirección ni teléfono. El teléfono sale de una estación de policía de OSM a menos de 50 m (sin serenazgo, policía municipal ni de turismo); hoy son 83 de 1377. La ficha sin teléfono ofrece el **105**.
   4. Deja en `datos-crudos/revision/pnp-<fecha>.csv` las descartadas y las que no tienen teléfono.
 
+- **`veterinarias`**: veterinarias de OpenStreetMap ([scripts/fuentes/veterinarias.ts](scripts/fuentes/veterinarias.ts), [lib/veterinariasOsm.ts](src/lib/veterinariasOsm.ts)).
+  1. `npm run datos:veterinarias` descarga a `datos-crudos/veterinarias/veterinarias-<fecha>.json` los `amenity=veterinary` del Perú desde Overpass (OSM, ODbL), agrupados por departamento (`ISO3166-2`, PE-LMA cuenta como Lima). Si no hay descarga, `npm run datos` la hace sola.
+  2. Se publican las que tienen nombre, coordenadas y departamento. `open24` solo con `opening_hours=24/7`. El id es `<departamento>-osm<n|w|r><id de OSM>`.
+  3. OSM no tiene todas las veterinarias: mientras el índice no traiga ninguna (`tipos.veterinaria`), la sección Mascotas no promete veterinarias y ofrece buscarlas en Google Maps.
+
+- **`registro`**: lugares cargados a mano en [`datos-fuentes/registro/`](datos-fuentes/registro/) ([scripts/fuentes/registro.ts](scripts/fuentes/registro.ts), [lib/registro.ts](src/lib/registro.ts)), para lo que ninguna fuente pública trae bien. Hoy: [veterinarias 24 h de Lima](datos-fuentes/registro/veterinarias-24h-lima.json).
+  1. Cada lugar lleva los campos de `Place` más `estado` (`confirmado`: web oficial y otra fuente coinciden; `oficial`: solo la web oficial; `sin_verificar`), `fuentes` (url, dato y fecha) y `notas`. Los archivos se suben al repositorio: son la única copia.
+  2. Se publican los `confirmado` u `oficial` que tienen coordenadas. Las coordenadas se completan con `npm run datos:geocodificar` (Nominatim, un pedido por segundo); si no llega al número de puerta, marca `revisarUbicacion` y el lugar no se publica hasta que revises el punto en el mapa y quites la marca. Nunca las pongas a ojo.
+  3. El id es `<departamento>-<código sin guiones>`. `pendientes` y `descartadas` son la lista de trabajo: no se publican hasta pasarlas a `lugares` con su fuente.
+
+**Correcciones manuales.** Después de juntar las fuentes, `npm run datos` aplica [`datos-fuentes/correcciones.json`](datos-fuentes/correcciones.json) (`lib/correcciones.ts`): por id de lugar se puede ocultar un lugar o cambiar su tipo, nombre, `open24`, teléfono o dirección, siempre con un `motivo`. El script avisa de los ids que ya no existen. Úsalo para lo que la fuente tiene mal y no se arregla con una regla general (por ejemplo, un hospital que sí atiende 24 h o un teléfono que ya no contesta).
+
+**Distritos.** `publicar()` también escribe `public/datos/distritos.json`: el punto central (mediana) de los lugares de cada ciudad o distrito, sin los de ubicación aproximada (`lib/distritos.ts`). Sirve para elegir la zona a mano cuando no hay permiso de ubicación y para decir el distrito más cercano sin mandar la ubicación a ningún servidor. El índice trae además `tipos`, la cantidad de lugares de cada tipo.
+
 Cuando un lugar no tiene teléfono, la ficha ofrece el número nacional de su tipo (`numeroAlternativo` en `lib/detail.ts`): 105 para comisarías, 116 para bomberos y 106 para lo demás.
 
 La interfaz todavía no muestra `soloPersonal` ni `ubicacionAproximada`. Mientras los datos no estén revisados, `NEXT_PUBLIC_AVISO_DATOS` se queda en `true`.
@@ -143,22 +160,38 @@ Los problemas encontrados en los datos publicados se anotan en [`docs/problemas-
 
 Contexto global montado en el layout, así que la posición se conserva al navegar entre páginas.
 
-- Estados: `default` (Lima Centro de ejemplo) → `loading` → `ok` (con precisión en metros) o `denied` (vuelve a Lima).
+- Estados: `default` (Lima Centro de referencia) → `loading` → `ok` (con precisión en metros) o `denied` (vuelve a Lima o al distrito elegido). `zona`: el usuario eligió su distrito a mano.
+- `elegirZona(distrito)` usa el centro del distrito (`distritos.json`) y lo guarda en `localStorage` (`insafe-zona`), solo en el navegador. En la siguiente visita se usa ese distrito y el GPS solo se pide si el permiso ya está dado.
 - `useAutoLocate()` pide la ubicación **una sola vez por visita**, y solo en las páginas que la necesitan. Si el permiso ya está denegado no vuelve a preguntar.
 - `locate()` fuerza una nueva lectura (botones "Usar / Actualizar mi ubicación").
+- `esUbicacionReal(status)`: solo con GPS se muestran minutos a pie y en auto (aprox., con un factor de 1,35 por calles) y el directorio ordena por cercanía.
+- `components/EstadoUbicacion.tsx` junta el estado y sus acciones: usar el GPS, elegir distrito, ayuda si el permiso está bloqueado y "Compartir mi ubicación" (coordenadas y distrito más cercano, calculado en el navegador, para dictarlas al 106 o enviarlas).
 
 ### Mapa (`components/MapView.tsx`)
 
 Envoltorio de **Leaflet** usado en tres lugares: *Cerca de ti*, mascotas y fichas.
 
 - Leaflet se importa de forma dinámica dentro de un `useEffect`, porque necesita `window`. El mapa se crea una vez y se destruye al desmontar.
-- Marcadores `divIcon` numerados y coloreados por tipo (`lib/typeColors.ts`), con nombre accesible; el seleccionado se resalta. "Tú estás aquí" es un círculo.
+- Marcadores `divIcon` numerados y coloreados por tipo (`lib/typeColors.ts`), con nombre accesible; el seleccionado se resalta. Tu ubicación es un círculo que no se puede tocar.
+- Los marcadores que se tapan en pantalla (a menos de 30 px) se agrupan en uno ("1–3", `lib/agrupar.ts`) y se recalculan al hacer zoom. Tocar el grupo acerca el mapa; si están en el mismo sitio, muestra la lista para elegir.
+- Tocar un marcador abre una **tarjeta** dentro del mapa (también en pantalla completa) con "Llamar", "Cómo llegar" y "Ver ficha". En pantalla completa hay además un botón para llamar al 106.
+- Al resaltar un lugar desde la lista, el mapa se mueve hasta él si quedó fuera de la vista. En escritorio, el mapa de *Cerca de ti* queda fijo al bajar por la lista.
 - **Puntos** (`puntos`): el resto de los lugares encontrados, sin número, dibujados en canvas (aguanta miles). Al tocarlos abren una ventana con "Llamar" y "Ver ficha". No entran en el orden de tabulación: con teclado o lector de pantalla se usa la lista.
 - **`fitKey`**: el encuadre automático (`fitBounds`) solo se recalcula cuando esta clave cambia (categoría, posición o carga de datos), así el mapa no "salta" al seleccionar un marcador.
 - Controles propios: centrar en mi ubicación, ver todos y pantalla completa nativa (se oculta en iPhone, que no la soporta).
 - **"Buscar en esta zona"** (`onBuscarZona`): al mover o alejar el mapa a mano aparece el botón; pide las celdas de la zona visible (`cargarEnZona`) y la lista pasa a mostrar los lugares desde el centro del mapa, con la distancia desde ti. Con zoom menor que 11 pide acercar el mapa. "Volver a cerca de mí" regresa al radio de 25 km.
 - En pantallas táctiles el mapa se mueve con dos dedos, para no atrapar el scroll de la página. Respeta "reducir movimiento".
-- **"Cómo llegar"** no usa el mapa: abre Google Maps con `destination=lat,lon` (`routeUrl`). **"Llamar"** usa `tel:`.
+- **"Cómo llegar"** no usa el mapa: abre Google Maps con `destination=lat,lon` (`routeUrl`); la ficha ofrece también Waze (`wazeUrl`). **"Llamar"** usa `tel:`.
+
+### Uso sin conexión (`public/sw.js`)
+
+`app/manifest.ts` permite instalar InSafe como app (íconos en `public/iconos/`). `components/RegistrarSW.tsx` registra el service worker solo en producción:
+
+- páginas y `/datos`: primero la red; sin conexión, la copia guardada. Si una página no está guardada, muestra los números 106, 116 y 105;
+- `/_next/static`: primero la copia (los nombres llevan hash);
+- teselas y otros dominios: no se tocan.
+
+Para publicar un cambio en el propio service worker, sube `VERSION` en `public/sw.js`.
 
 **Teselas.** Vienen de `NEXT_PUBLIC_TILE_URL`; hoy, CARTO Basemaps (estilo *Voyager*).
 

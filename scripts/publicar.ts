@@ -3,6 +3,7 @@
  *   indice.json                     departamentos, celdas existentes y fecha de generación
  *   departamentos/<slug>.json       lugares de un departamento (directorio y fichas)
  *   celdas/<fila>_<columna>.json    lugares de una celda del mapa ("Cerca de ti")
+ *   distritos.json                  centro de cada distrito, para elegir la ubicación a mano
  *
  * Toda fuente de datos (ejemplo, RENIPRESS, las que vengan) pasa por aquí: el formato publicado
  * se cambia en este archivo y en ningún otro.
@@ -10,6 +11,7 @@
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { claveCelda, TAM_CELDA } from '../src/lib/celdas';
+import { calcularDistritos, type ArchivoDistritos } from '../src/lib/distritos';
 import { slugDepartamento } from '../src/lib/ids';
 import type { ArchivoLugares, IndiceDatos, Place } from '../src/lib/types';
 
@@ -51,6 +53,11 @@ export function publicar(lugares: Place[]) {
     escribir(join('celdas', `${clave}.json`), { lugares: grupo } satisfies ArchivoLugares);
   }
 
+  escribir('distritos.json', { distritos: calcularDistritos(lugares) } satisfies ArchivoDistritos);
+
+  const tipos: IndiceDatos['tipos'] = {};
+  for (const p of lugares) tipos[p.type] = (tipos[p.type] ?? 0) + 1;
+
   const indice: IndiceDatos = {
     version: 1,
     generado: new Date().toISOString(),
@@ -59,7 +66,8 @@ export function publicar(lugares: Place[]) {
       .map(([nombre, grupo]) => ({ slug: slugDepartamento(nombre), nombre, total: grupo.length }))
       .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')),
     celdas: [...porCelda.keys()].sort(),
-    fuentes: [...new Set(lugares.map((p) => p.fuente))].sort()
+    fuentes: [...new Set(lugares.map((p) => p.fuente))].sort(),
+    tipos
   };
   escribir('indice.json', indice);
   return indice;

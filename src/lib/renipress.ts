@@ -85,6 +85,12 @@ const PRIORIDAD: PlaceType[] = ['hospital', 'clinica', 'policlinico', 'posta', '
 /** Nombres que delatan un consultorio, aunque la clasificación venga vacía. */
 const NOMBRE_DE_CONSULTORIO = /CONSULTORIO|CONSULTURIO|DENT|ODONT|OPTIC|LABORATORIO/;
 
+/**
+ * Nombres de lugares que no atienden emergencias aunque su clasificación sea de hospital o instituto:
+ * medicina legal (la morgue), centros de imágenes, laboratorios y bancos de sangre. Se descartan siempre.
+ */
+const NOMBRE_SIN_EMERGENCIA = /MEDICINA LEGAL|CIENCIAS FORENSES|IMAGENES|DIAGNOSTICO POR IMAGEN|RESONANCIA MAGNETICA|TOMOGRAFIA|LABORATORIO|BANCO DE SANGRE/;
+
 type DatosTipo = Pick<FilaRenipress, 'CLASIFICACION' | 'INSTITUCION' | 'CATEGORIA' | 'TIPO_ESTABLECIMIENTO' | 'NOMBRE'>;
 
 /**
@@ -94,6 +100,7 @@ type DatosTipo = Pick<FilaRenipress, 'CLASIFICACION' | 'INSTITUCION' | 'CATEGORI
  * no se llama consultorio, y los centros médicos especializados de nivel II o III.
  */
 export function tipoRenipress(f: DatosTipo): PlaceType | null {
+  if (NOMBRE_SIN_EMERGENCIA.test(normalize(f.NOMBRE).toUpperCase())) return null;
   const partes = f.CLASIFICACION.split(',').map((c) => c.trim().toUpperCase()).filter(Boolean);
   const provisionales: TipoProvisional[] = partes.map((c) => TIPO_POR_CLASIFICACION[c]).filter((t) => t !== undefined);
 
@@ -129,15 +136,40 @@ const MINUSCULAS = new Set(['de', 'del', 'la', 'las', 'los', 'el', 'y', 'e', 'en
 const SIGLAS = new Set(['MINSA', 'SAMU', 'SISOL', 'PNP', 'FAP', 'INPE', 'CLAS', 'SAC', 'S.A.C.', 'EIRL', 'E.I.R.L.', 'SRL', 'S.R.L.', 'S/N', 'EP', 'IPRESS', 'DIRESA']);
 const ROMANO = /^(I{1,3}|IV|V|VI{0,3}|IX|X{1,3})$/;
 
+/**
+ * Tildes que la fuente suele omitir (escribe todo en mayúsculas y sin tildes). Solo palabras que en
+ * español siempre llevan tilde, para no cambiar el sentido de ninguna.
+ */
+const CON_TILDE: Record<string, string> = Object.fromEntries(
+  [
+    'Pediátricas', 'Pediátrico', 'Pediátrica', 'Neurológicas', 'Neurológico', 'Oftalmología', 'Oftalmológico', 'Psiquiátrico',
+    'Quirúrgico', 'Quirúrgica', 'Médico', 'Médica', 'Médicas', 'Médicos', 'Clínica', 'Clínicas', 'Policlínico', 'Policlínica',
+    'Imágenes', 'Diagnóstico', 'Atención', 'Odontológico', 'Oncológico', 'Cardiológico', 'Traumatológico', 'Ginecológico', 'Técnico',
+    'Región', 'Nación', 'Perú', 'Bartolomé', 'Hipólito', 'Leguía', 'Belén', 'Rímac', 'Camaná', 'Huánuco',
+    'Junín', 'Apurímac', 'Áncash', 'Martín', 'José', 'María', 'Jesús', 'Ramón', 'Simón', 'Andrés', 'Tomás', 'Nicolás',
+    'Sebastián', 'Agustín', 'Julián', 'Cristóbal', 'Jirón', 'Kilómetro', 'Ávila', 'Pérez', 'González', 'Rodríguez',
+    'Fernández', 'Sánchez', 'Gutiérrez', 'Hernández', 'Martínez', 'Ramírez', 'Velásquez', 'Vásquez', 'Díaz', 'Chávez',
+    'Álvarez', 'Cáceres', 'Bolívar', 'Túpac', 'Mariátegui'
+  ].map((p) => [normalize(p), p])
+);
+
+/** Letra tras la que empieza una palabra con mayúscula: inicio, guion, apóstrofo, paréntesis o comillas. */
+const INICIO_PALABRA = /(^|[-–'(“"«])(\p{L})/gu;
+
 function palabraTitulo(p: string, primera: boolean): string {
   if (SIGLAS.has(p) || ROMANO.test(p) || /^([A-ZÑ]\.){2,}$/.test(p) || /\d/.test(p)) return p;
+  // Signos pegados a la palabra ("–ESSALUD", "\"AUGUSTO"): se miran aparte para reconocer siglas y tildes.
+  const [, antes, nucleo, despues] = /^([^\p{L}]*)(.*?)([^\p{L}.]*)$/u.exec(p) ?? ['', '', p, ''];
+  if (nucleo !== p && nucleo) return antes + palabraTitulo(nucleo, primera && !antes) + despues;
   if (p === 'ESSALUD') return 'EsSalud';
   const min = p.toLocaleLowerCase('es-PE');
   if (!primera && MINUSCULAS.has(min)) return min;
-  return min.replace(/(^|[-'(])(\p{L})/gu, (_, a: string, b: string) => a + b.toLocaleUpperCase('es-PE'));
+  const tilde = CON_TILDE[normalize(min)];
+  if (tilde) return tilde;
+  return min.replace(INICIO_PALABRA, (_, a: string, b: string) => a + b.toLocaleUpperCase('es-PE'));
 }
 
-/** "HOSPITAL HIPOLITO UNANUE DE TACNA" → "Hospital Hipolito Unanue de Tacna". Respeta siglas y números romanos. */
+/** "HOSPITAL HIPOLITO UNANUE DE TACNA" → "Hospital Hipólito Unanue de Tacna". Respeta siglas y números romanos. */
 export function enTitulo(texto: string): string {
   return texto
     .trim()

@@ -1,0 +1,632 @@
+{
+  "$comentario": "Veterinarias 24 h (o con emergencias 24 h) de Lima Metropolitana, revisadas el 14/12/2026 en la web de cada clínica. Lo lee scripts/fuentes/registro.ts (DATOS_FUENTE=registro) con src/lib/registro.ts: se publican los 'lugares' con estado confirmado u oficial y coordenadas. lat/lon en null hasta correr npm run datos:geocodificar. 'pendientes' y 'descartadas' no se publican: son la lista de trabajo (llamar antes de pasarlas a 'lugares'). 'verified' va vacío porque nadie llamó todavía.",
+  "estados": {
+    "confirmado": "web oficial y otra fuente coinciden",
+    "oficial": "sacado de la web oficial de la clínica; sin segunda fuente que coincida",
+    "sin_verificar": "solo aparece en directorios o artículos; no publicar sin llamar"
+  },
+  "generado": "2026-12-14",
+  "lugares": [
+    {
+      "id": "lima-vet24rondon",
+      "type": "veterinaria",
+      "name": "Clínica Veterinaria Rondón",
+      "open24": true,
+      "dept": "Lima",
+      "city": "Santiago de Surco",
+      "address": "Av. Pedro Venturo 104, Urb. Higuereta",
+      "phone": "(01) 208-4900",
+      "lat": null,
+      "lon": null,
+      "verified": "",
+      "estado": "confirmado",
+      "fuentes": [
+        {
+          "url": "https://veterinariarondon.com/",
+          "dato": "dirección, teléfono y 'Emergencias las 24 horas'",
+          "fecha": "14/12/2026"
+        },
+        {
+          "url": "https://bicentenariodelperu.pe/veterinarios-de-urgencia-y-clinicas-veterinarias-24-horas-en-lima/",
+          "dato": "misma dirección y teléfono, la lista como 24 h",
+          "fecha": "14/12/2026"
+        }
+      ],
+      "telefonosExtra": [
+        "924 679 664"
+      ],
+      "notas": "La web no da horario general; las 24 h son de emergencias e internamiento."
+    },
+    {
+      "id": "lima-vet24vetivet",
+      "type": "veterinaria",
+      "name": "Vetivet Clínica Veterinaria",
+      "open24": true,
+      "dept": "Lima",
+      "city": "San Borja",
+      "address": "Av. Aviación 3001",
+      "phone": "(01) 748-8000",
+      "lat": null,
+      "lon": null,
+      "verified": "",
+      "estado": "oficial",
+      "fuentes": [
+        {
+          "url": "https://www.vetivet.pe/",
+          "dato": "dirección, central y 'Atención de Emergencias 24 horas al día'",
+          "fecha": "14/12/2026"
+        }
+      ],
+      "telefonosExtra": [
+        "949 116 773"
+      ]
+    },
+    {
+      "id": "lima-vet24heyvetreducto",
+      "type": "veterinaria",
+      "name": "HeyVet Reducto",
+      "open24": true,
+      "dept": "Lima",
+      "city": "Miraflores",
+      "address": "Av. Reducto 1518",
+      "phone": "(01) 628-2000",
+      "lat": null,
+      "lon": null,
+      "verified": "",
+      "estado": "oficial",
+      "fuentes": [
+        {
+          "url": "https://www.heyvet.pe/",
+          "dato": "dirección, teléfono y 'Emergencias 24 horas'",
+          "fecha": "14/12/2026"
+        }
+      ],
+      "notas": "Consultas L-S 8:00-20:00; emergencias 24 h."
+    },
+    {
+      "id": "lima-vet24heyvetelpolo",
+      "type": "veterinaria",
+      "name": "HeyVet El Polo",
+      "open24": true,
+      "dept": "Lima",
+      "city": "Santiago de Surco",
+      "address": "Av. El Polo 348",
+      "phone": "(01) 628-2000",
+      "lat": null,
+      "lon": null,
+      "verified": "",
+      "estado": "oficial",
+      "fuentes": [
+        {
+          "url": "https://www.heyvet.pe/",
+          "dato": "dirección, teléfono y 'Emergencias 24 horas'",
+          "fecha": "14/12/2026"
+        }
+      ],
+      "notas": "Consultas L-S 8:00-20:00; emergencias 24 h. La sede La Planicie no es 24 h."
+    },
+    {
+      "id": "lima-vet24medvetlince",
+      "type": "veterinaria",
+      "name": "MedVet Lince",
+      "open24": true,
+      "dept": "Lima",
+      "city": "Lince",
+      "address": "Av. Militar 2026",
+      "phone": "936 283 095",
+      "lat": null,
+      "lon": null,
+      "verified": "",
+      "estado": "oficial",
+      "fuentes": [
+        {
+          "url": "https://medvet.pe/nuestros-servicios/emergencias-24-horas-sede-lince/",
+          "dato": "dirección, teléfono y 'las 24 horas del día, los 7 días de la semana'",
+          "fecha": "14/12/2026"
+        }
+      ],
+      "notas": "Un artículo atribuye este mismo teléfono a 'Pancho Cavero Lince': parece la misma clínica con otro nombre. La sede de San Juan de Miraflores no figura como 24 h."
+    },
+    {
+      "id": "lima-vet24caverosurco",
+      "type": "veterinaria",
+      "name": "Veterinaria Cavero",
+      "open24": true,
+      "dept": "Lima",
+      "city": "Santiago de Surco",
+      "address": "Av. Primavera 1780",
+      "phone": "(01) 435-5218",
+      "lat": null,
+      "lon": null,
+      "verified": "",
+      "estado": "oficial",
+      "fuentes": [
+        {
+          "url": "https://veterinariacavero.com/",
+          "dato": "dirección, teléfonos y 'Emergencias 24 Horas'",
+          "fecha": "14/12/2026"
+        }
+      ],
+      "telefonosExtra": [
+        "987 847 761",
+        "(01) 435-6235"
+      ]
+    },
+    {
+      "id": "lima-vet24cimevet",
+      "type": "veterinaria",
+      "name": "CIMEVET",
+      "open24": true,
+      "dept": "Lima",
+      "city": "Comas",
+      "address": "Av. Universitaria 7381, Urb. El Retablo 2da Etapa",
+      "phone": "987 809 574",
+      "lat": null,
+      "lon": null,
+      "verified": "",
+      "estado": "oficial",
+      "fuentes": [
+        {
+          "url": "https://www.cimevet.com.pe/",
+          "dato": "dirección, teléfono y 'Emergencias las 24 horas los 7 días de la semana'",
+          "fecha": "14/12/2026"
+        }
+      ],
+      "notas": "Consultas L-S 9:00-20:00 y D 9:00-15:00; emergencias 24/7."
+    },
+    {
+      "id": "lima-vet24emergenciasmp",
+      "type": "veterinaria",
+      "name": "Emergencia Veterinaria",
+      "open24": true,
+      "dept": "Lima",
+      "city": "San Martín de Porres",
+      "address": "Av. Perú 3315",
+      "phone": "961 753 435",
+      "lat": null,
+      "lon": null,
+      "verified": "",
+      "estado": "oficial",
+      "fuentes": [
+        {
+          "url": "https://eveterinaria24.com/",
+          "dato": "dirección, teléfono y '24 horas al día, 365 días al año'",
+          "fecha": "14/12/2026"
+        },
+        {
+          "url": "https://veterinariasperu.net/callao/",
+          "dato": "una 'Clínica Veterinaria – Emergencias 24 horas' en Av. Perú cdra 34, SMP, pero con teléfono 986 037 743",
+          "fecha": "14/12/2026"
+        }
+      ],
+      "notas": "La dirección coincide con un directorio; el teléfono no. Usé el de la web oficial."
+    },
+    {
+      "id": "lima-vet24gavetlosolivos",
+      "type": "veterinaria",
+      "name": "Clínica Veterinaria Gavet - Los Olivos",
+      "open24": true,
+      "dept": "Lima",
+      "city": "Los Olivos",
+      "address": "Av. Carlos Izaguirre 1036",
+      "phone": "993 580 357",
+      "lat": null,
+      "lon": null,
+      "verified": "",
+      "estado": "oficial",
+      "fuentes": [
+        {
+          "url": "https://veterinariagavetperu.com/",
+          "dato": "dirección, teléfono y 'VETERINARIA 24 HORAS'",
+          "fecha": "14/12/2026"
+        }
+      ]
+    },
+    {
+      "id": "lima-vet24gavetpuentepiedra",
+      "type": "veterinaria",
+      "name": "Clínica Veterinaria Gavet - Puente Piedra",
+      "open24": true,
+      "dept": "Lima",
+      "city": "Puente Piedra",
+      "address": "Av. Puente Piedra 563",
+      "phone": "960 814 125",
+      "lat": null,
+      "lon": null,
+      "verified": "",
+      "estado": "oficial",
+      "fuentes": [
+        {
+          "url": "https://veterinariagavetperu.com/",
+          "dato": "dirección, teléfono y 'VETERINARIA 24 HORAS'",
+          "fecha": "14/12/2026"
+        },
+        {
+          "url": "https://bicentenariodelperu.pe/veterinarios-de-urgencia-y-clinicas-veterinarias-24-horas-en-lima/",
+          "dato": "la da como 24 h pero en Av. Puente Piedra 625 y con teléfono 902 261 988",
+          "fecha": "14/12/2026"
+        }
+      ],
+      "notas": "Número de puerta y teléfono no coinciden entre fuentes; usé los de la web oficial."
+    },
+    {
+      "id": "lima-vet24gavetcarabayllo",
+      "type": "veterinaria",
+      "name": "Clínica Veterinaria Gavet - Chimpu Ocllo",
+      "open24": true,
+      "dept": "Lima",
+      "city": "Carabayllo",
+      "address": "Paradero Estación Terminal, Chimpu Ocllo",
+      "phone": "913 728 054",
+      "lat": null,
+      "lon": null,
+      "verified": "",
+      "estado": "oficial",
+      "fuentes": [
+        {
+          "url": "https://veterinariagavetperu.com/",
+          "dato": "dirección, teléfono y 'VETERINARIA 24 HORAS'",
+          "fecha": "14/12/2026"
+        }
+      ],
+      "notas": "La dirección es solo una referencia. La misma web enlaza otro WhatsApp (902 261 988) para esta sede."
+    },
+    {
+      "id": "lima-vet24vetfom",
+      "type": "veterinaria",
+      "name": "Clínica Veterinaria VETFOM",
+      "open24": true,
+      "dept": "Lima",
+      "city": "Villa El Salvador",
+      "address": "Sector 3, Grupo 25A, Mz. M, Lt. 18 (Ruta C, entre Av. Bolívar y Av. Vallejo)",
+      "phone": "940 633 900",
+      "lat": null,
+      "lon": null,
+      "verified": "",
+      "estado": "oficial",
+      "fuentes": [
+        {
+          "url": "https://vetfomclinicaveterinaria.com/",
+          "dato": "dirección, teléfono y 'Clínica Veterinaria 24 Horas en Villa El Salvador'",
+          "fecha": "14/12/2026"
+        }
+      ]
+    },
+    {
+      "id": "lima-vet24aristocatsjl",
+      "type": "veterinaria",
+      "name": "Aristocat - San Juan de Lurigancho",
+      "open24": true,
+      "dept": "Lima",
+      "city": "San Juan de Lurigancho",
+      "address": "Frente al Club Zonal Huiracocha",
+      "phone": "(01) 458-4418",
+      "lat": null,
+      "lon": null,
+      "verified": "",
+      "estado": "oficial",
+      "fuentes": [
+        {
+          "url": "https://www.aristocat.pe/sedes/san-juan-de-lurigancho/",
+          "dato": "teléfonos y 'Atención 24 horas'",
+          "fecha": "14/12/2026"
+        }
+      ],
+      "telefonosExtra": [
+        "936 186 049"
+      ],
+      "notas": "La web no da calle ni número, solo la referencia. Por el nombre parece clínica solo de gatos: confírmalo antes de publicarla."
+    }
+  ],
+  "pendientes": [
+    {
+      "name": "El Hurón Azul Clínica Veterinaria",
+      "dept": "Callao",
+      "city": "Bellavista",
+      "address": "Av. Elmer Faucett 1809",
+      "phone": "934 916 864",
+      "estado": "sin_verificar",
+      "fuentes": [
+        {
+          "url": "https://veterinariasperu.net/callao/",
+          "dato": "24 h todos los días",
+          "fecha": "14/12/2026"
+        }
+      ],
+      "notas": "Solo directorio. Es la única opción 24 h que encontré en el Callao."
+    },
+    {
+      "name": "Veterinaria Dapello",
+      "dept": "Callao",
+      "city": "Bellavista",
+      "address": "Av. Miguel Grau 1865",
+      "phone": "953 719 671",
+      "estado": "sin_verificar",
+      "fuentes": [
+        {
+          "url": "https://veterinariasperu.net/callao/",
+          "dato": "24 h todos los días",
+          "fecha": "14/12/2026"
+        }
+      ],
+      "notas": "Solo directorio."
+    },
+    {
+      "name": "Animaniak Clínica Veterinaria",
+      "dept": "Callao",
+      "city": "Bellavista",
+      "address": "Av. Elmer Faucett 1863",
+      "phone": "951 026 812",
+      "estado": "sin_verificar",
+      "fuentes": [
+        {
+          "url": "https://veterinariasperu.net/callao/",
+          "dato": "24 h todos los días",
+          "fecha": "14/12/2026"
+        }
+      ],
+      "notas": "Solo directorio."
+    },
+    {
+      "name": "El Hurón Azul Clínica Veterinaria Colonial",
+      "dept": "Lima",
+      "city": "Lima",
+      "address": "Av. Óscar R. Benavides 2505",
+      "phone": "915 101 589",
+      "estado": "sin_verificar",
+      "fuentes": [
+        {
+          "url": "https://vetsperuanas.org/veterinarias/lima/",
+          "dato": "nombre dice 'EMERGENCIAS 24 HORAS'",
+          "fecha": "14/12/2026"
+        },
+        {
+          "url": "https://veterinariasperu.net/lima/",
+          "dato": "24 h, teléfono (01) 696-3591",
+          "fecha": "14/12/2026"
+        }
+      ],
+      "notas": "Dos directorios, teléfonos distintos. Distrito no indicado (Cercado o Callao según la cuadra)."
+    },
+    {
+      "name": "El Hurón Azul Clínica Veterinaria",
+      "dept": "Lima",
+      "city": "Pueblo Libre",
+      "address": "Av. Antonio José de Sucre 688",
+      "phone": "(01) 261-8683",
+      "estado": "sin_verificar",
+      "fuentes": [
+        {
+          "url": "https://veterinariasperu.net/lima/",
+          "dato": "24 h",
+          "fecha": "14/12/2026"
+        }
+      ],
+      "notas": "Solo directorio."
+    },
+    {
+      "name": "Cedivet Hospital",
+      "dept": "Lima",
+      "city": "Los Olivos",
+      "address": "Av. Carlos Izaguirre 1280",
+      "phone": "950 439 093",
+      "estado": "sin_verificar",
+      "fuentes": [
+        {
+          "url": "https://bicentenariodelperu.pe/veterinarios-de-urgencia-y-clinicas-veterinarias-24-horas-en-lima/",
+          "dato": "24 h",
+          "fecha": "14/12/2026"
+        },
+        {
+          "url": "https://veterinariasperu.net/lima/",
+          "dato": "24 h, teléfono (01) 549-9477",
+          "fecha": "14/12/2026"
+        }
+      ],
+      "notas": "Dos directorios coinciden en dirección; teléfonos distintos."
+    },
+    {
+      "name": "Clínica Veterinaria Groomers",
+      "dept": "Lima",
+      "city": "Miraflores",
+      "address": "Av. Jorge Chávez 258",
+      "phone": "(01) 715-5454",
+      "estado": "sin_verificar",
+      "fuentes": [
+        {
+          "url": "https://lacamara.pe/conoce-4-veterinarias-que-atienden-las-24-horas/",
+          "dato": "24 h (artículo de 2022)",
+          "fecha": "14/12/2026"
+        }
+      ],
+      "notas": "Su web no se pudo abrir. Tiene más sedes (San Borja, Magdalena, La Molina)."
+    },
+    {
+      "name": "Clínica Veterinaria Groomers",
+      "dept": "Lima",
+      "city": "San Borja",
+      "address": "Av. Gálvez Barrenechea 819",
+      "phone": "986 785 217",
+      "estado": "sin_verificar",
+      "fuentes": [
+        {
+          "url": "https://bicentenariodelperu.pe/veterinarios-de-urgencia-y-clinicas-veterinarias-24-horas-en-lima/",
+          "dato": "24 h",
+          "fecha": "14/12/2026"
+        }
+      ],
+      "notas": "Solo un artículo."
+    },
+    {
+      "name": "Clínica Veterinaria Mar de Colas",
+      "dept": "Lima",
+      "city": "Santiago de Surco",
+      "address": "Av. Caminos del Inca 867",
+      "phone": "(01) 775-7763",
+      "estado": "sin_verificar",
+      "fuentes": [
+        {
+          "url": "https://bicentenariodelperu.pe/veterinarios-de-urgencia-y-clinicas-veterinarias-24-horas-en-lima/",
+          "dato": "24 h",
+          "fecha": "14/12/2026"
+        }
+      ],
+      "notas": "Otra fuente de 2022 la ubica en Av. Tomás Marzano 4391: no sé cuál está vigente."
+    },
+    {
+      "name": "Clínica Veterinaria Mar de Colas",
+      "dept": "Lima",
+      "city": "Miraflores",
+      "address": "Av. Comandante Espinar 176",
+      "phone": "(01) 457-7411",
+      "estado": "sin_verificar",
+      "fuentes": [
+        {
+          "url": "https://bicentenariodelperu.pe/veterinarios-de-urgencia-y-clinicas-veterinarias-24-horas-en-lima/",
+          "dato": "24 h",
+          "fecha": "14/12/2026"
+        }
+      ],
+      "notas": "Solo un artículo."
+    },
+    {
+      "name": "Clínica Veterinaria San Diego",
+      "dept": "Lima",
+      "city": "Miraflores",
+      "address": "Av. General Córdova 885, Santa Cruz",
+      "phone": "(01) 422-6451",
+      "estado": "sin_verificar",
+      "fuentes": [
+        {
+          "url": "https://lacamara.pe/conoce-4-veterinarias-que-atienden-las-24-horas/",
+          "dato": "24 h (artículo de 2022)",
+          "fecha": "14/12/2026"
+        },
+        {
+          "url": "https://bicentenariodelperu.pe/veterinarios-de-urgencia-y-clinicas-veterinarias-24-horas-en-lima/",
+          "dato": "24 h",
+          "fecha": "14/12/2026"
+        }
+      ],
+      "notas": "Dos artículos, ninguna fuente propia."
+    },
+    {
+      "name": "Clínica Veterinaria Gala Pets",
+      "dept": "Lima",
+      "city": "Jesús María",
+      "address": "Húsares de Junín 435",
+      "phone": "(01) 288-7133",
+      "estado": "sin_verificar",
+      "fuentes": [
+        {
+          "url": "https://bicentenariodelperu.pe/veterinarios-de-urgencia-y-clinicas-veterinarias-24-horas-en-lima/",
+          "dato": "24 h",
+          "fecha": "14/12/2026"
+        }
+      ],
+      "notas": "Solo un artículo."
+    },
+    {
+      "name": "Clínica Veterinaria Animal World",
+      "dept": "Lima",
+      "city": "Los Olivos",
+      "address": "Av. Santiago Antúnez de Mayolo 954",
+      "phone": "(01) 719-8311",
+      "estado": "sin_verificar",
+      "fuentes": [
+        {
+          "url": "https://bicentenariodelperu.pe/veterinarios-de-urgencia-y-clinicas-veterinarias-24-horas-en-lima/",
+          "dato": "24 h",
+          "fecha": "14/12/2026"
+        }
+      ],
+      "notas": "Solo un artículo."
+    },
+    {
+      "name": "ServipetSalud - Urgencias Veterinarias 24h",
+      "dept": "Lima",
+      "city": "Lima",
+      "address": "Av. Guzmán Blanco 234",
+      "phone": "937 320 238",
+      "estado": "sin_verificar",
+      "fuentes": [
+        {
+          "url": "https://vetsperuanas.org/veterinarias/lima/",
+          "dato": "nombre dice 24h",
+          "fecha": "14/12/2026"
+        }
+      ],
+      "notas": "Solo directorio; distrito no indicado."
+    },
+    {
+      "name": "SOS Veterinaria",
+      "dept": "Lima",
+      "city": "Miraflores",
+      "address": "Av. Mariscal La Mar 835",
+      "phone": "(01) 422-8024",
+      "estado": "sin_verificar",
+      "fuentes": [
+        {
+          "url": "https://veterinariasperu.net/lima/",
+          "dato": "24 h",
+          "fecha": "14/12/2026"
+        }
+      ],
+      "notas": "Solo directorio."
+    },
+    {
+      "name": "Centro Urgencias Veterinarias CUVET",
+      "dept": "Lima",
+      "city": "Lima",
+      "address": "Av. Canadá 3947",
+      "phone": "(01) 436-3405",
+      "estado": "sin_verificar",
+      "fuentes": [
+        {
+          "url": "https://veterinariasperu.net/lima/",
+          "dato": "24 h",
+          "fecha": "14/12/2026"
+        }
+      ],
+      "notas": "Solo directorio; distrito no indicado."
+    },
+    {
+      "name": "Aristocat - Los Olivos",
+      "dept": "Lima",
+      "city": "Los Olivos",
+      "address": "",
+      "phone": "910 041 537",
+      "estado": "sin_verificar",
+      "fuentes": [
+        {
+          "url": "https://www.aristocat.pe/sedes/san-juan-de-lurigancho/",
+          "dato": "'910 041 537 – 24 horas' para Los Olivos",
+          "fecha": "14/12/2026"
+        }
+      ],
+      "notas": "Web oficial, pero sin dirección."
+    }
+  ],
+  "descartadas": [
+    {
+      "name": "Clínica Veterinaria Pancho Cavero (Barranco y otras sedes)",
+      "motivo": "Su web ahora redirige a un sitio ajeno y un titular de prensa dice que cerró su cadena veterinaria. La sede Lince parece seguir como MedVet."
+    },
+    {
+      "name": "Animal Hospital (La Molina) y Pets Place La Molina",
+      "motivo": "Un directorio las da como 24 h, pero reseñas recientes dicen que no atienden de noche."
+    },
+    {
+      "name": "Vetconsul (Av. Bolivia 1082)",
+      "motivo": "Los domingos cierra a las 19:00: no es 24 h."
+    },
+    {
+      "name": "Lista de 5 clínicas 24 h del Callao en adoptagratis.com",
+      "motivo": "Teléfonos con pinta de inventados (654-3210, 321-4567): no la usé."
+    },
+    {
+      "name": "Veterinaria municipal de Miraflores",
+      "motivo": "Solo hay una nota de 2019, sin teléfono ni horario actual."
+    }
+  ]
+}

@@ -95,7 +95,7 @@ describe('es24Horas', () => {
 
 describe('enTitulo', () => {
   it('pasa a tipo título con conectores en minúscula', () => {
-    expect(enTitulo('HOSPITAL HIPOLITO UNANUE DE TACNA')).toBe('Hospital Hipolito Unanue de Tacna');
+    expect(enTitulo('HOSPITAL HIPOLITO UNANUE DE TACNA')).toBe('Hospital Hipólito Unanue de Tacna');
     expect(enTitulo('  AV.  INDEPENDENCIA S/N ')).toBe('Av. Independencia S/N');
   });
 
@@ -103,6 +103,27 @@ describe('enTitulo', () => {
     expect(enTitulo('HOSPITAL II ESSALUD HUARAZ')).toBe('Hospital II EsSalud Huaraz');
     expect(enTitulo('P.S. CAMBRUNE')).toBe('P.S. Cambrune');
     expect(enTitulo('JR. ATAHUALPA Nº 685 - ILAVE')).toBe('Jr. Atahualpa Nº 685 - Ilave');
+  });
+
+  it('pone las tildes que la fuente omite', () => {
+    expect(enTitulo('INSTITUTO NACIONAL DE CIENCIAS NEUROLOGICAS')).toBe('Instituto Nacional de Ciencias Neurológicas');
+    expect(enTitulo('HOSPITAL NACIONAL DOCENTE MADRE NIÑO SAN BARTOLOME')).toBe('Hospital Nacional Docente Madre Niño San Bartolomé');
+    expect(enTitulo('POLICLINICO SAN JOSE')).toBe('Policlínico San José');
+  });
+
+  it('pone mayúscula tras comillas y guiones, y reconoce siglas pegadas a un signo', () => {
+    expect(enTitulo('HOSPITAL PNP "AUGUSTO B. LEGUIA"')).toBe('Hospital PNP "Augusto B. Leguía"');
+    expect(enTitulo('INCOR –ESSALUD')).toBe('Incor –EsSalud');
+    expect(enTitulo('CENTRO DE ATENCION (SAMU)')).toBe('Centro de Atención (SAMU)');
+  });
+});
+
+describe('tipoRenipress: lugares que no atienden emergencias', () => {
+  it('descarta medicina legal, centros de imágenes y laboratorios aunque se clasifiquen como hospital', () => {
+    const instituto = { CLASIFICACION: 'INSTITUTOS DE SALUD ESPECIALIZADOS', INSTITUCION: 'MINISTERIO PUBLICO' };
+    expect(tipoRenipress(fila({ ...instituto, NOMBRE: 'INSTITUTO DE MEDICINA LEGAL Y CIENCIAS FORENSES "LEONIDAS AVENDAÑO URETA"' }))).toBeNull();
+    expect(tipoRenipress(fila({ ...instituto, NOMBRE: 'INSTITUTO DE IMAGENES MEDICAS', INSTITUCION: 'PRIVADO' }))).toBeNull();
+    expect(tipoRenipress(fila({ ...instituto, NOMBRE: 'INSTITUTO NACIONAL DE SALUD DEL NIÑO' }))).toBe('hospital');
   });
 });
 
@@ -112,7 +133,7 @@ describe('convertirFila', () => {
       lugar: {
         id: 'tacna-00002806',
         type: 'hospital',
-        name: 'Hospital Hipolito Unanue de Tacna',
+        name: 'Hospital Hipólito Unanue de Tacna',
         open24: true,
         dept: 'Tacna',
         city: 'Tacna',

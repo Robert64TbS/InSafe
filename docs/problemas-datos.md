@@ -159,3 +159,15 @@ Al resolver uno, márcalo como resuelto con la fecha y el commit, o bórralo.
 - **Por qué importa:** se lee peor y la búsqueda por nombre depende de `normalize()` para no fallar.
 - **Idea:** no corregir a mano. Si se hace algo, que sea una normalización conservadora en el script de
   publicación (espacios, mayúsculas sostenidas), sin inventar tildes.
+- **En parte resuelto (14/12/2026):** `lib/renipress.ts` pone tilde solo a palabras que siempre la llevan
+  (`CON_TILDE`: Clínica, Policlínico, Médico, Imágenes, Perú, Hipólito, Huánuco…), respeta las siglas
+  después de comillas, guiones y paréntesis ("–EsSalud", "(SAMU)") y no toca palabras ambiguas
+  que no están en la lista. Faltan direcciones y CGBVP/PNP.
+
+### 10. Lugares que no atienden emergencias
+
+- **Qué pasa:** RENIPRESS clasifica como hospital o instituto algunos lugares a los que no se va en una
+  emergencia: Medicina Legal, institutos de imágenes, laboratorios, bancos de sangre.
+- **Resuelto (14/12/2026):** `tipoRenipress` los descarta por nombre (`NOMBRE_SIN_EMERGENCIA`). Para casos
+  sueltos (un hospital que sí es 24 h, un teléfono que ya no contesta) está
+  `datos-fuentes/correcciones.json`; hay que llenarlo a mano con lo que se verifique.

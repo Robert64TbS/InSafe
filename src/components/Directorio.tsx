@@ -7,11 +7,13 @@ import { TYPES } from '@/data/content';
 import { useCarga } from '@/hooks/useDatos';
 import { cargarDepartamento, cargarIndice, cargarTodo } from '@/lib/datos';
 import { botonesPaginacion, filtrarLugares, hrefDirectorio, leerFiltros, paginar } from '@/lib/filtros';
+import { fmt, hav, miles, telOf } from '@/lib/format';
 import { hrefFicha, slugDepartamento } from '@/lib/ids';
 import { AvisoDatos } from './AvisoDatos';
 import { DirectoryFilters } from './DirectoryFilters';
 import { EstadoCarga } from './EstadoCarga';
-import { ArrowIcon, IconoTipo } from './Icons';
+import { ArrowIcon, IconoTipo, PhoneIcon } from './Icons';
+import { esUbicacionReal, useLocation } from './LocationProvider';
 
 /**
  * Directorio filtrado en el navegador. Con un departamento elegido se descarga solo su archivo;
@@ -27,11 +29,19 @@ export function Directorio() {
     return { indice, lugares };
   });
 
+  // Si ya compartiste tu ubicación en esta visita, lo más cercano va primero. El directorio no la pide:
+  // sirve para buscar cualquier lugar del país.
+  const { pos, status } = useLocation();
+  const desde = esUbicacionReal(status) ? pos : null;
   const resultados = useMemo(
-    () => (carga.estado === 'listo' ? filtrarLugares(carga.datos.lugares, filtros) : []),
+    () => {
+      if (carga.estado !== 'listo') return [];
+      const filtrados = filtrarLugares(carga.datos.lugares, filtros).map((p) => ({ ...p, d: desde ? hav(desde, p) : null }));
+      return desde ? filtrados.sort((a, b) => (a.d ?? 0) - (b.d ?? 0)) : filtrados;
+    },
     // Los filtros salen de la URL: su forma en texto basta para saber si cambiaron.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [carga, filtros.q, filtros.depto, filtros.tipo, filtros.h24]
+    [carga, filtros.q, filtros.depto, filtros.tipo, filtros.h24, desde?.lat, desde?.lon]
   );
   const pagina = paginar(resultados, filtros.pagina);
   const indice = carga.estado === 'listo' ? carga.datos.indice : null;
@@ -39,9 +49,9 @@ export function Directorio() {
 
   return (
     <>
-      <div className="fila-entre" style={{ marginBottom: 28 }}>
+      <div className="fila-entre dir-cabeza">
         <h1 className="h-page">Directorio nacional</h1>
-        {indice && <span className="muted meta">{`${total} instituciones en ${indice.departamentos.length} departamentos`}</span>}
+        {indice && <span className="muted meta">{`${miles(total)} lugares en ${indice.departamentos.length} departamentos`}</span>}
       </div>
 
       <DirectoryFilters initial={filtros} departamentos={indice?.departamentos.map((d) => d.nombre) ?? []} />
@@ -54,18 +64,29 @@ export function Directorio() {
         </div>
       ) : (
         <>
-          <div className="muted meta" role="status" style={{ marginBottom: 8 }}>
-            {resultados.length ? `Mostrando ${pagina.desde}–${pagina.hasta} de ${resultados.length} resultados` : '0 resultados'}
+          <div className="muted meta dir-resumen" role="status">
+            {resultados.length === 0
+              ? 'Ningún resultado'
+              : resultados.length === 1
+                ? '1 resultado'
+                : `${pagina.desde}–${pagina.hasta} de ${miles(resultados.length)} resultados${desde ? ', del más cercano al más lejano' : ''}`}
           </div>
           <div className="regla-arriba">
             {pagina.filas.map((r) => (
-              <Link key={r.id} href={hrefFicha(r.id)} prefetch={false} className="hover-neutral" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 24px', padding: '16px 4px', borderBottom: 'var(--borde)', textDecoration: 'none', color: 'var(--color-text)' }}>
-                <span style={{ flex: '3 1 280px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                  <span style={{ fontWeight: 700, fontSize: 17, lineHeight: 1.25, overflowWrap: 'anywhere' }}>{r.name}</span>
+              // Toda la fila abre la ficha (enlace estirado), menos el teléfono, que es su propio enlace:
+              // un <a> dentro de otro no es válido y en móvil el número tiene que poder marcarse directo.
+              <div key={r.id} className="dir-fila hover-neutral">
+                <span className="dir-fila-nombre">
+                  <Link href={hrefFicha(r.id)} prefetch={false} className="dir-fila-enlace">
+                    {r.name}
+                  </Link>
                   <span className="muted meta">{r.address}</span>
                 </span>
-                <span style={{ flex: '1 1 140px', fontSize: 'var(--text-meta)' }}>{`${r.city}, ${r.dept}`}</span>
-                <span style={{ flex: '1 1 120px', display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                <span className="dir-fila-lugar">
+                  {`${r.city}, ${r.dept}`}
+                  {r.d !== null && <span className="muted">{` · a ${fmt(r.d)}`}</span>}
+                </span>
+                <span className="dir-fila-chips">
                   <span className="chip chip-tipo">
                     <IconoTipo tipo={r.type} />
                     {TYPES[r.type]}
@@ -73,12 +94,16 @@ export function Directorio() {
                   {r.open24 && <span className="chip-red">24 h</span>}
                 </span>
                 {r.phone ? (
-                  <span style={{ flex: '1 1 130px', fontSize: 'var(--text-meta)', fontWeight: 700 }}>{r.phone}</span>
+                  <a href={telOf(r.phone)} className="b b-sm b-line dir-fila-tel">
+                    <PhoneIcon size={14} />
+                    <span>{r.phone}</span>
+                    <span className="sr-only">{`, llamar a ${r.name}`}</span>
+                  </a>
                 ) : (
                   <span className="muted meta sin-telefono-fila">Sin teléfono registrado</span>
                 )}
-                <ArrowIcon />
-              </Link>
+                <ArrowIcon aria-hidden className="dir-fila-flecha" />
+              </div>
             ))}
             {resultados.length === 0 && (
               <EstadoCarga
@@ -95,7 +120,7 @@ export function Directorio() {
             )}
           </div>
           {pagina.total > 1 && (
-            <nav aria-label="Paginación" className="segmentos" style={{ marginTop: 24 }}>
+            <nav aria-label="Paginación" className="segmentos dir-paginas">
               {botonesPaginacion(pagina.actual, pagina.total).map((b, i) => {
                 if (b.pagina === undefined) {
                   return (
