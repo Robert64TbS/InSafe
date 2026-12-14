@@ -10,6 +10,7 @@ import type { LatLon } from '@/lib/types';
 import { AvisoDatos } from './AvisoDatos';
 import { IconoTipo, PhoneIcon } from './Icons';
 import { MapView, type MapMarker } from './MapView';
+import { BuscarVeterinariasMaps } from './PetsExplorer';
 
 interface Props {
   det: Detail;
@@ -42,9 +43,9 @@ export function InstitutionView({ det, nearby, user = null }: Props) {
     [p.lat, p.lon, p.name, nearby, sel]
   );
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,420px),1fr))', gap: '32px 48px', alignItems: 'start' }}>
+    <div className="ficha-rejilla">
       <div>
-        <AvisoDatos donde="ficha" origen={p.fuente === 'ejemplo' ? 'ejemplo' : 'real'} />
+        <AvisoDatos donde="ficha" origen={p.fuente === 'ejemplo' ? 'ejemplo' : 'real'} numeroEmergencia={det.alternativa?.numero} />
         <h1 className="ficha-titulo">{p.name}</h1>
         <div className="ficha-chips">
           <span className="chip chip-tipo">
@@ -54,19 +55,28 @@ export function InstitutionView({ det, nearby, user = null }: Props) {
           {p.open24 && <span className="chip-red">Atiende 24 horas</span>}
         </div>
         {ambulancia && <p className="prose nota-ambulancias">{NOTA_AMBULANCIAS}</p>}
-        {!det.tel && <p className="muted ficha-sin-telefono">{`Este lugar no tiene teléfono registrado. En una emergencia, llama al ${det.alternativa.numero}.`}</p>}
+        {!det.tel && (
+          <p className="muted ficha-sin-telefono">
+            {det.alternativa
+              ? `Este lugar no tiene teléfono registrado. En una emergencia, llama al ${det.alternativa.numero}.`
+              : 'Este lugar no tiene teléfono registrado y puede haber cerrado. Busca otra veterinaria abierta en Google Maps.'}
+          </p>
+        )}
         <div className="ficha-acciones">
           {det.tel ? (
             <a href={det.tel} className="b b-xl b-red">
               <PhoneIcon size={18} />
               <span>Llamar {p.phone}</span>
             </a>
-          ) : (
+          ) : det.alternativa ? (
             <a href={`tel:${det.alternativa.numero}`} className="b b-xl b-red">
               <PhoneIcon size={18} />
               <span>Llamar {det.alternativa.numero}</span>
               <span className="sr-only">{` (${det.alternativa.quien})`}</span>
             </a>
+          ) : (
+            // Sin teléfono ni número nacional (veterinarias): buscar no es llamar, así que va en oscuro, no en rojo.
+            <BuscarVeterinariasMaps clase="b b-xl b-dark" />
           )}
           {!ambulancia && (
             <a href={det.route} target="_blank" rel="noopener noreferrer" className="b b-xl b-line">
@@ -79,18 +89,18 @@ export function InstitutionView({ det, nearby, user = null }: Props) {
             </a>
           )}
         </div>
-        <dl style={{ margin: 0, borderTop: 'var(--borde)' }}>
+        <dl className="ficha-datos">
           {det.rows.map((r) => (
-            <div key={r.k} style={{ display: 'grid', gridTemplateColumns: 'minmax(110px,160px) minmax(0,1fr)', gap: 16, padding: '14px 0', borderBottom: 'var(--borde)', fontSize: 'var(--text-body)' }}>
-              <dt className="muted" style={{ fontSize: 'var(--text-label)', letterSpacing: '0.06em', textTransform: 'uppercase', paddingTop: 3 }}>{r.k}</dt>
-              <dd style={{ margin: 0 }}>{r.v}</dd>
+            <div key={r.k} className="ficha-dato">
+              <dt className="muted">{r.k}</dt>
+              <dd>{r.v}</dd>
             </div>
           ))}
         </dl>
-        <p className="muted meta prose" style={{ margin: '16px 0 0' }}>
+        <p className="muted meta prose ficha-nota">
           Información referencial. Si no es una emergencia, llama antes de ir para confirmar horarios y servicios.
         </p>
-        <p className="meta" style={{ margin: '8px 0 0' }}>
+        <p className="meta ficha-reportar">
           <Link href={`/reportar?id=${encodeURIComponent(p.id)}`} className="tap-coarse">
             Reportar un dato incorrecto
           </Link>

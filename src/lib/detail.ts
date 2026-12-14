@@ -9,13 +9,25 @@ export interface Detail {
   /** Enlace tel: del lugar, o "" si la fuente no trae un teléfono usable. */
   tel: string;
   route: string;
-  /** Número nacional que se ofrece si el lugar no tiene teléfono: el que atiende ese tipo de emergencia. */
-  alternativa: { numero: string; quien: string };
+  /**
+   * Número nacional que se ofrece si el lugar no tiene teléfono: el que atiende ese tipo de emergencia.
+   * null para las veterinarias: no hay un número nacional para mascotas.
+   */
+  alternativa: NumeroNacional | null;
   rows: { k: string; v: string }[];
 }
 
-/** 105 para la policía, 116 para los bomberos; para todo lo demás (salud), el 106 del SAMU. */
-export function numeroAlternativo(type: PlaceType): Detail['alternativa'] {
+export interface NumeroNacional {
+  numero: string;
+  quien: string;
+}
+
+/**
+ * 105 para la policía, 116 para los bomberos y el 106 del SAMU para los lugares de salud.
+ * Las veterinarias no tienen uno: el 106 es para personas y ofrecerlo con una mascota confunde.
+ */
+export function numeroAlternativo(type: PlaceType): NumeroNacional | null {
+  if (type === 'veterinaria') return null;
   if (type === 'comisaria') return { numero: '105', quien: 'Central de emergencias de la PNP' };
   if (type === 'bomberos') return { numero: '116', quien: 'Central de emergencias de los bomberos' };
   return { numero: '106', quien: 'ambulancia SAMU' };

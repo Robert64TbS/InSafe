@@ -33,9 +33,13 @@ describe('buildDetail', () => {
   });
 
   it('sin teléfono ofrece el número nacional que corresponde al tipo de lugar', () => {
-    expect(buildDetail(lugar({ type: 'comisaria', phone: '' })).alternativa.numero).toBe('105');
-    expect(buildDetail(lugar({ type: 'bomberos', phone: '' })).alternativa.numero).toBe('116');
-    expect(buildDetail(lugar({ type: 'posta', phone: '' })).alternativa.numero).toBe('106');
+    expect(buildDetail(lugar({ type: 'comisaria', phone: '' })).alternativa?.numero).toBe('105');
+    expect(buildDetail(lugar({ type: 'bomberos', phone: '' })).alternativa?.numero).toBe('116');
+    expect(buildDetail(lugar({ type: 'posta', phone: '' })).alternativa?.numero).toBe('106');
+  });
+
+  it('no ofrece el 106 ni otro número nacional para una veterinaria', () => {
+    expect(buildDetail(lugar({ type: 'veterinaria', phone: '' })).alternativa).toBeNull();
   });
 
   it('dice que falta la dirección en vez de dejarla en blanco', () => {
