@@ -53,6 +53,22 @@ export interface IndiceDatos {
   fuentes?: FuenteDato[];
   /** Lugares publicados de cada tipo. Un tipo sin lugares no aparece. Falta en índices anteriores. */
   tipos?: Partial<Record<PlaceType, number>>;
+  /** Cifras por fuente, para /sobre-los-datos y la fila "Fuente" de la ficha. Falta en índices anteriores. */
+  resumenFuentes?: Partial<Record<FuenteDato, ResumenFuente>>;
+  /** Cifras por tipo de lugar, para /sobre-los-datos. Falta en índices anteriores. */
+  resumenTipos?: Partial<Record<PlaceType, CifrasLugares>>;
+}
+
+/** Cuántos lugares hay y cuántos traen los datos que más importan en una emergencia. */
+export interface CifrasLugares {
+  total: number;
+  conTelefono: number;
+  atiende24: number;
+}
+
+export interface ResumenFuente extends CifrasLugares {
+  /** Fecha de los datos (aaaa-mm-dd): el corte del archivo o el día de la descarga. null si no hay una sola. */
+  fecha: string | null;
 }
 
 /** Contenido de public/datos/departamentos/<slug>.json y public/datos/celdas/<clave>.json. */

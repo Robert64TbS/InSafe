@@ -8,7 +8,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { lugaresDeRegistro, type ArchivoRegistro, type LugarRegistro } from '../../src/lib/registro';
-import type { Place } from '../../src/lib/types';
+import type { CargaFuente } from '../publicar';
 
 export const CARPETA_REGISTRO = join(process.cwd(), 'datos-fuentes', 'registro');
 
@@ -21,7 +21,7 @@ export function archivosRegistro(): string[] {
     .map((n) => join(CARPETA_REGISTRO, n));
 }
 
-export function cargarRegistro(): Place[] {
+export function cargarRegistro(): CargaFuente {
   const entrada: LugarRegistro[] = [];
   for (const ruta of archivosRegistro()) {
     entrada.push(...(JSON.parse(readFileSync(ruta, 'utf8')) as ArchivoRegistro).lugares);
@@ -34,5 +34,6 @@ export function cargarRegistro(): Place[] {
   if (r.porRevisar.length) {
     console.log(`  coordenadas por revisar en el mapa (quita revisarUbicacion para publicarlos): ${r.porRevisar.join(', ')}`);
   }
-  return r.lugares;
+  // Cada lugar del registro anota sus propias fuentes y fechas: no hay una sola fecha.
+  return { lugares: r.lugares, fecha: null };
 }
