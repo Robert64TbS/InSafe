@@ -8,6 +8,7 @@
     "datos:bomberos": "tsx scripts/descargar-bomberos.ts",
     "datos:comisarias": "tsx scripts/descargar-comisarias.ts",
     "datos:veterinarias": "tsx scripts/descargar-veterinarias.ts",
+    "datos:geocodificar": "tsx scripts/geocodificar-registro.ts",
     "predev": "npm run datos",
     "dev": "next dev",
     "prebuild": "npm run datos",

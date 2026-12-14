@@ -19,6 +19,7 @@ npm run datos:descargar  # baja el CSV más reciente de RENIPRESS a datos-crudos
 npm run datos:bomberos   # baja las compañías del CGBVP y las estaciones de OSM a datos-crudos/ (para cgbvp)
 npm run datos:comisarias # baja las comisarías del MININTER (solo desde el Perú) a datos-fuentes/pnp/; sube ese archivo
 npm run datos:veterinarias # baja las veterinarias de OpenStreetMap a datos-crudos/veterinarias/
+npm run datos:geocodificar # completa con Nominatim las coordenadas que faltan en datos-fuentes/registro/
 npm run datos          # vuelve a generar public/datos/ desde la fuente elegida
 ```
 
@@ -36,7 +37,7 @@ Las `NEXT_PUBLIC_*` las **incrusta Next en el bundle del navegador al compilar**
 
 | Variable | Uso | Por defecto |
 | --- | --- | --- |
-| `DATOS_FUENTE` | Qué lugares publica `npm run datos`: `ejemplo`, `renipress`, `cgbvp`, `pnp` o `veterinarias`, o varias separadas por comas (`renipress,cgbvp,pnp,veterinarias`). Solo la leen los scripts, no llega al navegador | `ejemplo` |
+| `DATOS_FUENTE` | Qué lugares publica `npm run datos`: `ejemplo`, `renipress`, `cgbvp`, `pnp`, `veterinarias` o `registro`, o varias separadas por comas (`renipress,cgbvp,pnp,veterinarias,registro`). Solo la leen los scripts, no llega al navegador | `ejemplo` |
 | `NEXT_PUBLIC_TILE_URL` | Plantilla de teselas del mapa (`{z}/{x}/{y}`, opcional `{s}` y `{r}`) | CARTO `voyager` |
 | `NEXT_PUBLIC_TILE_ATTRIBUTION` | Texto de atribución en la esquina del mapa | `© OpenStreetMap © CARTO` |
 | `NEXT_PUBLIC_AVISO_DATOS` | Muestra el aviso "datos sin verificar" con datos reales. Con datos de ejemplo el aviso sale siempre. Ponla en `false` solo con datos revisados | `true` |
@@ -132,6 +133,11 @@ public/datos/
   1. `npm run datos:veterinarias` descarga a `datos-crudos/veterinarias/veterinarias-<fecha>.json` los `amenity=veterinary` del Perú desde Overpass (OSM, ODbL), agrupados por departamento (`ISO3166-2`, PE-LMA cuenta como Lima). Si no hay descarga, `npm run datos` la hace sola.
   2. Se publican las que tienen nombre, coordenadas y departamento. `open24` solo con `opening_hours=24/7`. El id es `<departamento>-osm<n|w|r><id de OSM>`.
   3. OSM no tiene todas las veterinarias: mientras el índice no traiga ninguna (`tipos.veterinaria`), la sección Mascotas no promete veterinarias y ofrece buscarlas en Google Maps.
+
+- **`registro`**: lugares cargados a mano en [`datos-fuentes/registro/`](datos-fuentes/registro/) ([scripts/fuentes/registro.ts](scripts/fuentes/registro.ts), [lib/registro.ts](src/lib/registro.ts)), para lo que ninguna fuente pública trae bien. Hoy: [veterinarias 24 h de Lima](datos-fuentes/registro/veterinarias-24h-lima.json).
+  1. Cada lugar lleva los campos de `Place` más `estado` (`confirmado`: web oficial y otra fuente coinciden; `oficial`: solo la web oficial; `sin_verificar`), `fuentes` (url, dato y fecha) y `notas`. Los archivos se suben al repositorio: son la única copia.
+  2. Se publican los `confirmado` u `oficial` que tienen coordenadas. Las coordenadas se completan con `npm run datos:geocodificar` (Nominatim, un pedido por segundo); si no llega al número de puerta, marca `revisarUbicacion` y el lugar no se publica hasta que revises el punto en el mapa y quites la marca. Nunca las pongas a ojo.
+  3. El id es `<departamento>-<código sin guiones>`. `pendientes` y `descartadas` son la lista de trabajo: no se publican hasta pasarlas a `lugares` con su fuente.
 
 **Correcciones manuales.** Después de juntar las fuentes, `npm run datos` aplica [`datos-fuentes/correcciones.json`](datos-fuentes/correcciones.json) (`lib/correcciones.ts`): por id de lugar se puede ocultar un lugar o cambiar su tipo, nombre, `open24`, teléfono o dirección, siempre con un `motivo`. El script avisa de los ids que ya no existen. Úsalo para lo que la fuente tiene mal y no se arregla con una regla general (por ejemplo, un hospital que sí atiende 24 h o un teléfono que ya no contesta).
 

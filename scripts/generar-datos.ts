@@ -5,6 +5,7 @@
  *   cgbvp      compañías de bomberos del CGBVP con coordenadas de OpenStreetMap; si no hay descarga, la hace
  *   pnp        comisarías básicas y de Familia del MININTER con teléfonos de OpenStreetMap; ídem
  *   veterinarias  veterinarias de OpenStreetMap; ídem
+ *   registro      lugares cargados a mano en datos-fuentes/registro/ (ver src/lib/registro.ts)
  * Ejemplo: DATOS_FUENTE=renipress,cgbvp,pnp,veterinarias
  *
  * Después aplica las correcciones manuales de datos-fuentes/correcciones.json.
@@ -18,6 +19,7 @@ import { generarDirectorioEjemplo } from '../src/lib/directorioEjemplo';
 import type { Place } from '../src/lib/types';
 import { cargarBomberos } from './fuentes/cgbvp';
 import { cargarComisarias } from './fuentes/pnp';
+import { cargarRegistro } from './fuentes/registro';
 import { cargarRenipress } from './fuentes/renipress';
 import { cargarVeterinarias } from './fuentes/veterinarias';
 import { publicar } from './publicar';
@@ -33,7 +35,8 @@ const FUENTES: Record<string, () => Place[] | Promise<Place[]>> = {
   renipress: cargarRenipress,
   cgbvp: cargarBomberos,
   pnp: cargarComisarias,
-  veterinarias: cargarVeterinarias
+  veterinarias: cargarVeterinarias,
+  registro: cargarRegistro
 };
 
 const ARCHIVO_CORRECCIONES = join(process.cwd(), 'datos-fuentes', 'correcciones.json');
