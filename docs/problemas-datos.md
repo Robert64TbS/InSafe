@@ -171,3 +171,17 @@ Al resolver uno, márcalo como resuelto con la fecha y el commit, o bórralo.
 - **Resuelto (14/12/2026):** `tipoRenipress` los descarta por nombre (`NOMBRE_SIN_EMERGENCIA`). Para casos
   sueltos (un hospital que sí es 24 h, un teléfono que ya no contesta) está
   `datos-fuentes/correcciones.json`; hay que llenarlo a mano con lo que se verifique.
+
+### 11. Veterinarias 24 h del registro manual sin ubicación precisa
+
+- **Qué pasa:** `npm run datos:geocodificar` (14/12/2026) ubicó en Nominatim solo 2 de las 13 veterinarias
+  de `datos-fuentes/registro/veterinarias-24h-lima.json`. 7 quedaron con `revisarUbicacion: true` porque
+  Nominatim solo llegó a la avenida (rondon, vetivet, heyvetreducto, heyvetelpolo, medvetlince,
+  caverosurco, gavetpuentepiedra) y 4 no dieron resultado porque la dirección es una referencia
+  (cimevet, gavetcarabayllo, vetfom, aristocatsjl). Solo se publican 2.
+- **Ojo:** `lima-vet24gavetlosolivos` se publicó, pero el punto cayó en "BBVA Perú, Av. Carlos Alberto
+  Izaguirre": puede ser un edificio vecino y no la clínica (Av. Carlos Izaguirre 1036).
+- **Por qué importa:** son justo las que atienden de noche; sin coordenadas no aparecen en "Cerca de ti".
+- **Idea:** poner las coordenadas a mano mirando el mapa (o la ficha de Google/OSM del local), quitar
+  `revisarUbicacion` y dejar la fuente anotada.
+
