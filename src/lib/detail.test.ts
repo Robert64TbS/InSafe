@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildDetail, nearbyOf, textoUbicacion } from './detail';
+import { buildDetail, nearbyOf, textoFuente, textoUbicacion } from './detail';
 import type { Place } from './types';
 
 const lugar = (cambios: Partial<Place> = {}): Place => ({
@@ -84,5 +84,17 @@ describe('textoUbicacion', () => {
   it('muestra solo el departamento si falta el distrito, sin coma suelta', () => {
     expect(textoUbicacion(lugar({ city: '' }))).toBe('Tacna');
     expect(textoUbicacion(lugar({ city: '   ' }))).toBe('Tacna');
+  });
+});
+
+describe('textoFuente', () => {
+  it('nombra la fuente del lugar', () => {
+    expect(textoFuente({ fuente: 'renipress', phone: '' })).toBe('RENIPRESS (SUSALUD)');
+  });
+
+  it('dice cuando un dato viene de OpenStreetMap', () => {
+    expect(textoFuente({ fuente: 'cgbvp', phone: '' })).toMatch(/ubicación de OpenStreetMap$/);
+    expect(textoFuente({ fuente: 'pnp', phone: '(01) 418-2200' })).toMatch(/teléfono de OpenStreetMap$/);
+    expect(textoFuente({ fuente: 'pnp', phone: '' })).not.toMatch(/OpenStreetMap/);
   });
 });

@@ -3,8 +3,11 @@
 import Link from 'next/link';
 import { useMemo, useState, type CSSProperties } from 'react';
 import { NOTA_AMBULANCIAS, REPORTES_ACTIVO } from '@/data/content';
+import { useCarga } from '@/hooks/useDatos';
+import { cargarIndice } from '@/lib/datos';
 import type { Detail, NearbyItem } from '@/lib/detail';
 import { wazeUrl } from '@/lib/format';
+import { fechaLegible } from '@/lib/resumenDatos';
 import { TYPE_COLOR } from '@/lib/typeColors';
 import type { LatLon } from '@/lib/types';
 import { AvisoDatos } from './AvisoDatos';
@@ -22,6 +25,9 @@ interface Props {
 export function InstitutionView({ det, nearby, user = null }: Props) {
   const { place: p } = det;
   const ambulancia = p.type === 'ambulancia';
+  // La fecha de los datos de la fuente está en el índice (ya en caché si se llegó desde el directorio o el mapa).
+  const [indice] = useCarga('indice', cargarIndice);
+  const fechaFuente = indice.estado === 'listo' ? (indice.datos.resumenFuentes?.[p.fuente]?.fecha ?? null) : null;
   // Lugar de "También cerca" resaltado al tocar su número en el mapa.
   const [sel, setSel] = useState<string | null>(null);
   // El lugar de la ficha va en oscuro con "+"; los cercanos, con el número y el color de su tipo, como en "Cerca de ti".
@@ -93,7 +99,17 @@ export function InstitutionView({ det, nearby, user = null }: Props) {
           {det.rows.map((r) => (
             <div key={r.k} className="ficha-dato">
               <dt className="muted">{r.k}</dt>
-              <dd>{r.v}</dd>
+              <dd>
+                {r.v}
+                {r.clave === 'fuente' && (
+                  <>
+                    {fechaFuente && <span className="muted">{` · datos al ${fechaLegible(fechaFuente)}`}</span>}
+                    <Link href="/sobre-los-datos" className="tap-coarse ficha-fuente-enlace">
+                      De dónde vienen los datos
+                    </Link>
+                  </>
+                )}
+              </dd>
             </div>
           ))}
         </dl>

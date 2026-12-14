@@ -1,4 +1,4 @@
-import { TYPES } from '@/data/content';
+import { FUENTES_DATOS, TYPES } from '@/data/content';
 import { fmt, hav, routeUrl, telOf } from './format';
 import { hrefFicha } from './ids';
 import type { Place, PlaceType } from './types';
@@ -14,7 +14,8 @@ export interface Detail {
    * null para las veterinarias: no hay un número nacional para mascotas.
    */
   alternativa: NumeroNacional | null;
-  rows: { k: string; v: string }[];
+  /** Filas de datos. `clave` marca las que la ficha completa (la fuente lleva fecha y enlace). */
+  rows: { k: string; v: string; clave?: 'fuente' }[];
 }
 
 export interface NumeroNacional {
@@ -31,6 +32,17 @@ export function numeroAlternativo(type: PlaceType): NumeroNacional | null {
   if (type === 'comisaria') return { numero: '105', quien: 'Central de emergencias de la PNP' };
   if (type === 'bomberos') return { numero: '116', quien: 'Central de emergencias de los bomberos' };
   return { numero: '106', quien: 'ambulancia SAMU' };
+}
+
+/**
+ * De dónde sale el lugar, para la fila "Fuente". Dice también cuando un dato viene de otra fuente:
+ * la ubicación de los bomberos y el teléfono de las comisarías salen de OpenStreetMap.
+ */
+export function textoFuente(p: Pick<Place, 'fuente' | 'phone'>): string {
+  const nombre = FUENTES_DATOS[p.fuente].nombre;
+  if (p.fuente === 'cgbvp') return `${nombre}; ubicación de OpenStreetMap`;
+  if (p.fuente === 'pnp' && p.phone) return `${nombre}; teléfono de OpenStreetMap`;
+  return nombre;
 }
 
 /** "Distrito, Departamento", o solo el departamento: algunas fuentes (CGBVP, OSM) no traen el distrito. */
@@ -53,6 +65,7 @@ export function buildDetail(p: Place): Detail {
       // No se inventa un horario: si no atiende 24 horas, el dato real aún no lo tenemos.
       { k: 'Horario', v: p.open24 ? 'Lunes a domingo, 24 horas' : 'Sin horario registrado. Llama antes de ir.' },
       { k: 'Teléfono', v: p.phone || 'Sin teléfono registrado' },
+      { k: 'Fuente', v: textoFuente(p), clave: 'fuente' },
       { k: 'Verificado', v: p.fuente === 'ejemplo' ? 'Sin verificar (dato de ejemplo)' : p.verified || 'Sin verificar' }
     ]
   };

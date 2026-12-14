@@ -960,6 +960,7 @@ select.f-input {
 }
 .ficha-dato dt { font-size: var(--text-label); letter-spacing: 0.06em; text-transform: uppercase; padding-top: 3px; }
 .ficha-dato dd { margin: 0; overflow-wrap: anywhere; }
+.ficha-fuente-enlace { display: flex; align-items: center; width: fit-content; margin-top: 4px; font-size: var(--text-meta); }
 .ficha-nota { margin: 16px 0 0; }
 .ficha-reportar { margin: 8px 0 0; }
 
