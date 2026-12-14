@@ -185,3 +185,13 @@ Al resolver uno, márcalo como resuelto con la fecha y el commit, o bórralo.
 - **Idea:** poner las coordenadas a mano mirando el mapa (o la ficha de Google/OSM del local), quitar
   `revisarUbicacion` y dejar la fuente anotada.
 
+### 12. Lugares sin distrito
+
+- **Qué pasa:** 596 lugares publicados (14/12/2026) tienen `city` vacío: 148 compañías de bomberos del
+  CGBVP y 448 veterinarias de OSM. Ejemplo: `amazonas-b97` (Compañía de Bomberos Bagua N.° 97).
+- **Ya corregido en la interfaz:** el directorio mostraba ", Lima" con la coma suelta; ahora usa
+  `textoUbicacion()` (`lib/detail.ts`) y muestra solo el departamento.
+- **Por qué importa:** sin distrito no salen en la lista de distritos para elegir sin GPS ni al buscar
+  por distrito.
+- **Idea:** completar el distrito desde las coordenadas (cruce con los centroides de `distritos.json`
+  o con la capa de límites del INEI) en el script de publicación, sin inventarlo si cae en el borde.

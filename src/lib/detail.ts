@@ -21,6 +21,11 @@ export function numeroAlternativo(type: PlaceType): Detail['alternativa'] {
   return { numero: '106', quien: 'ambulancia SAMU' };
 }
 
+/** "Distrito, Departamento", o solo el departamento: algunas fuentes (CGBVP, OSM) no traen el distrito. */
+export function textoUbicacion(p: Pick<Place, 'city' | 'dept'>): string {
+  return [p.city, p.dept].map((t) => t.trim()).filter(Boolean).join(', ');
+}
+
 // Solo datos que trae la fuente: ni seguros ni servicios, que ninguna fuente publica todavía.
 export function buildDetail(p: Place): Detail {
   return {
@@ -32,8 +37,7 @@ export function buildDetail(p: Place): Detail {
     rows: [
       // Las comisarías del MININTER no traen dirección.
       { k: 'Dirección', v: p.address || 'Sin dirección registrada' },
-      // Algunas fuentes (CGBVP) no siempre traen el distrito.
-      { k: 'Ubicación', v: [p.city, p.dept].filter(Boolean).join(', ') },
+      { k: 'Ubicación', v: textoUbicacion(p) },
       // No se inventa un horario: si no atiende 24 horas, el dato real aún no lo tenemos.
       { k: 'Horario', v: p.open24 ? 'Lunes a domingo, 24 horas' : 'Sin horario registrado. Llama antes de ir.' },
       { k: 'Teléfono', v: p.phone || 'Sin teléfono registrado' },

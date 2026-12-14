@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildDetail, nearbyOf } from './detail';
+import { buildDetail, nearbyOf, textoUbicacion } from './detail';
 import type { Place } from './types';
 
 const lugar = (cambios: Partial<Place> = {}): Place => ({
@@ -69,5 +69,16 @@ describe('nearbyOf', () => {
     expect(cerca[0]).toMatchObject({ type: 'veterinaria', typeLabel: 'Veterinaria', lon: -70.2463, href: '/institucion?id=c1' });
     expect(cerca[0].lat).toBeCloseTo(-18.0056, 6);
     expect(cerca[0].dist).toBe('110 m');
+  });
+});
+
+describe('textoUbicacion', () => {
+  it('une distrito y departamento', () => {
+    expect(textoUbicacion(lugar())).toBe('Tacna, Tacna');
+  });
+
+  it('muestra solo el departamento si falta el distrito, sin coma suelta', () => {
+    expect(textoUbicacion(lugar({ city: '' }))).toBe('Tacna');
+    expect(textoUbicacion(lugar({ city: '   ' }))).toBe('Tacna');
   });
 });
