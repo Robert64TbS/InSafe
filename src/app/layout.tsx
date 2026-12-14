@@ -5,6 +5,7 @@ import { Header } from '@/components/Header';
 import { BarraInferior } from '@/components/BarraInferior';
 import { Footer } from '@/components/Footer';
 import { LocationProvider } from '@/components/LocationProvider';
+import { RegistrarSW } from '@/components/RegistrarSW';
 import { SCRIPT_TEMA } from '@/lib/tema';
 
 const archivo = Archivo({ subsets: ['latin'], weight: ['400', '600', '700'], variable: '--font-archivo', display: 'swap' });
@@ -50,6 +51,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
             <BarraInferior />
           </div>
         </LocationProvider>
+        <RegistrarSW />
       </body>
     </html>
   );
