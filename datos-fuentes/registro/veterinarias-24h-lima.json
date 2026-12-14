@@ -16,8 +16,8 @@
       "city": "Santiago de Surco",
       "address": "Av. Pedro Venturo 104, Urb. Higuereta",
       "phone": "(01) 208-4900",
-      "lat": null,
-      "lon": null,
+      "lat": -12.123926,
+      "lon": -76.99032,
       "verified": "",
       "estado": "confirmado",
       "fuentes": [
@@ -30,12 +30,18 @@
           "url": "https://bicentenariodelperu.pe/veterinarios-de-urgencia-y-clinicas-veterinarias-24-horas-en-lima/",
           "dato": "misma dirección y teléfono, la lista como 24 h",
           "fecha": "14/12/2026"
+        },
+        {
+          "url": "https://nominatim.openstreetmap.org",
+          "dato": "coordenadas de \"Avenida Pedro Venturo, Urb. La Alborada, Higuereta, Santiago de Surco, Lima, Lima Metropolitana, Lima, 15039, Perú\"",
+          "fecha": "14/12/2026"
         }
       ],
       "telefonosExtra": [
         "924 679 664"
       ],
-      "notas": "La web no da horario general; las 24 h son de emergencias e internamiento."
+      "notas": "La web no da horario general; las 24 h son de emergencias e internamiento.",
+      "revisarUbicacion": true
     },
     {
       "id": "lima-vet24vetivet",
@@ -46,8 +52,8 @@
       "city": "San Borja",
       "address": "Av. Aviación 3001",
       "phone": "(01) 748-8000",
-      "lat": null,
-      "lon": null,
+      "lat": -12.111717,
+      "lon": -77.000054,
       "verified": "",
       "estado": "oficial",
       "fuentes": [
@@ -55,11 +61,17 @@
           "url": "https://www.vetivet.pe/",
           "dato": "dirección, central y 'Atención de Emergencias 24 horas al día'",
           "fecha": "14/12/2026"
+        },
+        {
+          "url": "https://nominatim.openstreetmap.org",
+          "dato": "coordenadas de \"Avenida Aviación, Urb. Juan XXIII, San Borja, Lima, Lima Metropolitana, Lima, 15038, Perú\"",
+          "fecha": "14/12/2026"
         }
       ],
       "telefonosExtra": [
         "949 116 773"
-      ]
+      ],
+      "revisarUbicacion": true
     },
     {
       "id": "lima-vet24heyvetreducto",
@@ -70,8 +82,8 @@
       "city": "Miraflores",
       "address": "Av. Reducto 1518",
       "phone": "(01) 628-2000",
-      "lat": null,
-      "lon": null,
+      "lat": -12.133545,
+      "lon": -77.023303,
       "verified": "",
       "estado": "oficial",
       "fuentes": [
@@ -79,9 +91,15 @@
           "url": "https://www.heyvet.pe/",
           "dato": "dirección, teléfono y 'Emergencias 24 horas'",
           "fecha": "14/12/2026"
+        },
+        {
+          "url": "https://nominatim.openstreetmap.org",
+          "dato": "coordenadas de \"Avenida Reducto, San Antonio, Miraflores, Lima, Lima Metropolitana, Lima, 15049, Perú\"",
+          "fecha": "14/12/2026"
         }
       ],
-      "notas": "Consultas L-S 8:00-20:00; emergencias 24 h."
+      "notas": "Consultas L-S 8:00-20:00; emergencias 24 h.",
+      "revisarUbicacion": true
     },
     {
       "id": "lima-vet24heyvetelpolo",
@@ -92,8 +110,8 @@
       "city": "Santiago de Surco",
       "address": "Av. El Polo 348",
       "phone": "(01) 628-2000",
-      "lat": null,
-      "lon": null,
+      "lat": -12.099187,
+      "lon": -76.97083,
       "verified": "",
       "estado": "oficial",
       "fuentes": [
@@ -101,9 +119,15 @@
           "url": "https://www.heyvet.pe/",
           "dato": "dirección, teléfono y 'Emergencias 24 horas'",
           "fecha": "14/12/2026"
+        },
+        {
+          "url": "https://nominatim.openstreetmap.org",
+          "dato": "coordenadas de \"Avenida El Polo, El Derby de Monterrico, Monterrico, Santiago de Surco, Lima, Lima Metropolitana, Lima, 15023, Perú\"",
+          "fecha": "14/12/2026"
         }
       ],
-      "notas": "Consultas L-S 8:00-20:00; emergencias 24 h. La sede La Planicie no es 24 h."
+      "notas": "Consultas L-S 8:00-20:00; emergencias 24 h. La sede La Planicie no es 24 h.",
+      "revisarUbicacion": true
     },
     {
       "id": "lima-vet24medvetlince",
@@ -114,8 +138,8 @@
       "city": "Lince",
       "address": "Av. Militar 2026",
       "phone": "936 283 095",
-      "lat": null,
-      "lon": null,
+      "lat": -12.081747,
+      "lon": -77.031733,
       "verified": "",
       "estado": "oficial",
       "fuentes": [
@@ -123,9 +147,15 @@
           "url": "https://medvet.pe/nuestros-servicios/emergencias-24-horas-sede-lince/",
           "dato": "dirección, teléfono y 'las 24 horas del día, los 7 días de la semana'",
           "fecha": "14/12/2026"
+        },
+        {
+          "url": "https://nominatim.openstreetmap.org",
+          "dato": "coordenadas de \"Avenida Militar, Lince, Lima, Lima Metropolitana, Lima, 15046, Perú\"",
+          "fecha": "14/12/2026"
         }
       ],
-      "notas": "Un artículo atribuye este mismo teléfono a 'Pancho Cavero Lince': parece la misma clínica con otro nombre. La sede de San Juan de Miraflores no figura como 24 h."
+      "notas": "Un artículo atribuye este mismo teléfono a 'Pancho Cavero Lince': parece la misma clínica con otro nombre. La sede de San Juan de Miraflores no figura como 24 h.",
+      "revisarUbicacion": true
     },
     {
       "id": "lima-vet24caverosurco",
@@ -136,8 +166,8 @@
       "city": "Santiago de Surco",
       "address": "Av. Primavera 1780",
       "phone": "(01) 435-5218",
-      "lat": null,
-      "lon": null,
+      "lat": -12.104041,
+      "lon": -76.963897,
       "verified": "",
       "estado": "oficial",
       "fuentes": [
@@ -145,12 +175,18 @@
           "url": "https://veterinariacavero.com/",
           "dato": "dirección, teléfonos y 'Emergencias 24 Horas'",
           "fecha": "14/12/2026"
+        },
+        {
+          "url": "https://nominatim.openstreetmap.org",
+          "dato": "coordenadas de \"Avenida Primavera, Parque Primavera, Monterrico, Santiago de Surco, Lima, Lima Metropolitana, Lima, 15023, Perú\"",
+          "fecha": "14/12/2026"
         }
       ],
       "telefonosExtra": [
         "987 847 761",
         "(01) 435-6235"
-      ]
+      ],
+      "revisarUbicacion": true
     },
     {
       "id": "lima-vet24cimevet",
@@ -183,8 +219,8 @@
       "city": "San Martín de Porres",
       "address": "Av. Perú 3315",
       "phone": "961 753 435",
-      "lat": null,
-      "lon": null,
+      "lat": -12.031441,
+      "lon": -77.08315,
       "verified": "",
       "estado": "oficial",
       "fuentes": [
@@ -196,6 +232,11 @@
         {
           "url": "https://veterinariasperu.net/callao/",
           "dato": "una 'Clínica Veterinaria – Emergencias 24 horas' en Av. Perú cdra 34, SMP, pero con teléfono 986 037 743",
+          "fecha": "14/12/2026"
+        },
+        {
+          "url": "https://nominatim.openstreetmap.org",
+          "dato": "coordenadas de \"3315, Avenida Perú, Perú 7ma Zona, Perú 3ra Zona, San Martín de Porres, Lima, Lima Metropolitana, Lima, 15106, Perú\"",
           "fecha": "14/12/2026"
         }
       ],
@@ -210,14 +251,19 @@
       "city": "Los Olivos",
       "address": "Av. Carlos Izaguirre 1036",
       "phone": "993 580 357",
-      "lat": null,
-      "lon": null,
+      "lat": -11.991675,
+      "lon": -77.072557,
       "verified": "",
       "estado": "oficial",
       "fuentes": [
         {
           "url": "https://veterinariagavetperu.com/",
           "dato": "dirección, teléfono y 'VETERINARIA 24 HORAS'",
+          "fecha": "14/12/2026"
+        },
+        {
+          "url": "https://nominatim.openstreetmap.org",
+          "dato": "coordenadas de \"BBVA Perú, Avenida Carlos Alberto Izaguirre, Urbanización Villa los Ángeles, Los Olivos, Lima, Lima Metropolitana, Lima, 15301, Perú\"",
           "fecha": "14/12/2026"
         }
       ]
@@ -231,8 +277,8 @@
       "city": "Puente Piedra",
       "address": "Av. Puente Piedra 563",
       "phone": "960 814 125",
-      "lat": null,
-      "lon": null,
+      "lat": -11.859082,
+      "lon": -77.081275,
       "verified": "",
       "estado": "oficial",
       "fuentes": [
@@ -245,9 +291,15 @@
           "url": "https://bicentenariodelperu.pe/veterinarios-de-urgencia-y-clinicas-veterinarias-24-horas-en-lima/",
           "dato": "la da como 24 h pero en Av. Puente Piedra 625 y con teléfono 902 261 988",
           "fecha": "14/12/2026"
+        },
+        {
+          "url": "https://nominatim.openstreetmap.org",
+          "dato": "coordenadas de \"Avenida Puente Piedra, Puente Piedra, Lima, Lima Metropolitana, Lima, 15118, Perú\"",
+          "fecha": "14/12/2026"
         }
       ],
-      "notas": "Número de puerta y teléfono no coinciden entre fuentes; usé los de la web oficial."
+      "notas": "Número de puerta y teléfono no coinciden entre fuentes; usé los de la web oficial.",
+      "revisarUbicacion": true
     },
     {
       "id": "lima-vet24gavetcarabayllo",

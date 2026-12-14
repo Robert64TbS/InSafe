@@ -3,15 +3,18 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { TYPES } from '@/data/content';
-import { useCercanos, useHayTipo } from '@/hooks/useDatos';
-import { RADIO_CERCA_KM } from '@/lib/celdas';
-import { fmt } from '@/lib/format';
+import { useCercanos, useEnZona, useHayTipo } from '@/hooks/useDatos';
+import { RADIO_CERCA_KM, type Rectangulo } from '@/lib/celdas';
+import { fmt, miles } from '@/lib/format';
+import { LISTA_MAXIMA, partirLista, textoVerMas } from '@/lib/listaCercana';
 import { TYPE_COLOR } from '@/lib/typeColors';
 import { AvisoDatos } from './AvisoDatos';
 import { EstadoCarga } from './EstadoCarga';
 import { EstadoUbicacion } from './EstadoUbicacion';
+import { LocateIcon } from './Icons';
 import { esUbicacionReal, useAutoLocate, useLocation } from './LocationProvider';
-import { MapView, type MapMarker } from './MapView';
+import { LeyendaMapa } from './LeyendaMapa';
+import { MapView, type MapMarker, type PuntoMapa } from './MapView';
 import { PlaceRow } from './PlaceRow';
 
 /** Búsqueda en Google Maps sin enviar la ubicación desde aquí: Maps usa la suya, si el usuario se la dio. */
@@ -50,11 +53,27 @@ export function VetsNearby() {
   const real = esUbicacionReal(status);
   const hayVets = useHayTipo('veterinaria');
   const [sel, setSel] = useState<string | null>(null);
-  const [carga, reintentar] = useCercanos();
+  const [verMas, setVerMas] = useState(false);
+  // Zona del mapa elegida con "Buscar en esta zona", como en "Cerca de ti": vale solo para la ubicación
+  // desde la que se eligió; si la ubicación cambia, se vuelve a buscar cerca de ti.
+  const [zonaElegida, setZonaElegida] = useState<{ zona: Rectangulo; desde: string } | null>(null);
+  const clavePos = `${pos.lat},${pos.lon}`;
+  const zona = zonaElegida?.desde === clavePos ? zonaElegida.zona : null;
+  const cerca = useCercanos();
+  const enZona = useEnZona(zona);
+  const [carga, reintentar] = zona ? enZona : cerca;
+  const donde = zona ? 'en esta zona del mapa' : `a menos de ${RADIO_CERCA_KM} km`;
+  const cambiarZona = (z: Rectangulo | null) => {
+    setZonaElegida(z && { zona: z, desde: clavePos });
+    setSel(null);
+    setVerMas(false);
+  };
   const vets = useMemo(() => (carga.estado === 'listo' ? carga.datos.filter((p) => p.type === 'veterinaria') : []), [carga]);
+  // Como en "Cerca de ti": solo las más cercanas van numeradas; el resto, como círculos en el mapa.
+  const { numerados: enLista, puntos: fueraDeLista } = useMemo(() => partirLista(vets, verMas), [vets, verMas]);
   const markers = useMemo<MapMarker[]>(
     () =>
-      vets.map((p, i) => ({
+      enLista.map((p, i) => ({
         id: p.id,
         n: i + 1,
         lat: p.lat,
@@ -66,8 +85,22 @@ export function VetsNearby() {
         telefono: p.phone,
         ruta: true
       })),
-    [vets, sel, real]
+    [enLista, sel, real]
   );
+  const puntos = useMemo<PuntoMapa[]>(
+    () =>
+      fueraDeLista.map((p) => ({
+        id: p.id,
+        lat: p.lat,
+        lon: p.lon,
+        name: p.name,
+        tipo: p.type,
+        detalle: `${TYPES[p.type]} · ${fmt(p.d)}`,
+        telefono: p.phone
+      })),
+    [fueraDeLista]
+  );
+  const textoBoton = textoVerMas(vets.length, verMas);
   const toggle = (id: string) => setSel((s) => (s === id ? null : id));
 
   // Sin ninguna veterinaria en los datos, un mapa vacío solo haría esperar: se dice y se ofrece otra vía.
@@ -94,11 +127,45 @@ export function VetsNearby() {
   return (
     <>
       <AvisoDatos donde="mascotas" />
+      {zona && (
+        <div className="aviso-zona">
+          <p role="status" className="meta">
+            {carga.estado === 'listo'
+              ? vets.length > 0
+                ? 'Mostrando veterinarias de esta zona del mapa, del centro hacia afuera.'
+                : 'No hay veterinarias registradas en esta zona del mapa.'
+              : carga.estado === 'cargando'
+                ? 'Buscando veterinarias en esta zona del mapa…'
+                : 'No se pudo buscar en esta zona del mapa.'}
+          </p>
+          <button type="button" onClick={() => cambiarZona(null)} className="b b-sm b-line">
+            <LocateIcon size={16} />
+            <span>Volver a cerca de mí</span>
+          </button>
+        </div>
+      )}
       <div className="cerca-rejilla">
-        <MapView label="Mapa de veterinarias cercanas" markers={markers} user={pos} fitKey={`pet|${pos.lat}|${pos.lon}|${carga.estado}`} onSelect={toggle} style={{ aspectRatio: '1/1', maxHeight: 560 }} />
+        <div className="cerca-mapa">
+          <MapView
+            label="Mapa de veterinarias cercanas"
+            markers={markers}
+            puntos={puntos}
+            user={pos}
+            fitKey={zona ? null : `pet|${verMas}|${pos.lat}|${pos.lon}|${carga.estado}`}
+            onSelect={toggle}
+            onBuscarZona={cambiarZona}
+            style={{ aspectRatio: '1/1', maxHeight: 560 }}
+          />
+          {vets.length > 0 && <LeyendaMapa tipos={['veterinaria']} hayPuntos={puntos.length > 0} />}
+        </div>
         <div className="regla-arriba">
           {carga.estado !== 'listo' && (
-            <EstadoCarga estado={carga.estado} tipoError={carga.estado === 'error' ? carga.tipo : undefined} onReintentar={reintentar} que="las veterinarias cercanas" />
+            <EstadoCarga
+              estado={carga.estado}
+              tipoError={carga.estado === 'error' ? carga.tipo : undefined}
+              onReintentar={reintentar}
+              que={zona ? 'las veterinarias de esta zona' : 'las veterinarias cercanas'}
+            />
           )}
           {carga.estado === 'listo' && vets.length === 0 && (
             <EstadoCarga
@@ -106,17 +173,40 @@ export function VetsNearby() {
               que="las veterinarias cercanas"
               vacio={
                 <>
-                  <p className="estado-titulo">{`No tenemos veterinarias registradas a menos de ${RADIO_CERCA_KM} km.`}</p>
+                  <p className="estado-titulo">{`No tenemos veterinarias registradas ${donde}.`}</p>
+                  {zona && <p className="muted prose">Mueve o aleja el mapa y vuelve a buscar, o búscalas en Google Maps.</p>}
                   <div className="fila">
+                    {zona && (
+                      <button type="button" onClick={() => cambiarZona(null)} className="b b-md b-dark">
+                        <LocateIcon size={16} />
+                        <span>Volver a cerca de mí</span>
+                      </button>
+                    )}
                     <BuscarVeterinariasMaps />
                   </div>
                 </>
               }
             />
           )}
-          {vets.map((p, i) => (
+          {enLista.map((p, i) => (
             <PlaceRow key={p.id} place={p} n={i + 1} variant="vet" selected={sel === p.id} desdeUbicacionReal={real} onPick={() => toggle(p.id)} />
           ))}
+          {textoBoton && (
+            <button
+              type="button"
+              onClick={() => {
+                setVerMas(!verMas);
+                setSel(null);
+              }}
+              aria-expanded={verMas}
+              className="b b-text cerca-ver-mas"
+            >
+              {textoBoton}
+            </button>
+          )}
+          {verMas && vets.length > LISTA_MAXIMA && (
+            <p className="muted meta cerca-mas">{`Hay ${miles(vets.length)} veterinarias ${donde}. Las demás están en el mapa como círculos.`}</p>
+          )}
           <Link href="/directorio?tipo=veterinaria" className="b b-text cerca-ver-mas">
             Buscar veterinarias en todo el Perú
           </Link>

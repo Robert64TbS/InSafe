@@ -23,6 +23,7 @@ import {
 } from '../../src/lib/cgbvp';
 import type { Place } from '../../src/lib/types';
 import { celdaCsv, consultarOverpass, descargaMasReciente, pedirJson } from './red';
+import type { CargaFuente } from '../publicar';
 
 const CARPETA_CGBVP = join(process.cwd(), 'datos-crudos', 'cgbvp');
 const CARPETA_REVISION = join(process.cwd(), 'datos-crudos', 'revision');
@@ -91,7 +92,7 @@ function escribirRevision(fecha: string, faltan: { c: CompaniaCgbvp; motivo: Mot
   return ruta;
 }
 
-export async function cargarBomberos(): Promise<Place[]> {
+export async function cargarBomberos(): Promise<CargaFuente> {
   let ruta = descargaMasReciente(CARPETA_CGBVP, 'bomberos');
   if (!ruta) {
     console.log(`No hay ninguna descarga en ${CARPETA_CGBVP}: descargando del CGBVP y de OpenStreetMap…`);
@@ -112,5 +113,5 @@ export async function cargarBomberos(): Promise<Place[]> {
   console.log(`CGBVP ${fecha}: ${companias.length} compañías, ${osm.length} estaciones en OSM.`);
   console.log(`  publicadas: ${lugares.length} (sin teléfono: ${lugares.filter((p) => !p.phone).length})`);
   console.log(`  sin publicar (sin coordenadas): ${faltan.length} → ${revision}`);
-  return lugares;
+  return { lugares, fecha };
 }

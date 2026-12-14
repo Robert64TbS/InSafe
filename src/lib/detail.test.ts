@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildDetail, nearbyOf } from './detail';
+import { buildDetail, nearbyOf, textoFuente, textoUbicacion } from './detail';
 import type { Place } from './types';
 
 const lugar = (cambios: Partial<Place> = {}): Place => ({
@@ -33,9 +33,13 @@ describe('buildDetail', () => {
   });
 
   it('sin teléfono ofrece el número nacional que corresponde al tipo de lugar', () => {
-    expect(buildDetail(lugar({ type: 'comisaria', phone: '' })).alternativa.numero).toBe('105');
-    expect(buildDetail(lugar({ type: 'bomberos', phone: '' })).alternativa.numero).toBe('116');
-    expect(buildDetail(lugar({ type: 'posta', phone: '' })).alternativa.numero).toBe('106');
+    expect(buildDetail(lugar({ type: 'comisaria', phone: '' })).alternativa?.numero).toBe('105');
+    expect(buildDetail(lugar({ type: 'bomberos', phone: '' })).alternativa?.numero).toBe('116');
+    expect(buildDetail(lugar({ type: 'posta', phone: '' })).alternativa?.numero).toBe('106');
+  });
+
+  it('no ofrece el 106 ni otro número nacional para una veterinaria', () => {
+    expect(buildDetail(lugar({ type: 'veterinaria', phone: '' })).alternativa).toBeNull();
   });
 
   it('dice que falta la dirección en vez de dejarla en blanco', () => {
@@ -69,5 +73,28 @@ describe('nearbyOf', () => {
     expect(cerca[0]).toMatchObject({ type: 'veterinaria', typeLabel: 'Veterinaria', lon: -70.2463, href: '/institucion?id=c1' });
     expect(cerca[0].lat).toBeCloseTo(-18.0056, 6);
     expect(cerca[0].dist).toBe('110 m');
+  });
+});
+
+describe('textoUbicacion', () => {
+  it('une distrito y departamento', () => {
+    expect(textoUbicacion(lugar())).toBe('Tacna, Tacna');
+  });
+
+  it('muestra solo el departamento si falta el distrito, sin coma suelta', () => {
+    expect(textoUbicacion(lugar({ city: '' }))).toBe('Tacna');
+    expect(textoUbicacion(lugar({ city: '   ' }))).toBe('Tacna');
+  });
+});
+
+describe('textoFuente', () => {
+  it('nombra la fuente del lugar', () => {
+    expect(textoFuente({ fuente: 'renipress', phone: '' })).toBe('RENIPRESS (SUSALUD)');
+  });
+
+  it('dice cuando un dato viene de OpenStreetMap', () => {
+    expect(textoFuente({ fuente: 'cgbvp', phone: '' })).toMatch(/ubicación de OpenStreetMap$/);
+    expect(textoFuente({ fuente: 'pnp', phone: '(01) 418-2200' })).toMatch(/teléfono de OpenStreetMap$/);
+    expect(textoFuente({ fuente: 'pnp', phone: '' })).not.toMatch(/OpenStreetMap/);
   });
 });

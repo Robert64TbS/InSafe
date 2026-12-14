@@ -171,3 +171,38 @@ Al resolver uno, márcalo como resuelto con la fecha y el commit, o bórralo.
 - **Resuelto (14/12/2026):** `tipoRenipress` los descarta por nombre (`NOMBRE_SIN_EMERGENCIA`). Para casos
   sueltos (un hospital que sí es 24 h, un teléfono que ya no contesta) está
   `datos-fuentes/correcciones.json`; hay que llenarlo a mano con lo que se verifique.
+
+### 11. Veterinarias 24 h del registro manual sin ubicación precisa
+
+- **Qué pasa:** `npm run datos:geocodificar` (14/12/2026) ubicó en Nominatim solo 2 de las 13 veterinarias
+  de `datos-fuentes/registro/veterinarias-24h-lima.json`. 7 quedaron con `revisarUbicacion: true` porque
+  Nominatim solo llegó a la avenida (rondon, vetivet, heyvetreducto, heyvetelpolo, medvetlince,
+  caverosurco, gavetpuentepiedra) y 4 no dieron resultado porque la dirección es una referencia
+  (cimevet, gavetcarabayllo, vetfom, aristocatsjl). Solo se publican 2.
+- **Ojo:** `lima-vet24gavetlosolivos` se publicó, pero el punto cayó en "BBVA Perú, Av. Carlos Alberto
+  Izaguirre": puede ser un edificio vecino y no la clínica (Av. Carlos Izaguirre 1036).
+- **Por qué importa:** son justo las que atienden de noche; sin coordenadas no aparecen en "Cerca de ti".
+- **Idea:** poner las coordenadas a mano mirando el mapa (o la ficha de Google/OSM del local), quitar
+  `revisarUbicacion` y dejar la fuente anotada.
+
+### 12. Lugares sin distrito
+
+- **Qué pasa:** 596 lugares publicados (14/12/2026) tienen `city` vacío: 148 compañías de bomberos del
+  CGBVP y 448 veterinarias de OSM. Ejemplo: `amazonas-b97` (Compañía de Bomberos Bagua N.° 97).
+- **Ya corregido en la interfaz:** el directorio mostraba ", Lima" con la coma suelta; ahora usa
+  `textoUbicacion()` (`lib/detail.ts`) y muestra solo el departamento.
+- **Por qué importa:** sin distrito no salen en la lista de distritos para elegir sin GPS ni al buscar
+  por distrito.
+- **Idea:** completar el distrito desde las coordenadas (cruce con los centroides de `distritos.json`
+  o con la capa de límites del INEI) en el script de publicación, sin inventarlo si cae en el borde.
+
+### 13. Veterinarias de OSM sin teléfono ni fecha de revisión
+
+- **Qué pasa:** de las 1028 veterinarias de la descarga de OSM (14/12/2026), solo 112 (11 %) tienen
+  teléfono, 90 tienen horario y 16 tienen `check_date`. No hay forma de saber cuáles siguen abiertas.
+- **Por qué importa:** en una emergencia, una veterinaria sin teléfono o ya cerrada hace perder tiempo.
+- **Descartado:** copiar veterinarias, estrellas u opiniones de Google Maps (sus condiciones lo prohíben,
+  y las estrellas no dicen si atiende de noche). Google se queda como enlace de búsqueda.
+- **Ideas (pendientes, 14/12/2026):** numerar en Mascotas primero las que tienen teléfono; sumar
+  veterinarias verificadas al registro manual (con fuente: llamada o web oficial); en las fichas sin
+  teléfono, avisar que pueden haber cerrado y enlazar a Google Maps; más adelante, "avisar que cerró".

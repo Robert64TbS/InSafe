@@ -42,6 +42,7 @@ Las `NEXT_PUBLIC_*` las **incrusta Next en el bundle del navegador al compilar**
 | `NEXT_PUBLIC_TILE_ATTRIBUTION` | Texto de atribución en la esquina del mapa | `© OpenStreetMap © CARTO` |
 | `NEXT_PUBLIC_AVISO_DATOS` | Muestra el aviso "datos sin verificar" con datos reales. Con datos de ejemplo el aviso sale siempre. Ponla en `false` solo con datos revisados | `true` |
 | `NEXT_PUBLIC_REGISTRO_INSTITUCIONES` | Activa el registro de instituciones: el formulario de `/registrar` y sus enlaces en el inicio, el pie y el menú «Más». En `false`, la página solo dice que aún no está disponible | `false` |
+| `NEXT_PUBLIC_REPORTE_DATOS` | Activa «Reportar un dato incorrecto»: el enlace de cada ficha, el formulario de `/reportar` y las menciones en la FAQ y en la política de privacidad. En `false`, la página solo dice que aún no está disponible. Déjala así mientras el envío sea simulado | `false` |
 | `NEXT_PUBLIC_MEDIA_PLACEHOLDERS` | Muestra los recuadros "video / ilustración en preparación" en las guías | `false` |
 
 ## Rutas
@@ -53,10 +54,11 @@ Todas las páginas son archivos estáticos. Las que dependen de la URL o de la u
 | `/` | Inicio: números de emergencia, *Cerca de ti* (mapa), mascotas, guías y FAQ (`/#cerca`, `/#auxilios`, `/#faq`) |
 | `/directorio?q=&depto=&tipo=&h24=1&pagina=` | Directorio nacional. Los filtros viven en la URL y se aplican en el navegador |
 | `/institucion?id=<departamento>-<código>` | Ficha de una institución |
-| `/reportar?id=…` | Reportar un dato incorrecto de una ficha (envío simulado) |
+| `/reportar?id=…` | Reportar un dato incorrecto de una ficha (envío simulado). Solo con `NEXT_PUBLIC_REPORTE_DATOS=true`; si no, avisa que aún no está disponible |
 | `/mascotas` | Veterinarias cercanas con mapa y guías para mascotas |
 | `/primeros-auxilios`, `/primeros-auxilios/[slug]` | Listado y guía paso a paso (qué hacer, cuándo llamar, qué evitar) |
 | `/registrar` | Formulario de alta / sugerencia de institución (envío simulado). Solo con `NEXT_PUBLIC_REGISTRO_INSTITUCIONES=true`; si no, avisa que aún no está disponible |
+| `/sobre-los-datos` | De dónde sale cada lugar: cifras por tipo y por fuente (de `indice.json`), fecha de cada fuente y límites conocidos |
 | `/privacidad`, `/aviso-legal` | Borradores legales |
 
 ## Arquitectura
@@ -80,7 +82,8 @@ No hay servidor ni base de datos que consultar: los lugares se publican como arc
 
 ```
 public/datos/
-├─ indice.json                    departamentos (con totales), celdas que existen, fecha de generación
+├─ indice.json                    departamentos (con totales), celdas que existen, fecha de generación,
+│                                  y cifras por fuente y por tipo (resumenFuentes, resumenTipos)
 ├─ departamentos/<slug>.json      lugares de un departamento → directorio y fichas
 ├─ celdas/<fila>_<columna>.json   lugares de una celda de 0,25° (~28 km) → "Cerca de ti"
 └─ distritos.json                 punto central de cada ciudad o distrito → elegir zona sin GPS
@@ -151,6 +154,7 @@ Los problemas encontrados en los datos publicados se anotan en [`docs/problemas-
 
 **Datos reales en la interfaz.**
 
+- Cada fuente de `scripts/fuentes/` devuelve sus lugares y la fecha de sus datos (`CargaFuente`); `publicar()` guarda en `indice.json` cuántos lugares aporta cada una, cuántos tienen teléfono o atienden 24 horas, y esa fecha. Lo leen `/sobre-los-datos` y la fila «Fuente» de cada ficha.
 - `publicar()` guarda en `indice.json` las `fuentes` publicadas. Con eso, `components/AvisoDatos.tsx` elige el texto: "datos de ejemplo" o "datos sin verificar" (textos en `AVISOS_DATOS` de `content.ts`).
 - Un lugar sin teléfono muestra "Sin teléfono registrado" en vez del botón de llamar. Su ficha ofrece "Llamar 106".
 - La ficha solo muestra datos que trae la fuente: ya no hay seguros ni servicios fijos por tipo.

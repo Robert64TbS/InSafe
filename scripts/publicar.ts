@@ -13,7 +13,15 @@ import { join } from 'node:path';
 import { claveCelda, TAM_CELDA } from '../src/lib/celdas';
 import { calcularDistritos, type ArchivoDistritos } from '../src/lib/distritos';
 import { slugDepartamento } from '../src/lib/ids';
-import type { ArchivoLugares, IndiceDatos, Place } from '../src/lib/types';
+import { resumirLugares } from '../src/lib/resumenDatos';
+import type { ArchivoLugares, FuenteDato, IndiceDatos, Place } from '../src/lib/types';
+
+/** Lo que entrega cada fuente (scripts/fuentes/): sus lugares y la fecha de sus datos, si tiene una sola. */
+export interface CargaFuente {
+  lugares: Place[];
+  /** aaaa-mm-dd: el corte del archivo o el día de la descarga. null si no hay una sola (registro, ejemplo). */
+  fecha: string | null;
+}
 
 const SALIDA = join(process.cwd(), 'public', 'datos');
 
@@ -32,7 +40,7 @@ function escribir(ruta: string, datos: unknown) {
   writeFileSync(join(SALIDA, ruta), JSON.stringify(datos));
 }
 
-export function publicar(lugares: Place[]) {
+export function publicar(lugares: Place[], fechas: Partial<Record<FuenteDato, string | null>> = {}) {
   const ids = new Set<string>();
   for (const p of lugares) {
     if (ids.has(p.id)) throw new Error(`Id repetido: ${p.id}`);
@@ -67,7 +75,8 @@ export function publicar(lugares: Place[]) {
       .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')),
     celdas: [...porCelda.keys()].sort(),
     fuentes: [...new Set(lugares.map((p) => p.fuente))].sort(),
-    tipos
+    tipos,
+    ...resumirLugares(lugares, fechas)
   };
   escribir('indice.json', indice);
   return indice;

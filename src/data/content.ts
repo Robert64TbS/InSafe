@@ -1,4 +1,4 @@
-import type { PlaceType } from "@/lib/types";
+import type { FuenteDato, PlaceType } from "@/lib/types";
 
 export const LIMA: { lat: number; lon: number } = {
   lat: -12.0516,
@@ -245,6 +245,69 @@ export const PET_GUIDES: GuideRow[] = [
  */
 export const REGISTRO_ACTIVO = process.env.NEXT_PUBLIC_REGISTRO_INSTITUCIONES === "true";
 
+/**
+ * Reportar un dato incorrecto (/reportar). Apagado por defecto: mientras el formulario no envíe a ningún
+ * lado, ofrecerlo haría creer que el aviso nos llega. Se oculta el enlace de la ficha y la página lo dice.
+ */
+export const REPORTES_ACTIVO = process.env.NEXT_PUBLIC_REPORTE_DATOS === "true";
+
+/** Cómo se presenta cada fuente de datos: en la fila "Fuente" de la ficha y en /sobre-los-datos. */
+export interface InfoFuente {
+  nombre: string;
+  /** Qué lugares y qué datos aporta, y sus límites. */
+  aporta: string;
+  /** Página pública de la fuente. */
+  enlace?: { texto: string; href: string };
+  /** Licencia o atribución que pide la fuente, si pide una. */
+  licencia?: string;
+}
+
+export const FUENTES_DATOS: Record<FuenteDato, InfoFuente> = {
+  renipress: {
+    nombre: "RENIPRESS (SUSALUD)",
+    aporta:
+      "Hospitales, clínicas, policlínicos, postas y ambulancias inscritos en SUSALUD: nombre, dirección, teléfono y si atienden las 24 horas. Publicamos solo los establecimientos activos que pueden atender una emergencia.",
+    enlace: {
+      texto: "RENIPRESS en la Plataforma Nacional de Datos Abiertos",
+      href: "https://www.datosabiertos.gob.pe/dataset/registro-nacional-de-entidades-prestadoras-de-servicios-de-salud-renipress",
+    },
+  },
+  cgbvp: {
+    nombre: "Cuerpo General de Bomberos (CGBVP)",
+    aporta:
+      "Compañías de bomberos con su dirección y teléfono. La ubicación en el mapa viene de OpenStreetMap: las compañías que todavía no están ahí no se publican.",
+    enlace: { texto: "Comandancias del CGBVP", href: "https://portal.bomberosperu.gob.pe/comandancias-departamentales/" },
+  },
+  pnp: {
+    nombre: "MININTER – Policía Nacional",
+    aporta:
+      "Comisarías básicas y de Familia con su ubicación, del Programa Presupuestal 0030. El MININTER no publica teléfonos: los pocos que hay vienen de OpenStreetMap.",
+    enlace: {
+      texto: "Capa de la PNP del MININTER",
+      href: "https://seguridadciudadana.mininter.gob.pe/arcgis/rest/services/servicios_ogc/policia_nacional_peru/MapServer",
+    },
+  },
+  osm: {
+    nombre: "OpenStreetMap",
+    aporta:
+      "Veterinarias que la comunidad marcó en el mapa. Muchas no tienen teléfono ni horario, y algunas pueden haber cerrado.",
+    enlace: { texto: "Derechos de autor de OpenStreetMap", href: "https://www.openstreetmap.org/copyright" },
+    licencia: "© colaboradores de OpenStreetMap, con licencia ODbL.",
+  },
+  registro: {
+    nombre: "Registro de InSafe",
+    aporta:
+      "Lugares que cargamos a mano, cada uno con la fuente de sus datos: su web oficial o una llamada. Por ahora, veterinarias que atienden las 24 horas en Lima.",
+  },
+  ejemplo: {
+    nombre: "Datos de ejemplo",
+    aporta: "Lugares inventados para la versión de prueba. No llames a estos números.",
+  },
+};
+
+/** Frase que lleva a corregir un dato desde la ficha; vacía si los reportes están apagados. */
+export const INVITACION_REPORTE = REPORTES_ACTIVO ? "Si un lugar tiene un dato equivocado, avísanos desde su ficha con «Reportar un dato incorrecto»." : "";
+
 export const FAQS: [string, string][] = [
   [
     "¿Guardan mi ubicación?",
@@ -256,13 +319,13 @@ export const FAQS: [string, string][] = [
   ],
   [
     "¿De dónde salen los datos?",
-    "De registros públicos: establecimientos de salud de RENIPRESS (SUSALUD), comisarías del MININTER y compañías de bomberos del CGBVP, con ubicaciones y teléfonos de OpenStreetMap. Todavía no los verificamos uno por uno, así que pueden estar desactualizados: llama antes de ir.",
+    "De registros públicos: establecimientos de salud de RENIPRESS (SUSALUD), comisarías del MININTER y compañías de bomberos del CGBVP, con ubicaciones y teléfonos de OpenStreetMap. Las veterinarias vienen de OpenStreetMap y de un registro que hacemos a mano. Todavía no los verificamos uno por uno, así que pueden estar desactualizados: llama antes de ir. Las cifras de cada fuente están en «Sobre los datos», al pie de la página.",
   ],
   [
     "¿Cómo agrego una institución que no aparece?",
     REGISTRO_ACTIVO
       ? "Desde la página Registrar institución. En esta versión de prueba el formulario todavía no envía datos; cuando el sitio esté en línea verificaremos la información y te avisaremos por correo al publicar la ficha."
-      : "Por ahora no recibimos solicitudes de registro. Si un lugar tiene un dato equivocado, avísanos desde su ficha con «Reportar un dato incorrecto».",
+      : `Por ahora no recibimos solicitudes de registro. ${INVITACION_REPORTE}`.trim(),
   ],
   [
     "¿Funciona sin internet?",
@@ -304,7 +367,8 @@ export const AVISOS_DATOS: Record<"ejemplo" | "real", Record<LugarAviso, string>
     cerca: "Datos sin verificar: los lugares vienen de registros públicos y pueden estar desactualizados. Llama antes de ir. En una emergencia, llama al 106.",
     directorio: "Datos sin verificar: vienen de registros públicos y pueden estar desactualizados. Llama antes de ir.",
     mascotas: "Datos sin verificar: vienen de registros públicos y pueden estar desactualizados. Llama antes de ir.",
-    ficha: "Dato sin verificar: viene de un registro público y puede estar desactualizado. Llama antes de ir. En una emergencia, llama al 106.",
+    // AvisoDatos agrega "En una emergencia, llama al…" con el número que corresponde al tipo de lugar (ninguno en veterinarias).
+    ficha: "Dato sin verificar: viene de un registro público y puede estar desactualizado. Llama antes de ir.",
   },
 };
 

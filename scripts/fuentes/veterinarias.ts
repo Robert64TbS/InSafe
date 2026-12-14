@@ -7,9 +7,9 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { ElementoOsm } from '../../src/lib/cgbvp';
-import type { Place } from '../../src/lib/types';
 import { CONSULTA_VETERINARIAS, veterinariasDeOverpass } from '../../src/lib/veterinariasOsm';
 import { consultarOverpassQL, descargaMasReciente } from './red';
+import type { CargaFuente } from '../publicar';
 
 const CARPETA = join(process.cwd(), 'datos-crudos', 'veterinarias');
 
@@ -32,7 +32,7 @@ export async function descargarVeterinarias(): Promise<string> {
   return ruta;
 }
 
-export async function cargarVeterinarias(): Promise<Place[]> {
+export async function cargarVeterinarias(): Promise<CargaFuente> {
   let ruta = descargaMasReciente(CARPETA, 'veterinarias');
   if (!ruta) {
     console.log(`No hay ninguna descarga en ${CARPETA}: descargando de OpenStreetMap…`);
@@ -41,5 +41,5 @@ export async function cargarVeterinarias(): Promise<Place[]> {
   const { fecha, osm } = JSON.parse(readFileSync(ruta, 'utf8')) as DescargaVeterinarias;
   const { lugares, descartados } = veterinariasDeOverpass(osm);
   console.log(`Veterinarias OSM ${fecha}: ${lugares.length} publicadas (sin teléfono: ${lugares.filter((p) => !p.phone).length}), ${descartados} sin nombre o sin departamento.`);
-  return lugares;
+  return { lugares, fecha };
 }

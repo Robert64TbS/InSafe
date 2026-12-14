@@ -2,14 +2,15 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
-import type { Canvas, LayerGroup, Map as LeafletMap, Marker } from 'leaflet';
+import type { Canvas, CircleMarker, CircleMarkerOptions, LatLngExpression, LayerGroup, Map as LeafletMap, Marker } from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import Link from 'next/link';
-import { agruparEnPantalla, textoGrupo } from '@/lib/agrupar';
+import { agruparEnPantalla, anchoMarcador, textoGrupo } from '@/lib/agrupar';
 import type { Rectangulo } from '@/lib/celdas';
 import { routeUrl, telOf } from '@/lib/format';
 import { hrefFicha } from '@/lib/ids';
-import type { LatLon } from '@/lib/types';
+import { TRAZOS_TIPO } from '@/lib/trazosTipo';
+import type { LatLon, PlaceType } from '@/lib/types';
 import { BuscarIcon, CrosshairIcon, MapPinnedIcon, MaximizeIcon, MinimizeIcon } from './Icons';
 import { useLocation } from './LocationProvider';
 
@@ -36,8 +37,8 @@ export interface PuntoMapa {
   lat: number;
   lon: number;
   name: string;
-  /** Variable CSS del color de relleno, p. ej. '--type-hospital'. */
-  colorVar: string;
+  /** Da el color de relleno (`--type-*`) y el ícono que se dibuja dentro del círculo. */
+  tipo: PlaceType;
   /** Línea bajo el nombre en la ventana, p. ej. "Hospital · 1,2 km". */
   detalle: string;
   /** Vacío si no hay teléfono registrado. */
@@ -132,6 +133,57 @@ function ventanaPunto(p: PuntoMapa, irA: (href: string) => void) {
   acciones.append(ficha);
   raiz.append(acciones);
   return raiz;
+}
+
+/** Radio del círculo de un punto y lado de su ícono, en píxeles: el ícono se lee sin tapar el mapa. */
+const RADIO_PUNTO = 10;
+const LADO_ICONO = 12;
+
+// Los trazos del ícono como Path2D, uno por tipo: se arman la primera vez que se dibuja ese tipo.
+const trazosLienzo = new Map<PlaceType, Path2D[]>();
+function dibujarIconoTipo(ctx: CanvasRenderingContext2D, tipo: PlaceType, x: number, y: number, color: string) {
+  let trazos = trazosLienzo.get(tipo);
+  if (!trazos) trazosLienzo.set(tipo, (trazos = TRAZOS_TIPO[tipo].map((d) => new Path2D(d))));
+  const escala = LADO_ICONO / 24;
+  ctx.save();
+  ctx.translate(x - LADO_ICONO / 2, y - LADO_ICONO / 2);
+  ctx.scale(escala, escala);
+  ctx.strokeStyle = color;
+  // 2,5 en la caja de 24 equivale a 1,25 px: el trazo de 2 de Lucide quedaría demasiado fino a este tamaño.
+  ctx.lineWidth = 2.5;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  for (const t of trazos) ctx.stroke(t);
+  ctx.restore();
+}
+
+/**
+ * Piezas internas de Leaflet que usa el punto con ícono. El lienzo de Leaflet no ofrece otra forma de dibujar
+ * encima de un círculo, y un marcador HTML por punto no aguanta los miles que puede haber en 25 km.
+ */
+interface PuntoInterno {
+  _point: { x: number; y: number };
+  _renderer: { _ctx: CanvasRenderingContext2D; _drawing: boolean; _updateCircle(capa: unknown): void };
+  options: { tipo: PlaceType; colorIcono: string };
+}
+type OpcionesPunto = CircleMarkerOptions & PuntoInterno['options'];
+
+// La clase se arma una vez, cuando Leaflet ya está cargado (se importa dinámicamente).
+let crearPuntoConIcono: ((lugar: LatLngExpression, opciones: OpcionesPunto) => CircleMarker) | null = null;
+function puntoConIcono(L: Leaflet, lugar: LatLngExpression, opciones: OpcionesPunto): CircleMarker {
+  if (!crearPuntoConIcono) {
+    // Los tipos de Leaflet no describen el constructor de una clase hecha con extend: se declara aquí.
+    const Clase = L.CircleMarker.extend({
+      _updatePath(this: PuntoInterno) {
+        const r = this._renderer;
+        r._updateCircle(this);
+        if (r._drawing) dibujarIconoTipo(r._ctx, this.options.tipo, this._point.x, this._point.y, this.options.colorIcono);
+      }
+    });
+    const Constructor = Clase as unknown as new (lugar: LatLngExpression, opciones: OpcionesPunto) => CircleMarker;
+    crearPuntoConIcono = (l, o) => new Constructor(l, o);
+  }
+  return crearPuntoConIcono(lugar, opciones);
 }
 
 const reducirMovimiento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -233,8 +285,8 @@ export function MapView({ markers, puntos = SIN_PUNTOS, user, fitKey, onSelect, 
       });
       L.control.zoom({ zoomInTitle: 'Acercar', zoomOutTitle: 'Alejar' }).addTo(map);
       L.tileLayer(TILE_URL, { subdomains: 'abcd', maxZoom: ZOOM_MAX, attribution: TILE_ATTRIBUTION }).addTo(map);
-      // `tolerance` agranda la zona que responde al toque alrededor de cada punto (el punto mide 12 px).
-      lienzoRef.current = L.canvas({ padding: 0.5, tolerance: 10 });
+      // `tolerance` agranda la zona que responde al toque alrededor de cada punto (el punto mide 20 px): llega a 44 px.
+      lienzoRef.current = L.canvas({ padding: 0.5, tolerance: 12 });
       puntosRef.current = L.layerGroup().addTo(map);
       layerRef.current = L.layerGroup().addTo(map);
       map.on('dragstart dblclick', marcarUsuario);
@@ -297,10 +349,11 @@ export function MapView({ markers, puntos = SIN_PUNTOS, user, fitKey, onSelect, 
     for (const g of grupos) {
       const k = g[0];
       if (g.length === 1) {
+        const ancho = anchoMarcador(String(k.n));
         const icon = L.divIcon({
           className: '',
-          iconSize: [32, 32],
-          iconAnchor: [16, 16],
+          iconSize: [ancho, 32],
+          iconAnchor: [ancho / 2, 16],
           html: `<div class="mk${k.sel ? ' mk-sel' : ''}" style="${estiloMarcador(k.sel, k.color)}">${k.n}</div>`
         });
         const id = k.id;
@@ -320,7 +373,7 @@ export function MapView({ markers, puntos = SIN_PUNTOS, user, fitKey, onSelect, 
       }
       const sel = g.some((x) => x.sel);
       const texto = textoGrupo(g.map((x) => x.n));
-      const ancho = Math.max(32, 14 + texto.length * 9);
+      const ancho = anchoMarcador(texto);
       const icon = L.divIcon({
         className: '',
         iconSize: [ancho, 32],
@@ -380,15 +433,18 @@ export function MapView({ markers, puntos = SIN_PUNTOS, user, fitKey, onSelect, 
     const colores = new Map<string, string>();
     const relleno = (v: string) => colores.get(v) ?? colores.set(v, leerToken(v)).get(v) ?? '';
     const irA = (href: string) => routerRef.current.push(href);
+    const colorIcono = leerToken('--type-fg');
     for (const p of puntos) {
-      L.circleMarker([p.lat, p.lon], {
+      puntoConIcono(L, [p.lat, p.lon], {
         renderer: lienzo,
-        radius: 6,
+        radius: RADIO_PUNTO,
         weight: 1.5,
         color: colorTexto,
-        fillColor: relleno(p.colorVar),
+        fillColor: relleno(`--type-${p.tipo}`),
         fillOpacity: 1,
-        bubblingMouseEvents: false
+        bubblingMouseEvents: false,
+        tipo: p.tipo,
+        colorIcono
       })
         // El margen deja la ventana fuera de los controles (zoom a la izquierda, "Buscar en esta zona" arriba).
         .bindPopup(() => ventanaPunto(p, irA), { autoPan: !reducirMovimiento(), autoPanPaddingTopLeft: [64, 64], autoPanPaddingBottomRight: [16, 16], maxWidth: 260 })

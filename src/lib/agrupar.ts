@@ -33,3 +33,12 @@ export function textoGrupo(marcas: (number | string)[]): string {
   if (ns.length <= 2) return ns.join(', ');
   return `${ns[0]}, ${ns[1]} +${ns.length - 2}`;
 }
+
+/**
+ * Ancho en píxeles del recuadro de un marcador según su texto ("7", "12", "1–3", "4, 9 +2"): mínimo 32 px.
+ * Leaflet necesita el tamaño al crear el ícono para centrarlo en su punto; si el texto lo desbordara,
+ * el recuadro quedaría corrido y apretado. 16 px de relleno y borde, y unos 9 px por carácter (14 px en 700).
+ */
+export function anchoMarcador(texto: string): number {
+  return Math.max(32, 16 + texto.length * 9);
+}

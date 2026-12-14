@@ -18,6 +18,7 @@ import {
   type MotivoDescarte
 } from '../../src/lib/renipress';
 import type { Place } from '../../src/lib/types';
+import type { CargaFuente } from '../publicar';
 
 export const CARPETA_RENIPRESS = join(process.cwd(), 'datos-crudos', 'renipress');
 const CARPETA_REVISION = join(process.cwd(), 'datos-crudos', 'revision');
@@ -88,7 +89,7 @@ function escribirRevision(fecha: string, lugares: Place[]) {
   return { ruta, total: filas.length };
 }
 
-export async function cargarRenipress(): Promise<Place[]> {
+export async function cargarRenipress(): Promise<CargaFuente> {
   let local = archivoMasReciente();
   if (!local) {
     console.log(`No hay ningún RENIPRESS_dd-mm-aaaa.csv en ${CARPETA_RENIPRESS}: descargando el más reciente…`);
@@ -116,5 +117,5 @@ export async function cargarRenipress(): Promise<Place[]> {
   console.log(`  publicados: ${lugares.length} (24 horas: ${lugares.filter((p) => p.open24).length}, sin teléfono: ${lugares.filter((p) => !p.phone).length})`);
   console.log(`  ubicación aproximada: ${aproximados.length} · atienden a su personal: ${lugares.filter((p) => p.soloPersonal).length}`);
   console.log(`  para revisar: ${revision.total} → ${revision.ruta}`);
-  return lugares;
+  return { lugares, fecha };
 }

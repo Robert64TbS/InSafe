@@ -7,6 +7,7 @@ import { TYPES } from '@/data/content';
 import { useCarga } from '@/hooks/useDatos';
 import { cargarDepartamento, cargarIndice, cargarTodo } from '@/lib/datos';
 import { botonesPaginacion, filtrarLugares, hrefDirectorio, leerFiltros, paginar } from '@/lib/filtros';
+import { textoUbicacion } from '@/lib/detail';
 import { fmt, hav, miles, telOf } from '@/lib/format';
 import { hrefFicha, slugDepartamento } from '@/lib/ids';
 import { AvisoDatos } from './AvisoDatos';
@@ -83,7 +84,7 @@ export function Directorio() {
                   <span className="muted meta">{r.address}</span>
                 </span>
                 <span className="dir-fila-lugar">
-                  {`${r.city}, ${r.dept}`}
+                  {textoUbicacion(r)}
                   {r.d !== null && <span className="muted">{` · a ${fmt(r.d)}`}</span>}
                 </span>
                 <span className="dir-fila-chips">

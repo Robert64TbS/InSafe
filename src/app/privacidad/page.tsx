@@ -1,6 +1,26 @@
 import type { Metadata } from "next";
 import { H, LegalPage, P } from "@/components/LegalPage";
-import { REGISTRO_ACTIVO } from "@/data/content";
+import { REGISTRO_ACTIVO, REPORTES_ACTIVO } from "@/data/content";
+
+// Qué formularios reciben datos: el reporte de datos incorrectos y el registro de instituciones
+// se activan por separado (ver .env.example), y la política solo describe los que están activos.
+const HAY_FORMULARIOS = REGISTRO_ACTIVO || REPORTES_ACTIVO;
+
+const PARA_QUE = REGISTRO_ACTIVO && REPORTES_ACTIVO
+  ? "Para corregir los datos del directorio, verificar y publicar las instituciones que nos envíen, y responderte sobre tu reporte o solicitud. "
+  : REGISTRO_ACTIVO
+    ? "Para verificar y publicar las instituciones que nos envíen, y responderte sobre tu solicitud. "
+    : REPORTES_ACTIVO
+      ? "Para corregir los datos del directorio y avisarte cuando lo hagamos, si nos dejaste tu correo. "
+      : "Por ahora no recibimos datos personales por formularios. ";
+
+const CUANTO_TIEMPO = REGISTRO_ACTIVO && REPORTES_ACTIVO
+  ? "Los reportes se conservan hasta resolverlos y [plazo] meses después. Los datos de contacto de una solicitud de registro se conservan mientras la ficha esté publicada o hasta que pidas su eliminación; las solicitudes no aprobadas se eliminan a los [plazo] meses."
+  : REGISTRO_ACTIVO
+    ? "Los datos de contacto de una solicitud de registro se conservan mientras la ficha esté publicada o hasta que pidas su eliminación; las solicitudes no aprobadas se eliminan a los [plazo] meses."
+    : REPORTES_ACTIVO
+      ? "Los reportes se conservan hasta resolverlos y [plazo] meses después, o hasta que pidas su eliminación."
+      : "No guardamos datos de formularios: por ahora no recibimos ninguno.";
 
 export const metadata: Metadata = {
   title: "Política de privacidad",
@@ -52,11 +72,13 @@ export default function PrivacidadPage() {
         tu dispositivo copias de las páginas y listas de lugares que ya viste,
         para que funcionen con mala señal. No se envían a ningún lado.
       </P>
-      <P>
-        <strong>Reportes de datos incorrectos.</strong> Si nos avisas de un dato
-        equivocado, recibimos el problema que señalas, el dato correcto y, si
-        quieres dejarlo, tu correo para avisarte cuando lo corrijamos.
-      </P>
+      {REPORTES_ACTIVO && (
+        <P>
+          <strong>Reportes de datos incorrectos.</strong> Si nos avisas de un
+          dato equivocado, recibimos el problema que señalas, el dato correcto
+          y, si quieres dejarlo, tu correo para avisarte cuando lo corrijamos.
+        </P>
+      )}
       {REGISTRO_ACTIVO && (
         <P>
           <strong>Registro de instituciones.</strong> Nombre, cargo, correo y
@@ -65,14 +87,14 @@ export default function PrivacidadPage() {
         </P>
       )}
       <P>
-        En esta versión de prueba los formularios todavía no envían datos. No
-        usamos cookies, herramientas de analítica ni publicidad.
+        {HAY_FORMULARIOS
+          ? "En esta versión de prueba los formularios todavía no envían datos. "
+          : "Por ahora el sitio no tiene formularios activos. "}
+        No usamos cookies, herramientas de analítica ni publicidad.
       </P>
       <H>3. Para qué los usamos</H>
       <P>
-        {REGISTRO_ACTIVO
-          ? "Para corregir los datos del directorio, verificar y publicar las instituciones que nos envíen, y responderte sobre tu reporte o solicitud. "
-          : "Para corregir los datos del directorio y avisarte cuando lo hagamos, si nos dejaste tu correo. "}
+        {PARA_QUE}
         No usamos tus datos con otros fines.
       </P>
       <H>4. Base legal</H>
@@ -93,9 +115,7 @@ export default function PrivacidadPage() {
       </P>
       <H>6. Cuánto tiempo los conservamos</H>
       <P>
-        {REGISTRO_ACTIVO
-          ? "Los reportes se conservan hasta resolverlos y [plazo] meses después. Los datos de contacto de una solicitud de registro se conservan mientras la ficha esté publicada o hasta que pidas su eliminación; las solicitudes no aprobadas se eliminan a los [plazo] meses."
-          : "Los reportes se conservan hasta resolverlos y [plazo] meses después, o hasta que pidas su eliminación."}
+        {CUANTO_TIEMPO}
       </P>
       <H>7. Tus derechos</H>
       <P>

@@ -24,6 +24,7 @@ import {
 } from '../../src/lib/pnp';
 import type { LatLon, Place } from '../../src/lib/types';
 import { celdaCsv, consultarOverpass, descargaMasReciente, pedirJson } from './red';
+import type { CargaFuente } from '../publicar';
 
 /** En el repositorio (no en datos-crudos/, que git ignora): el build no puede descargarla. */
 const CARPETA_PNP = join(process.cwd(), 'datos-fuentes', 'pnp');
@@ -136,7 +137,7 @@ function escribirRevision(fecha: string, descartes: { nombre: string; motivo: Mo
   return ruta;
 }
 
-export async function cargarComisarias(): Promise<Place[]> {
+export async function cargarComisarias(): Promise<CargaFuente> {
   let ruta = descargaMasReciente(CARPETA_PNP, 'comisarias');
   if (!ruta) {
     console.log(`No hay ninguna copia en ${CARPETA_PNP}: descargando del MININTER y de OpenStreetMap…`);
@@ -166,5 +167,5 @@ export async function cargarComisarias(): Promise<Place[]> {
   console.log(`  publicadas: ${lugares.length} (con teléfono: ${lugares.length - sinTelefono.length})`);
   if (descartes.length) console.log(`  descartadas: ${descartes.length}`);
   console.log(`  para revisar: ${descartes.length + sinTelefono.length} → ${revision}`);
-  return lugares;
+  return { lugares, fecha };
 }

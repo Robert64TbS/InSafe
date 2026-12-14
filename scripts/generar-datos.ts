@@ -16,13 +16,13 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { aplicarCorrecciones, type Correccion } from '../src/lib/correcciones';
 import { generarDirectorioEjemplo } from '../src/lib/directorioEjemplo';
-import type { Place } from '../src/lib/types';
+import type { FuenteDato, Place } from '../src/lib/types';
 import { cargarBomberos } from './fuentes/cgbvp';
 import { cargarComisarias } from './fuentes/pnp';
 import { cargarRegistro } from './fuentes/registro';
 import { cargarRenipress } from './fuentes/renipress';
 import { cargarVeterinarias } from './fuentes/veterinarias';
-import { publicar } from './publicar';
+import { publicar, type CargaFuente } from './publicar';
 
 try {
   process.loadEnvFile();
@@ -30,8 +30,8 @@ try {
   // Sin .env: se usan las variables del entorno o los valores por defecto.
 }
 
-const FUENTES: Record<string, () => Place[] | Promise<Place[]>> = {
-  ejemplo: generarDirectorioEjemplo,
+const FUENTES: Record<string, () => CargaFuente | Promise<CargaFuente>> = {
+  ejemplo: () => ({ lugares: generarDirectorioEjemplo(), fecha: null }),
   renipress: cargarRenipress,
   cgbvp: cargarBomberos,
   pnp: cargarComisarias,
@@ -63,9 +63,15 @@ async function main() {
 
   // Una por una: cada fuente escribe su propio resumen en la consola.
   const lugares: Place[] = [];
-  for (const f of fuentes) lugares.push(...(await FUENTES[f]()));
+  // La fecha va por FuenteDato (la de cada lugar), que no siempre se llama como la fuente: veterinarias → osm.
+  const fechas: Partial<Record<FuenteDato, string | null>> = {};
+  for (const f of fuentes) {
+    const carga = await FUENTES[f]();
+    lugares.push(...carga.lugares);
+    for (const fuente of new Set(carga.lugares.map((p) => p.fuente))) fechas[fuente] = carga.fecha;
+  }
 
-  const indice = publicar(corregir(lugares));
+  const indice = publicar(corregir(lugares), fechas);
   const total = indice.departamentos.reduce((s, d) => s + d.total, 0);
   console.log(`Datos (${fuentes.join(' + ')}): ${total} lugares, ${indice.departamentos.length} departamentos, ${indice.celdas.length} celdas → public/datos`);
 }
