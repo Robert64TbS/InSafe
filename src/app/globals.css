@@ -1348,3 +1348,33 @@ select.f-input {
 .legal-p-ultimo { margin: 0; }
 /* Advertencia que abre el aviso legal: InSafe no es un servicio de emergencia. */
 .aviso-legal-destacado { margin: 24px 0 8px; padding: 16px 18px; border-radius: var(--radius-md); background: var(--color-text); color: var(--color-bg); font-weight: 700; font-size: 17px; line-height: 1.4; }
+
+/* Página /sobre-los-datos: cifras por tipo, fuentes y límites conocidos. */
+.datos { max-width: 880px; }
+.datos-titulo { margin: 0 0 12px; }
+.datos-lead { margin: 0 0 8px; max-width: var(--measure); }
+.datos-bloque { margin-top: 40px; padding-top: 24px; border-top: 2px solid var(--color-text); }
+.datos-subtitulo { font-size: clamp(24px, 2.8vw, 32px); margin: 0 0 12px; }
+.datos-resumen { margin: 0 0 16px; }
+.datos-tabla { width: 100%; border-collapse: collapse; font-size: var(--text-meta); font-variant-numeric: tabular-nums; }
+.datos-tabla th,
+.datos-tabla td { padding: 10px 8px; border-bottom: var(--borde); text-align: right; vertical-align: middle; }
+.datos-tabla th:first-child { padding-left: 0; text-align: left; }
+.datos-tabla td:last-child,
+.datos-tabla th:last-child { padding-right: 0; }
+.datos-tabla thead th { font-size: var(--text-label); font-weight: 600; color: var(--color-neutral-700); border-bottom: 1px solid var(--color-neutral-300); }
+.datos-tabla tbody th { font-weight: 600; }
+.datos-nota { margin: 8px 0 0; }
+.datos-tipo { display: inline-flex; align-items: center; gap: 8px; overflow-wrap: anywhere; }
+.datos-tipo svg { flex: none; }
+.datos-fuentes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 16px; }
+.datos-fuente { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 16px; border: var(--borde); border-radius: var(--radius-lg); }
+.datos-fuente-nombre { margin: 0; font-size: var(--text-body); font-weight: 700; }
+/* El cuerpo ocupa el espacio que sobra: así las cifras y el enlace quedan abajo, alineados entre tarjetas de la misma fila. */
+.datos-fuente-cuerpo { flex-grow: 1; display: flex; flex-direction: column; gap: 8px; }
+.datos-fuente-texto { margin: 0; }
+.datos-fuente-cifras { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 4px 0 0; }
+.datos-fuente-cifras dt { font-size: var(--text-label); }
+.datos-fuente-cifras dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.datos-fuente-licencia { margin: 0; }
+.datos-limites { margin: 0; padding-left: 20px; display: grid; gap: 8px; }

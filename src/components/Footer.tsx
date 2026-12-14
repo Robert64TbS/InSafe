@@ -23,6 +23,7 @@ export function Footer() {
           <span className="pie-rotulo">{REGISTRO_ACTIVO ? 'Instituciones' : 'Ayuda'}</span>
           {REGISTRO_ACTIVO && <Link href="/registrar" className="link-ink tap-coarse">Registrar institución</Link>}
           <Link href="/#faq" className="link-ink tap-coarse">Preguntas frecuentes</Link>
+          <Link href="/sobre-los-datos" className="link-ink tap-coarse">Sobre los datos</Link>
         </div>
         <div className="pie-columna">
           <span className="pie-rotulo">Legal</span>

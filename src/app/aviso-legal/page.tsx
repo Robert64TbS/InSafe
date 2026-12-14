@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { H, LegalPage, P } from '@/components/LegalPage';
 import { REPORTES_ACTIVO } from '@/data/content';
 
@@ -28,7 +29,7 @@ export default function AvisoLegalPage() {
       </P>
       <H>3. Exactitud de la información</H>
       <P>
-        Los datos provienen de registros públicos: RENIPRESS (SUSALUD), el MININTER y el Cuerpo General de Bomberos, con ubicaciones y teléfonos de OpenStreetMap. Todavía no los verificamos uno por uno, así que teléfonos, direcciones, horarios y servicios pueden estar desactualizados. Llama antes de ir{REPORTES_ACTIVO ? ' y, si encuentras un error, avísanos desde la ficha del lugar' : ''}.
+        Los datos provienen de registros públicos: RENIPRESS (SUSALUD), el MININTER y el Cuerpo General de Bomberos, con ubicaciones y teléfonos de OpenStreetMap. Todavía no los verificamos uno por uno, así que teléfonos, direcciones, horarios y servicios pueden estar desactualizados. Llama antes de ir{REPORTES_ACTIVO ? ' y, si encuentras un error, avísanos desde la ficha del lugar' : ''}. El detalle de cada fuente está en <Link href="/sobre-los-datos">Sobre los datos</Link>.
       </P>
       <H>4. Limitación de responsabilidad</H>
       <P>

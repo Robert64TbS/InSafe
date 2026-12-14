@@ -58,6 +58,7 @@ Todas las páginas son archivos estáticos. Las que dependen de la URL o de la u
 | `/mascotas` | Veterinarias cercanas con mapa y guías para mascotas |
 | `/primeros-auxilios`, `/primeros-auxilios/[slug]` | Listado y guía paso a paso (qué hacer, cuándo llamar, qué evitar) |
 | `/registrar` | Formulario de alta / sugerencia de institución (envío simulado). Solo con `NEXT_PUBLIC_REGISTRO_INSTITUCIONES=true`; si no, avisa que aún no está disponible |
+| `/sobre-los-datos` | De dónde sale cada lugar: cifras por tipo y por fuente (de `indice.json`), fecha de cada fuente y límites conocidos |
 | `/privacidad`, `/aviso-legal` | Borradores legales |
 
 ## Arquitectura
