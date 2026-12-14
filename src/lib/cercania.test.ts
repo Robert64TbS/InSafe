@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { lugaresEnZona, ordenarPorDistancia } from './cercania';
 import { generarDirectorioEjemplo } from './directorioEjemplo';
-import { fmt, hav } from './format';
+import { carMin, fmt, hav, miles, walkMin } from './format';
 import { departamentoDeId, slugDepartamento } from './ids';
 import type { Place } from './types';
 
@@ -27,6 +27,19 @@ describe('hav y fmt', () => {
     expect(hav({ lat: 0, lon: 0 }, { lat: 1, lon: 0 })).toBeCloseTo(111.19, 1);
     expect(fmt(0.39)).toBe('390 m');
     expect(fmt(1.53)).toBe('1,5 km');
+  });
+
+  it('agrupa las cifras grandes con espacio fino', () => {
+    expect(miles(13228)).toBe('13\u202f228');
+    expect(miles(1500)).toBe('1500');
+    expect(miles(1234567)).toBe('1\u202f234\u202f567');
+  });
+
+  it('estima los minutos por calles, no en línea recta', () => {
+    // 1 km en línea recta ≈ 1,35 km por calles: 17 min a pie (80 m/min) y 5 en auto (300 m/min).
+    expect(walkMin(1)).toBe(17);
+    expect(carMin(1)).toBe(5);
+    expect(walkMin(0.01)).toBe(1);
   });
 });
 

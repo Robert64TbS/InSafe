@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { botonesPaginacion, filtrarLugares, hrefDirectorio, leerFiltros, paginar } from './filtros';
+import { botonesPaginacion, distanciaEdicion, filtrarLugares, hrefDirectorio, leerFiltros, paginar } from './filtros';
 import type { Place } from './types';
 
 const lugar = (id: string, extra: Partial<Place>): Place => ({
@@ -33,6 +33,18 @@ describe('filtrarLugares', () => {
   it('busca sin distinguir tildes ni mayúsculas, en nombre y dirección', () => {
     expect(filtrarLugares(LUGARES, { ...SIN_FILTROS, q: 'clinica' }).map((p) => p.id)).toEqual(['lima-2']);
     expect(filtrarLugares(LUGARES, { ...SIN_FILTROS, q: 'ANCASH' }).map((p) => p.id)).toEqual(['ancash-3']);
+  });
+
+  it('busca cada palabra por separado, también en ciudad y departamento', () => {
+    expect(filtrarLugares(LUGARES, { ...SIN_FILTROS, q: 'posta ancash' }).map((p) => p.id)).toEqual(['ancash-3']);
+    expect(filtrarLugares(LUGARES, { ...SIN_FILTROS, q: 'santa clinica' }).map((p) => p.id)).toEqual(['lima-2']);
+  });
+
+  it('acepta un error de tipeo solo si no hay coincidencias exactas', () => {
+    expect(filtrarLugares(LUGARES, { ...SIN_FILTROS, q: 'hosptal' }).map((p) => p.id)).toEqual(['lima-1']);
+    expect(filtrarLugares(LUGARES, { ...SIN_FILTROS, q: 'clinca' }).map((p) => p.id)).toEqual(['lima-2']);
+    // Palabras de menos de 5 letras no se corrigen: "grao" no trae "Grau".
+    expect(filtrarLugares(LUGARES, { ...SIN_FILTROS, q: 'grao' })).toEqual([]);
   });
 
   it('combina departamento, tipo y 24 horas', () => {
@@ -77,5 +89,14 @@ describe('leerFiltros y hrefDirectorio', () => {
   it('usa valores por defecto con parámetros vacíos o inválidos', () => {
     expect(leerFiltros(new URLSearchParams('pagina=abc&h24=si'))).toEqual({ q: '', depto: '', tipo: '', h24: false, pagina: 1 });
     expect(hrefDirectorio({ q: '  ', pagina: 1 })).toBe('/directorio');
+  });
+});
+
+describe('distanciaEdicion', () => {
+  it('cuenta cambios, inserciones y borrados, y corta al pasar el máximo', () => {
+    expect(distanciaEdicion('hospital', 'hospital')).toBe(0);
+    expect(distanciaEdicion('hosptal', 'hospital')).toBe(1);
+    expect(distanciaEdicion('clinca', 'clinica')).toBe(1);
+    expect(distanciaEdicion('posta', 'pasto', 1)).toBe(2);
   });
 });

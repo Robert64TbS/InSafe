@@ -16,13 +16,30 @@ export const fmt = (d: number): string =>
     ? Math.round(d * 100) * 10 + " m"
     : d.toFixed(1).replace(".", ",") + " km";
 
+/**
+ * Números grandes al estilo de la RAE: con espacio fino cada tres cifras desde las cinco ("13 228") y sin
+ * separador en las de cuatro ("1500"). El punto o la coma se confundirían con la coma decimal de "1,2 km".
+ */
+export const miles = (n: number): string => {
+  const s = String(Math.round(n));
+  return s.replace(/^-/, '').length < 5 ? s : s.replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f');
+};
+
 export const routeUrl = (p: LatLon): string =>
   `https://www.google.com/maps/dir/?api=1&destination=${p.lat.toFixed(5)},${p.lon.toFixed(5)}`;
 
+/** Abre la ruta en Waze (muy usado en Lima para manejar). */
+export const wazeUrl = (p: LatLon): string => `https://waze.com/ul?ll=${p.lat.toFixed(5)},${p.lon.toFixed(5)}&navigate=yes`;
+
 export const telOf = (p: string): string => "tel:" + p.replace(/[^0-9]/g, "");
 
-export const walkMin = (d: number) => Math.max(1, Math.round((d * 1000) / 80));
-export const carMin = (d: number) => Math.max(1, Math.round((d * 1000) / 300));
+/**
+ * La distancia es en línea recta; por calles suele ser un tercio más larga. Los minutos son una estimación
+ * (a pie 4,8 km/h; en auto 18 km/h, tráfico de ciudad) y se muestran como "aprox.".
+ */
+export const FACTOR_DESVIO = 1.35;
+export const walkMin = (d: number) => Math.max(1, Math.round((d * FACTOR_DESVIO * 1000) / 80));
+export const carMin = (d: number) => Math.max(1, Math.round((d * FACTOR_DESVIO * 1000) / 300));
 
 /** Minúsculas y sin tildes, para búsquedas que no distingan acentos. */
 export const normalize = (s: string): string =>

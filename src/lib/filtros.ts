@@ -34,16 +34,44 @@ export function hrefDirectorio(f: Partial<FiltrosDirectorio>): string {
   return s ? `/directorio?${s}` : '/directorio';
 }
 
-/** Filtra sin distinguir tildes ni mayúsculas; busca en nombre y dirección. */
+/** Distancia de edición (Levenshtein) acotada: corta en cuanto supera `max`. */
+export function distanciaEdicion(a: string, b: string, max = 1): number {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let previa = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const fila = [i];
+    let minimo = i;
+    for (let j = 1; j <= b.length; j++) {
+      fila[j] = Math.min(previa[j] + 1, fila[j - 1] + 1, previa[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      minimo = Math.min(minimo, fila[j]);
+    }
+    if (minimo > max) return max + 1;
+    previa = fila;
+  }
+  return previa[b.length];
+}
+
+/** Palabras de 5 letras o más admiten un error de tipeo ("hosptal", "clinca"), contra una palabra o su inicio. */
+const LARGO_MIN_TOLERANTE = 5;
+const coincideConError = (token: string, palabras: string[]) =>
+  token.length >= LARGO_MIN_TOLERANTE &&
+  palabras.some((w) => distanciaEdicion(token, w) <= 1 || (w.length > token.length && distanciaEdicion(token, w.slice(0, token.length)) <= 1));
+
+/**
+ * Filtra sin distinguir tildes ni mayúsculas; busca en nombre, dirección, ciudad y departamento. Cada palabra
+ * de la búsqueda tiene que aparecer. Si así no hay ningún resultado, se acepta un error de tipeo por palabra.
+ */
 export function filtrarLugares(lugares: Place[], f: Pick<FiltrosDirectorio, 'q' | 'depto' | 'tipo' | 'h24'>): Place[] {
-  const nq = normalize(f.q.trim());
-  return lugares.filter(
-    (p) =>
-      (!f.depto || p.dept === f.depto) &&
-      (!f.tipo || p.type === (f.tipo as PlaceType)) &&
-      (!f.h24 || p.open24) &&
-      (!nq || normalize(p.name + ' ' + p.address).includes(nq))
-  );
+  const tokens = normalize(f.q.trim()).split(/\s+/).filter(Boolean);
+  const candidatos = lugares.filter((p) => (!f.depto || p.dept === f.depto) && (!f.tipo || p.type === (f.tipo as PlaceType)) && (!f.h24 || p.open24));
+  if (!tokens.length) return candidatos;
+  const textos = candidatos.map((p) => normalize(`${p.name} ${p.address} ${p.city} ${p.dept}`));
+  const exactos = candidatos.filter((_, i) => tokens.every((t) => textos[i].includes(t)));
+  if (exactos.length) return exactos;
+  return candidatos.filter((_, i) => {
+    const palabras = textos[i].split(/[^a-z0-9ñ]+/).filter(Boolean);
+    return tokens.every((t) => textos[i].includes(t) || coincideConError(t, palabras));
+  });
 }
 
 export interface Pagina<T> {
