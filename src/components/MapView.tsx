@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties }
 import type { Canvas, LayerGroup, Map as LeafletMap, Marker } from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import Link from 'next/link';
-import { agruparEnPantalla, textoGrupo } from '@/lib/agrupar';
+import { agruparEnPantalla, anchoMarcador, textoGrupo } from '@/lib/agrupar';
 import type { Rectangulo } from '@/lib/celdas';
 import { routeUrl, telOf } from '@/lib/format';
 import { hrefFicha } from '@/lib/ids';
@@ -297,10 +297,11 @@ export function MapView({ markers, puntos = SIN_PUNTOS, user, fitKey, onSelect, 
     for (const g of grupos) {
       const k = g[0];
       if (g.length === 1) {
+        const ancho = anchoMarcador(String(k.n));
         const icon = L.divIcon({
           className: '',
-          iconSize: [32, 32],
-          iconAnchor: [16, 16],
+          iconSize: [ancho, 32],
+          iconAnchor: [ancho / 2, 16],
           html: `<div class="mk${k.sel ? ' mk-sel' : ''}" style="${estiloMarcador(k.sel, k.color)}">${k.n}</div>`
         });
         const id = k.id;
@@ -320,7 +321,7 @@ export function MapView({ markers, puntos = SIN_PUNTOS, user, fitKey, onSelect, 
       }
       const sel = g.some((x) => x.sel);
       const texto = textoGrupo(g.map((x) => x.n));
-      const ancho = Math.max(32, 14 + texto.length * 9);
+      const ancho = anchoMarcador(texto);
       const icon = L.divIcon({
         className: '',
         iconSize: [ancho, 32],

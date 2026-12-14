@@ -200,8 +200,10 @@ a:hover {
 .map-btn:hover { background: var(--color-neutral-200); }
 .map-btn:active { background: var(--color-neutral-300); }
 .map-btn:disabled { opacity: 0.45; cursor: progress; }
-/* Marcadores del mapa (MapView). Cuadrados numerados con el color del tipo; el resaltado, invertido y con anillo. */
+/* Marcadores del mapa (MapView). Cuadrados numerados con el color del tipo; el resaltado, invertido y con anillo.
+   Llenan el ícono de Leaflet, cuyo ancho calcula anchoMarcador() según el texto: así quedan centrados en su punto. */
 .mk {
+  width: 100%;
   min-width: 32px;
   height: 32px;
   padding: 0 6px;
