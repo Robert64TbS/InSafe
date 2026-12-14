@@ -6,6 +6,7 @@ import { NOTA_AMBULANCIAS, TYPES } from '@/data/content';
 import { fmt } from '@/lib/format';
 import { useCercanos, useEnZona } from '@/hooks/useDatos';
 import { RADIO_CERCA_KM, type Rectangulo } from '@/lib/celdas';
+import { LISTA_MAXIMA, partirLista, textoVerMas } from '@/lib/listaCercana';
 import { TYPE_COLOR } from '@/lib/typeColors';
 import { AvisoDatos } from './AvisoDatos';
 import { EstadoCarga } from './EstadoCarga';
@@ -28,10 +29,6 @@ const TABS = [
   ['comisaria', 'Comisarías'],
   ['veterinaria', 'Veterinarias']
 ] as const;
-
-/** Lugares en la lista (y en el mapa) al empezar y como máximo al expandirla. El resto, en el directorio. */
-const LISTA_INICIAL = 5;
-const LISTA_MAXIMA = 30;
 
 /** Fuera de "Todos": las veterinarias tienen su sección, y a una ambulancia se la llama, no se va. */
 const FUERA_DE_TODOS = new Set(['veterinaria', 'ambulancia']);
@@ -65,7 +62,7 @@ export function NearYou() {
   const near = useMemo(() => (solo24 ? todosCerca.filter((p) => p.open24) : todosCerca), [todosCerca, solo24]);
   const nearTodos = useMemo(() => near.filter((p) => !FUERA_DE_TODOS.has(p.type)), [near]);
   const filtered = useMemo(() => (cat === 'todos' ? nearTodos : near.filter((p) => p.type === cat)), [near, nearTodos, cat]);
-  const shown = useMemo(() => filtered.slice(0, showAll ? LISTA_MAXIMA : LISTA_INICIAL), [filtered, showAll]);
+  const { numerados: shown, puntos: fueraDeLista } = useMemo(() => partirLista(filtered, showAll), [filtered, showAll]);
 
   // Los de la lista van con número; el resto de los encontrados, como puntos (pueden ser más de mil en 25 km).
   const markers = useMemo<MapMarker[]>(
@@ -86,7 +83,7 @@ export function NearYou() {
   );
   const puntos = useMemo<PuntoMapa[]>(
     () =>
-      filtered.slice(shown.length).map((p) => ({
+      fueraDeLista.map((p) => ({
         id: p.id,
         lat: p.lat,
         lon: p.lon,
@@ -95,7 +92,7 @@ export function NearYou() {
         detalle: `${TYPES[p.type]} · ${fmt(p.d)}`,
         telefono: p.phone
       })),
-    [filtered, shown.length]
+    [fueraDeLista]
   );
 
   const hayLugares = carga.estado === 'listo' && todosCerca.length > 0;
@@ -243,14 +240,14 @@ export function NearYou() {
           )}
           {!buscandoUbicacion &&
             shown.map((p, i) => <PlaceRow key={p.id} place={p} n={i + 1} selected={sel === p.id} desdeUbicacionReal={real} onPick={() => setSel(sel === p.id ? null : p.id)} />)}
-          {filtered.length > LISTA_INICIAL && (
+          {textoVerMas(filtered.length, showAll) && (
             <button
               type="button"
               onClick={() => setShowAll(!showAll)}
               aria-expanded={showAll}
               className="b b-text cerca-ver-mas"
             >
-              {showAll ? 'Ver menos' : filtered.length > LISTA_MAXIMA ? `Ver los ${LISTA_MAXIMA} más cercanos` : `Ver los ${filtered.length} resultados`}
+              {textoVerMas(filtered.length, showAll)}
             </button>
           )}
           {showAll && filtered.length > LISTA_MAXIMA && (

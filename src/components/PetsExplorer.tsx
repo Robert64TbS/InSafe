@@ -5,13 +5,15 @@ import { useMemo, useState } from 'react';
 import { TYPES } from '@/data/content';
 import { useCercanos, useHayTipo } from '@/hooks/useDatos';
 import { RADIO_CERCA_KM } from '@/lib/celdas';
-import { fmt } from '@/lib/format';
+import { fmt, miles } from '@/lib/format';
+import { LISTA_MAXIMA, partirLista, textoVerMas } from '@/lib/listaCercana';
 import { TYPE_COLOR } from '@/lib/typeColors';
 import { AvisoDatos } from './AvisoDatos';
 import { EstadoCarga } from './EstadoCarga';
 import { EstadoUbicacion } from './EstadoUbicacion';
 import { esUbicacionReal, useAutoLocate, useLocation } from './LocationProvider';
-import { MapView, type MapMarker } from './MapView';
+import { LeyendaMapa } from './LeyendaMapa';
+import { MapView, type MapMarker, type PuntoMapa } from './MapView';
 import { PlaceRow } from './PlaceRow';
 
 /** Búsqueda en Google Maps sin enviar la ubicación desde aquí: Maps usa la suya, si el usuario se la dio. */
@@ -50,11 +52,14 @@ export function VetsNearby() {
   const real = esUbicacionReal(status);
   const hayVets = useHayTipo('veterinaria');
   const [sel, setSel] = useState<string | null>(null);
+  const [verMas, setVerMas] = useState(false);
   const [carga, reintentar] = useCercanos();
   const vets = useMemo(() => (carga.estado === 'listo' ? carga.datos.filter((p) => p.type === 'veterinaria') : []), [carga]);
+  // Como en "Cerca de ti": solo las más cercanas van numeradas; el resto, como círculos en el mapa.
+  const { numerados: enLista, puntos: fueraDeLista } = useMemo(() => partirLista(vets, verMas), [vets, verMas]);
   const markers = useMemo<MapMarker[]>(
     () =>
-      vets.map((p, i) => ({
+      enLista.map((p, i) => ({
         id: p.id,
         n: i + 1,
         lat: p.lat,
@@ -66,8 +71,22 @@ export function VetsNearby() {
         telefono: p.phone,
         ruta: true
       })),
-    [vets, sel, real]
+    [enLista, sel, real]
   );
+  const puntos = useMemo<PuntoMapa[]>(
+    () =>
+      fueraDeLista.map((p) => ({
+        id: p.id,
+        lat: p.lat,
+        lon: p.lon,
+        name: p.name,
+        tipo: p.type,
+        detalle: `${TYPES[p.type]} · ${fmt(p.d)}`,
+        telefono: p.phone
+      })),
+    [fueraDeLista]
+  );
+  const textoBoton = textoVerMas(vets.length, verMas);
   const toggle = (id: string) => setSel((s) => (s === id ? null : id));
 
   // Sin ninguna veterinaria en los datos, un mapa vacío solo haría esperar: se dice y se ofrece otra vía.
@@ -95,7 +114,18 @@ export function VetsNearby() {
     <>
       <AvisoDatos donde="mascotas" />
       <div className="cerca-rejilla">
-        <MapView label="Mapa de veterinarias cercanas" markers={markers} user={pos} fitKey={`pet|${pos.lat}|${pos.lon}|${carga.estado}`} onSelect={toggle} style={{ aspectRatio: '1/1', maxHeight: 560 }} />
+        <div className="cerca-mapa">
+          <MapView
+            label="Mapa de veterinarias cercanas"
+            markers={markers}
+            puntos={puntos}
+            user={pos}
+            fitKey={`pet|${verMas}|${pos.lat}|${pos.lon}|${carga.estado}`}
+            onSelect={toggle}
+            style={{ aspectRatio: '1/1', maxHeight: 560 }}
+          />
+          {vets.length > 0 && <LeyendaMapa tipos={['veterinaria']} hayPuntos={puntos.length > 0} />}
+        </div>
         <div className="regla-arriba">
           {carga.estado !== 'listo' && (
             <EstadoCarga estado={carga.estado} tipoError={carga.estado === 'error' ? carga.tipo : undefined} onReintentar={reintentar} que="las veterinarias cercanas" />
@@ -114,9 +144,25 @@ export function VetsNearby() {
               }
             />
           )}
-          {vets.map((p, i) => (
+          {enLista.map((p, i) => (
             <PlaceRow key={p.id} place={p} n={i + 1} variant="vet" selected={sel === p.id} desdeUbicacionReal={real} onPick={() => toggle(p.id)} />
           ))}
+          {textoBoton && (
+            <button
+              type="button"
+              onClick={() => {
+                setVerMas(!verMas);
+                setSel(null);
+              }}
+              aria-expanded={verMas}
+              className="b b-text cerca-ver-mas"
+            >
+              {textoBoton}
+            </button>
+          )}
+          {verMas && vets.length > LISTA_MAXIMA && (
+            <p className="muted meta cerca-mas">{`Hay ${miles(vets.length)} veterinarias a menos de ${RADIO_CERCA_KM} km. Las demás están en el mapa como círculos.`}</p>
+          )}
           <Link href="/directorio?tipo=veterinaria" className="b b-text cerca-ver-mas">
             Buscar veterinarias en todo el Perú
           </Link>
