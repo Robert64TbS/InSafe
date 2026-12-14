@@ -195,3 +195,14 @@ Al resolver uno, márcalo como resuelto con la fecha y el commit, o bórralo.
   por distrito.
 - **Idea:** completar el distrito desde las coordenadas (cruce con los centroides de `distritos.json`
   o con la capa de límites del INEI) en el script de publicación, sin inventarlo si cae en el borde.
+
+### 13. Veterinarias de OSM sin teléfono ni fecha de revisión
+
+- **Qué pasa:** de las 1028 veterinarias de la descarga de OSM (14/12/2026), solo 112 (11 %) tienen
+  teléfono, 90 tienen horario y 16 tienen `check_date`. No hay forma de saber cuáles siguen abiertas.
+- **Por qué importa:** en una emergencia, una veterinaria sin teléfono o ya cerrada hace perder tiempo.
+- **Descartado:** copiar veterinarias, estrellas u opiniones de Google Maps (sus condiciones lo prohíben,
+  y las estrellas no dicen si atiende de noche). Google se queda como enlace de búsqueda.
+- **Ideas (pendientes, 14/12/2026):** numerar en Mascotas primero las que tienen teléfono; sumar
+  veterinarias verificadas al registro manual (con fuente: llamada o web oficial); en las fichas sin
+  teléfono, avisar que pueden haber cerrado y enlazar a Google Maps; más adelante, "avisar que cerró".
