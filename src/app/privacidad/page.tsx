@@ -42,6 +42,17 @@ export default function PrivacidadPage() {
         No sale de tu dispositivo.
       </P>
       <P>
+        <strong>Distrito elegido a mano.</strong> Si eliges tu distrito en vez
+        de compartir tu ubicación, guardamos ese distrito en tu navegador para
+        mostrarte lo más cercano en tu próxima visita. Puedes olvidarlo desde
+        «Cerca de ti». No sale de tu dispositivo.
+      </P>
+      <P>
+        <strong>Copias para usar sin conexión.</strong> El navegador guarda en
+        tu dispositivo copias de las páginas y listas de lugares que ya viste,
+        para que funcionen con mala señal. No se envían a ningún lado.
+      </P>
+      <P>
         <strong>Reportes de datos incorrectos.</strong> Si nos avisas de un dato
         equivocado, recibimos el problema que señalas, el dato correcto y, si
         quieres dejarlo, tu correo para avisarte cuando lo corrijamos.

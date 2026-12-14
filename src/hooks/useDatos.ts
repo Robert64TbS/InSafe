@@ -4,8 +4,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { useLocation } from '@/components/LocationProvider';
 import type { Rectangulo } from '@/lib/celdas';
 import { lugaresEnZona, ordenarPorDistancia } from '@/lib/cercania';
-import { cargarAlrededor, cargarEnZona, ErrorDatos, type TipoErrorDatos } from '@/lib/datos';
-import type { NearPlace } from '@/lib/types';
+import { cargarAlrededor, cargarEnZona, cargarIndice, ErrorDatos, type TipoErrorDatos } from '@/lib/datos';
+import type { NearPlace, PlaceType } from '@/lib/types';
 
 export type EstadoCarga<T> =
   | { estado: 'cargando' }
@@ -62,4 +62,14 @@ export function useEnZona(zona: Rectangulo | null) {
   const { pos } = useLocation();
   const clave = zona && [zona.sur, zona.oeste, zona.norte, zona.este, pos.lat, pos.lon].map((n) => n.toFixed(4)).join(',');
   return useCarga<NearPlace[]>(clave, () => (zona ? cargarEnZona(zona).then((l) => lugaresEnZona(zona, pos, l)) : Promise.resolve([])));
+}
+
+/**
+ * Si los datos publicados tienen algún lugar de este tipo. `null` mientras carga o si el índice es de
+ * una versión que no cuenta los tipos: en ese caso no se oculta nada.
+ */
+export function useHayTipo(tipo: PlaceType): boolean | null {
+  const [carga] = useCarga('indice', cargarIndice);
+  if (carga.estado !== 'listo' || !carga.datos.tipos) return null;
+  return (carga.datos.tipos[tipo] ?? 0) > 0;
 }

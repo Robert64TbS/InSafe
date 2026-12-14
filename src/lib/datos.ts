@@ -1,4 +1,5 @@
 import { celdasAlrededor, celdasEnRectangulo, type Rectangulo } from './celdas';
+import type { ArchivoDistritos, Distrito } from './distritos';
 import type { ArchivoLugares, IndiceDatos, LatLon, Place } from './types';
 
 /**
@@ -44,6 +45,9 @@ function conCache<T>(ruta: string): Promise<T> {
 }
 
 export const cargarIndice = () => conCache<IndiceDatos>('/indice.json');
+
+/** Centro de cada distrito (para elegir la zona sin GPS). Se descarga solo cuando hace falta. */
+export const cargarDistritos = async (): Promise<Distrito[]> => (await conCache<ArchivoDistritos>('/distritos.json')).distritos;
 
 export async function cargarDepartamento(slug: string): Promise<Place[]> {
   return (await conCache<ArchivoLugares>(`/departamentos/${slug}.json`)).lugares;
