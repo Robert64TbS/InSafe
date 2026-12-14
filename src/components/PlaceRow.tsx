@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
 import { TYPES } from '@/data/content';
-import { carMin, fmt, routeUrl, telOf, walkMin } from '@/lib/format';
+import { carMin, fmt, telOf, urlEnMapa, walkMin } from '@/lib/format';
 import { hrefFicha } from '@/lib/ids';
 import { TYPE_COLOR } from '@/lib/typeColors';
 import type { NearPlace } from '@/lib/types';
@@ -23,7 +23,7 @@ interface Props {
 
 export function PlaceRow({ place: p, n, selected, onPick, variant = 'general', desdeUbicacionReal = true }: Props) {
   const vet = variant === 'vet';
-  // A una ambulancia se la llama: ni "cómo llegar" ni tiempo a pie.
+  // A una ambulancia se la llama: ni "ver en el mapa" ni tiempo a pie.
   const ambulancia = p.type === 'ambulancia';
   const color = TYPE_COLOR[p.type];
   return (
@@ -72,8 +72,8 @@ export function PlaceRow({ place: p, n, selected, onPick, variant = 'general', d
             <span className="muted meta sin-telefono">Sin teléfono registrado</span>
           )}
           {!ambulancia && (
-            <a href={routeUrl(p)} target="_blank" rel="noopener noreferrer" className="b b-sm b-line">
-              Cómo llegar<span className="sr-only"> a {p.name} (se abre en otra pestaña)</span>
+            <a href={urlEnMapa(p)} target="_blank" rel="noopener noreferrer" className="b b-sm b-line">
+              Ver en el mapa<span className="sr-only"> {p.name} en Google Maps (se abre en otra pestaña)</span>
             </a>
           )}
           {!vet && (

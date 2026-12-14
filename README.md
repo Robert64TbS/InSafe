@@ -108,7 +108,7 @@ public/datos/
      - Respaldo con la **categoría del MINSA** (I-1 e I-2 → `posta`, I-3 → `policlinico`, I-4 → `hospital`, II y III → `hospital` o `clinica`). Solo se usa en dos casos, porque los consultorios también tienen categorías I-1 a I-3:
        - la clasificación vacía, en un establecimiento de salud cuyo nombre no indica consultorio, dentista, óptica o laboratorio;
        - los centros médicos especializados de nivel II o III.
-     - Las ambulancias no entran en "Todos" de *Cerca de ti*: tienen su pestaña, con la nota de que pueden cobrar y de que el 106 es gratis. Ni la fila ni la ficha muestran "Cómo llegar".
+     - Las ambulancias no entran en "Todos" de *Cerca de ti*: tienen su pestaña, con la nota de que pueden cobrar y de que el 106 es gratis. Ni la fila ni la ficha muestran "Ver en el mapa".
      - `open24` solo si el horario dice "24 horas": el resto del campo suele ser el horario de consulta, no el de emergencia.
      - Teléfonos normalizados (`lib/telefono.ts`); si ninguno se reconoce, queda vacío.
      - `soloPersonal`: sanidades de las FF. AA., de la PNP y del INPE.
@@ -178,14 +178,14 @@ Envoltorio de **Leaflet** usado en tres lugares: *Cerca de ti*, mascotas y ficha
 - Leaflet se importa de forma dinámica dentro de un `useEffect`, porque necesita `window`. El mapa se crea una vez y se destruye al desmontar.
 - Marcadores `divIcon` numerados y coloreados por tipo (`lib/typeColors.ts`), con nombre accesible; el seleccionado se resalta. Tu ubicación es un círculo que no se puede tocar.
 - Los marcadores que se tapan en pantalla (a menos de 30 px) se agrupan en uno ("1–3", `lib/agrupar.ts`) y se recalculan al hacer zoom. Tocar el grupo acerca el mapa; si están en el mismo sitio, muestra la lista para elegir.
-- Tocar un marcador abre una **tarjeta** dentro del mapa (también en pantalla completa) con "Llamar", "Cómo llegar" y "Ver ficha". En pantalla completa hay además un botón para llamar al 106.
+- Tocar un marcador abre una **tarjeta** dentro del mapa (también en pantalla completa) con "Llamar", "Ver en el mapa" y "Ver ficha". En pantalla completa hay además un botón para llamar al 106.
 - Al resaltar un lugar desde la lista, el mapa se mueve hasta él si quedó fuera de la vista. En escritorio, el mapa de *Cerca de ti* queda fijo al bajar por la lista.
 - **Puntos** (`puntos`): el resto de los lugares encontrados, sin número, dibujados en canvas (aguanta miles). Al tocarlos abren una ventana con "Llamar" y "Ver ficha". No entran en el orden de tabulación: con teclado o lector de pantalla se usa la lista.
 - **`fitKey`**: el encuadre automático (`fitBounds`) solo se recalcula cuando esta clave cambia (categoría, posición o carga de datos), así el mapa no "salta" al seleccionar un marcador.
 - Controles propios: centrar en mi ubicación, ver todos y pantalla completa nativa (se oculta en iPhone, que no la soporta).
 - **"Buscar en esta zona"** (`onBuscarZona`): al mover o alejar el mapa a mano aparece el botón; pide las celdas de la zona visible (`cargarEnZona`) y la lista pasa a mostrar los lugares desde el centro del mapa, con la distancia desde ti. Con zoom menor que 11 pide acercar el mapa. "Volver a cerca de mí" regresa al radio de 25 km.
 - En pantallas táctiles el mapa se mueve con dos dedos, para no atrapar el scroll de la página. Respeta "reducir movimiento".
-- **"Cómo llegar"** no usa el mapa: abre Google Maps con `destination=lat,lon` (`routeUrl`); la ficha ofrece también Waze (`wazeUrl`). **"Llamar"** usa `tel:`.
+- **"Ver en el mapa"** abre Google Maps con el lugar marcado (`query=lat,lon`, `urlEnMapa`), no la ruta: se ve primero dónde queda, y "Indicaciones" está a un toque. Por coordenadas y no por nombre, para no caer en otro local parecido. La ficha ofrece también Waze (`wazeUrl`). **"Llamar"** usa `tel:`.
 
 ### Uso sin conexión (`public/sw.js`)
 
@@ -219,7 +219,7 @@ flowchart TD
     F -->|"También cerca (mismo depto)"| F
     F -->|Reportar un dato incorrecto| RP["/reportar?id=…"]
     F -->|Llamar| TEL["tel:"]
-    F -->|Cómo llegar| GM["Google Maps"]
+    F -->|Ver en el mapa| GM["Google Maps"]
     PA --> G["/primeros-auxilios/[slug]"] -->|"Llamar 106 / veterinarias"| TEL
 ```
 

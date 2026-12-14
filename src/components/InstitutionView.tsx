@@ -85,8 +85,8 @@ export function InstitutionView({ det, nearby, user = null }: Props) {
             <BuscarVeterinariasMaps clase="b b-xl b-dark" />
           )}
           {!ambulancia && (
-            <a href={det.route} target="_blank" rel="noopener noreferrer" className="b b-xl b-line">
-              Cómo llegar<span className="sr-only"> con Google Maps (se abre en otra pestaña)</span>
+            <a href={det.enMapa} target="_blank" rel="noopener noreferrer" className="b b-xl b-line">
+              Ver en el mapa<span className="sr-only"> de Google Maps (se abre en otra pestaña)</span>
             </a>
           )}
           {!ambulancia && (

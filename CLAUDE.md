@@ -68,7 +68,7 @@ Estas reglas describen el **estado objetivo**. El código actual todavía tiene 
 ## Textos de la interfaz
 
 - Español del Perú, **tuteo**, tono **calmado y directo**: frases cortas, el verbo primero ("Llama al 106", "Comparte tu ubicación"). Nada de alarmismo ni signos de exclamación.
-- Botones que dicen lo que hacen ("Llamar 106", "Cómo llegar"), no "Aceptar" o "Clic aquí".
+- Botones que dicen lo que hacen ("Llamar 106", "Ver en el mapa"), no "Aceptar" o "Clic aquí".
 - Mensajes de error y vacíos que digan qué hacer después ("Prueba con menos palabras…").
 - Números y formatos locales: decimales con coma (`1,2 km`), teléfonos como `(01) 418-2200`, horas `8:00 a. m.`.
 - Las guías médicas llevan siempre la nota de contenido referencial hasta que un profesional las valide.
@@ -118,7 +118,7 @@ Estas reglas describen el **estado objetivo**. El código actual todavía tiene 
 
 ## Datos y privacidad
 
-- **La ubicación del usuario no sale del navegador**: no se envía a servidores, analítica ni URL propias. Las distancias se calculan en el cliente. Única excepción: el destino de "Cómo llegar" (coordenadas del lugar, no del usuario).
+- **La ubicación del usuario no sale del navegador**: no se envía a servidores, analítica ni URL propias. Las distancias se calculan en el cliente. Única excepción: el lugar de "Ver en el mapa" y "Abrir en Waze" (coordenadas del lugar, no del usuario).
 - Nunca pongas datos personales en parámetros de URL.
 - Mientras los datos sean de ejemplo, los avisos (`SHOW_DATA_NOTICE`) se quedan, y ninguna ficha muestra "verificado".
 - Las variables `NEXT_PUBLIC_*` llegan al navegador: ahí no van secretos. Las claves privadas irán en variables sin ese prefijo y solo en código de servidor. Nunca subas `.env`; documenta cada variable nueva en `.env.example` y en el README.

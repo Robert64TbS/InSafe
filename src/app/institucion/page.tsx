@@ -6,7 +6,7 @@ import { Section } from '@/components/Section';
 
 export const metadata: Metadata = {
   title: 'Institución',
-  description: 'Dirección, teléfono, horario y cómo llegar a hospitales, clínicas, postas, bomberos, comisarías y veterinarias del Perú.'
+  description: 'Dirección, teléfono, horario y ubicación de hospitales, clínicas, postas, bomberos, comisarías y veterinarias del Perú.'
 };
 
 // La ficha depende de ?id=, que solo se conoce en el navegador: el sitio se publica como archivos estáticos.

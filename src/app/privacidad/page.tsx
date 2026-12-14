@@ -109,7 +109,7 @@ export default function PrivacidadPage() {
         No vendemos ni cedemos tus datos. El sitio usa un proveedor de
         alojamiento web y un proveedor de mapas: al mirar el mapa, ese
         proveedor recibe la zona que estás viendo, como cualquier sitio que
-        visitas. Al tocar «Cómo llegar» se abre tu app de mapas con la
+        visitas. Al tocar «Ver en el mapa» se abre Google Maps con la
         ubicación del lugar, no la tuya, y se aplican las políticas de ese
         servicio.
       </P>
