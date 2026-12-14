@@ -7,11 +7,11 @@ import { fmt } from '@/lib/format';
 import { useCercanos, useEnZona } from '@/hooks/useDatos';
 import { RADIO_CERCA_KM, type Rectangulo } from '@/lib/celdas';
 import { TYPE_COLOR } from '@/lib/typeColors';
-import type { PlaceType } from '@/lib/types';
 import { AvisoDatos } from './AvisoDatos';
 import { EstadoCarga } from './EstadoCarga';
 import { EstadoUbicacion } from './EstadoUbicacion';
 import { IconoTipo, LocateIcon } from './Icons';
+import { LeyendaMapa } from './LeyendaMapa';
 import { esUbicacionReal, useAutoLocate, useLocation } from './LocationProvider';
 import { MapView, type MapMarker, type PuntoMapa } from './MapView';
 import { PlaceRow } from './PlaceRow';
@@ -91,7 +91,7 @@ export function NearYou() {
         lat: p.lat,
         lon: p.lon,
         name: p.name,
-        colorVar: `--type-${p.type}`,
+        tipo: p.type,
         detalle: `${TYPES[p.type]} · ${fmt(p.d)}`,
         telefono: p.phone
       })),
@@ -226,7 +226,7 @@ export function NearYou() {
             onBuscarZona={cambiarZona}
             style={{ aspectRatio: '1/1' }}
           />
-          {hayLugares && <LeyendaMapa tipos={[...new Set(shown.map((p) => p.type))]} hayPuntos={puntos.length > 0} />}
+          {hayLugares && <LeyendaMapa tipos={[...new Set(filtered.map((p) => p.type))]} hayPuntos={puntos.length > 0} />}
         </div>
         <div className={hayLugares || carga.estado === 'cargando' ? 'regla-arriba' : undefined}>
           {(carga.estado === 'cargando' || buscandoUbicacion) && <EstadoCarga estado="cargando" que="los lugares cercanos" filas={5} />}
@@ -264,35 +264,5 @@ export function NearYou() {
         </div>
       </div>
     </Section>
-  );
-}
-
-/** Qué significa cada color del mapa. El mapa no es la única forma de ver los lugares: la lista dice lo mismo. */
-function LeyendaMapa({ tipos, hayPuntos }: { tipos: PlaceType[]; hayPuntos: boolean }) {
-  return (
-    <div className="leyenda-mapa meta">
-      <p className="sr-only">El mapa muestra los mismos lugares que la lista, con el mismo número.</p>
-      <ul aria-label="Leyenda del mapa">
-        <li>
-          <span aria-hidden className="leyenda-yo" />
-          Tú
-        </li>
-        {tipos.map((t) => (
-          <li key={t}>
-            <span aria-hidden className="leyenda-tipo" style={{ '--tipo-bg': TYPE_COLOR[t].bg, '--tipo-fg': TYPE_COLOR[t].fg } as CSSProperties}>
-              <IconoTipo tipo={t} size={12} />
-            </span>
-            {TYPES[t]}
-          </li>
-        ))}
-        {hayPuntos && (
-          <li>
-            <span aria-hidden className="leyenda-punto" />
-            Otros lugares cercanos
-          </li>
-        )}
-      </ul>
-      <p className="muted">Toca un número o un punto para ver cómo llamar o llegar.</p>
-    </div>
   );
 }

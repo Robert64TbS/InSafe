@@ -997,7 +997,7 @@ select.f-input {
   background: var(--tipo-bg);
   color: var(--tipo-fg);
 }
-.leyenda-punto { width: 12px; height: 12px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid var(--color-text); background: var(--color-neutral-400); }
+.leyenda-punto { width: 16px; height: 16px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid var(--color-text); background: var(--color-neutral-400); }
 /* Aclaración de que las ambulancias de la lista no son el 106 (pestaña Ambulancias y su ficha). */
 .nota-ambulancias { margin: 0 0 20px; font-size: var(--text-meta); }
 
