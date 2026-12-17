@@ -5,6 +5,7 @@ import { useMemo, useState, type CSSProperties } from 'react';
 import { NOTA_AMBULANCIAS, TYPES } from '@/data/content';
 import { fmt } from '@/lib/format';
 import { useCercanos, useEnZona } from '@/hooks/useDatos';
+import { useIrAResultados } from '@/hooks/useIrAResultados';
 import { RADIO_CERCA_KM, type Rectangulo } from '@/lib/celdas';
 import { LISTA_MAXIMA, partirLista, textoVerMas } from '@/lib/listaCercana';
 import { TYPE_COLOR } from '@/lib/typeColors';
@@ -58,6 +59,8 @@ export function NearYou() {
     setSel(null);
     setShowAll(false);
   };
+  const resultados = useIrAResultados(carga.estado === 'cargando');
+
   const todosCerca = useMemo(() => (carga.estado === 'listo' ? carga.datos : []), [carga]);
   const near = useMemo(() => (solo24 ? todosCerca.filter((p) => p.open24) : todosCerca), [todosCerca, solo24]);
   const nearTodos = useMemo(() => near.filter((p) => !FUERA_DE_TODOS.has(p.type)), [near]);
@@ -145,119 +148,121 @@ export function NearYou() {
         <EstadoUbicacion />
       </div>
       <AvisoDatos donde="cerca" />
-      {zona && (
-        <div className="aviso-zona">
-          <p role="status" className="meta">
-            {/* Sin número: el de "Todos" no cuenta veterinarias ni ambulancias, y dos cifras distintas confundirían. */}
-            {carga.estado === 'listo'
-              ? near.length > 0
-                ? 'Mostrando lugares de esta zona del mapa, del centro hacia afuera.'
-                : 'No hay lugares registrados en esta zona del mapa.'
-              : carga.estado === 'cargando'
-                ? 'Buscando lugares en esta zona del mapa…'
-                : 'No se pudo buscar en esta zona del mapa.'}
-          </p>
-          <button type="button" onClick={() => cambiarZona(null)} className="b b-sm b-line">
-            <LocateIcon size={16} />
-            <span>Volver a cerca de mí</span>
-          </button>
-        </div>
-      )}
-      {/* Sin lugares cerca o con error, el aviso va antes del mapa: en móvil, después quedaría fuera de la vista. */}
-      {aviso && <div className="regla-arriba cerca-aviso">{aviso}</div>}
-      {hayLugares && (
-        <div className="cerca-filtros">
-          <div role="group" aria-label="Tipo de lugar" className="segmentos segmentos-fila">
-            {TABS.map(([k, text]) => {
-              const on = cat === k;
-              const count = k === 'todos' ? nearTodos.length : near.filter((p) => p.type === k).length;
-              // Un tipo sin lugares cerca no lleva a nada: se oculta (salvo que sea el elegido).
-              if (count === 0 && !on && k !== 'todos') return null;
-              return (
-                <button
-                  key={k}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => {
-                    setCat(k);
-                    setSel(null);
-                    setShowAll(false);
-                  }}
-                  className="segmento"
-                >
-                  {k !== 'todos' && (
-                    <span aria-hidden className="segmento-tipo" style={{ '--tipo-bg': TYPE_COLOR[k].bg, '--tipo-fg': TYPE_COLOR[k].fg } as CSSProperties}>
-                      <IconoTipo tipo={k} />
-                    </span>
-                  )}
-                  <span>{text}</span>
-                  <span className="segmento-cuenta">{count}</span>
-                </button>
-              );
-            })}
+      <div ref={resultados}>
+        {zona && (
+          <div className="aviso-zona">
+            <p role="status" className="meta">
+              {/* Sin número: el de "Todos" no cuenta veterinarias ni ambulancias, y dos cifras distintas confundirían. */}
+              {carga.estado === 'listo'
+                ? near.length > 0
+                  ? 'Mostrando lugares de esta zona del mapa, del centro hacia afuera.'
+                  : 'No hay lugares registrados en esta zona del mapa.'
+                : carga.estado === 'cargando'
+                  ? 'Buscando lugares en esta zona del mapa…'
+                  : 'No se pudo buscar en esta zona del mapa.'}
+            </p>
+            <button type="button" onClick={() => cambiarZona(null)} className="b b-sm b-line">
+              <LocateIcon size={16} />
+              <span>Volver a cerca de mí</span>
+            </button>
           </div>
-          <button
-            type="button"
-            aria-pressed={solo24}
-            onClick={() => {
-              setSolo24(!solo24);
-              setSel(null);
-              setShowAll(false);
-            }}
-            className="b b-md b-line filtro-24"
-          >
-            Solo 24 horas
-          </button>
-        </div>
-      )}
-      {hayLugares && cat === 'ambulancia' && <p className="prose nota-ambulancias">{NOTA_AMBULANCIAS}</p>}
-      <div className="cerca-rejilla">
-        <div className="cerca-mapa">
-          <MapView
-            label="Mapa de lugares cercanos"
-            markers={markers}
-            puntos={puntos}
-            user={pos}
-            fitKey={zona ? null : `home|${cat}|${showAll}|${pos.lat}|${pos.lon}|${carga.estado}`}
-            onSelect={(id) => setSel((s) => (s === id ? null : id))}
-            onBuscarZona={cambiarZona}
-            style={{ aspectRatio: '1/1' }}
-          />
-          {hayLugares && <LeyendaMapa tipos={[...new Set(filtered.map((p) => p.type))]} hayPuntos={puntos.length > 0} />}
-        </div>
-        <div className={hayLugares || carga.estado === 'cargando' ? 'regla-arriba' : undefined}>
-          {(carga.estado === 'cargando' || buscandoUbicacion) && <EstadoCarga estado="cargando" que="los lugares cercanos" filas={5} />}
-          {hayLugares && filtered.length === 0 && (
-            <EstadoCarga
-              estado="vacio"
-              que="los lugares cercanos"
-              vacio={
-                <p className="estado-titulo">
-                  {`No hay ${cat === 'todos' ? 'lugares' : (TABS.find(([k]) => k === cat)?.[1] ?? 'lugares').toLowerCase()}${solo24 ? ' que atiendan las 24 horas' : ''} registrados ${donde}.`}
-                </p>
-              }
-            />
-          )}
-          {!buscandoUbicacion &&
-            shown.map((p, i) => <PlaceRow key={p.id} place={p} n={i + 1} selected={sel === p.id} desdeUbicacionReal={real} onPick={() => setSel(sel === p.id ? null : p.id)} />)}
-          {textoVerMas(filtered.length, showAll) && (
+        )}
+        {/* Sin lugares cerca o con error, el aviso va antes del mapa: en móvil, después quedaría fuera de la vista. */}
+        {aviso && <div className="regla-arriba cerca-aviso">{aviso}</div>}
+        {hayLugares && (
+          <div className="cerca-filtros">
+            <div role="group" aria-label="Tipo de lugar" className="segmentos segmentos-fila">
+              {TABS.map(([k, text]) => {
+                const on = cat === k;
+                const count = k === 'todos' ? nearTodos.length : near.filter((p) => p.type === k).length;
+                // Un tipo sin lugares cerca no lleva a nada: se oculta (salvo que sea el elegido).
+                if (count === 0 && !on && k !== 'todos') return null;
+                return (
+                  <button
+                    key={k}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => {
+                      setCat(k);
+                      setSel(null);
+                      setShowAll(false);
+                    }}
+                    className="segmento"
+                  >
+                    {k !== 'todos' && (
+                      <span aria-hidden className="segmento-tipo" style={{ '--tipo-bg': TYPE_COLOR[k].bg, '--tipo-fg': TYPE_COLOR[k].fg } as CSSProperties}>
+                        <IconoTipo tipo={k} />
+                      </span>
+                    )}
+                    <span>{text}</span>
+                    <span className="segmento-cuenta">{count}</span>
+                  </button>
+                );
+              })}
+            </div>
             <button
               type="button"
-              onClick={() => setShowAll(!showAll)}
-              aria-expanded={showAll}
-              className="b b-text cerca-ver-mas"
+              aria-pressed={solo24}
+              onClick={() => {
+                setSolo24(!solo24);
+                setSel(null);
+                setShowAll(false);
+              }}
+              className="b b-md b-line filtro-24"
             >
-              {textoVerMas(filtered.length, showAll)}
+              Solo 24 horas
             </button>
-          )}
-          {showAll && filtered.length > LISTA_MAXIMA && (
-            <p className="muted meta cerca-mas">
-              {zona
-                ? `Hay ${filtered.length} lugares ${donde}. Para ver otros, acerca el mapa y vuelve a buscar, o `
-                : `Hay ${filtered.length} lugares ${donde}. Para ver todos, `}
-              <Link href="/directorio">busca en el directorio</Link>.
-            </p>
-          )}
+          </div>
+        )}
+        {hayLugares && cat === 'ambulancia' && <p className="prose nota-ambulancias">{NOTA_AMBULANCIAS}</p>}
+        <div className="cerca-rejilla">
+          <div className="cerca-mapa">
+            <MapView
+              label="Mapa de lugares cercanos"
+              markers={markers}
+              puntos={puntos}
+              user={pos}
+              fitKey={zona ? null : `home|${cat}|${showAll}|${pos.lat}|${pos.lon}|${carga.estado}`}
+              onSelect={(id) => setSel((s) => (s === id ? null : id))}
+              onBuscarZona={cambiarZona}
+              style={{ aspectRatio: '1/1' }}
+            />
+            {hayLugares && <LeyendaMapa tipos={[...new Set(filtered.map((p) => p.type))]} hayPuntos={puntos.length > 0} />}
+          </div>
+          <div className={hayLugares || carga.estado === 'cargando' ? 'regla-arriba' : undefined}>
+            {(carga.estado === 'cargando' || buscandoUbicacion) && <EstadoCarga estado="cargando" que="los lugares cercanos" filas={5} />}
+            {hayLugares && filtered.length === 0 && (
+              <EstadoCarga
+                estado="vacio"
+                que="los lugares cercanos"
+                vacio={
+                  <p className="estado-titulo">
+                    {`No hay ${cat === 'todos' ? 'lugares' : (TABS.find(([k]) => k === cat)?.[1] ?? 'lugares').toLowerCase()}${solo24 ? ' que atiendan las 24 horas' : ''} registrados ${donde}.`}
+                  </p>
+                }
+              />
+            )}
+            {!buscandoUbicacion &&
+              shown.map((p, i) => <PlaceRow key={p.id} place={p} n={i + 1} selected={sel === p.id} desdeUbicacionReal={real} onPick={() => setSel(sel === p.id ? null : p.id)} />)}
+            {textoVerMas(filtered.length, showAll) && (
+              <button
+                type="button"
+                onClick={() => setShowAll(!showAll)}
+                aria-expanded={showAll}
+                className="b b-text cerca-ver-mas"
+              >
+                {textoVerMas(filtered.length, showAll)}
+              </button>
+            )}
+            {showAll && filtered.length > LISTA_MAXIMA && (
+              <p className="muted meta cerca-mas">
+                {zona
+                  ? `Hay ${filtered.length} lugares ${donde}. Para ver otros, acerca el mapa y vuelve a buscar, o `
+                  : `Hay ${filtered.length} lugares ${donde}. Para ver todos, `}
+                <Link href="/directorio">busca en el directorio</Link>.
+              </p>
+            )}
+          </div>
         </div>
       </div>
     </Section>

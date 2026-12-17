@@ -12,9 +12,15 @@ import { useLocation, useLocationLabels } from './LocationProvider';
  * Estado de la ubicación con sus acciones: usar el GPS, elegir el distrito a mano (si no hay permiso o
  * el usuario no quiere darlo) y, con GPS, compartir la ubicación para dictarla al 106 o mandarla.
  * Todo se calcula en el navegador: la ubicación no sale de aquí salvo que el usuario la comparta.
+ * Usar el GPS o elegir un distrito se marca como pedido, para que la página baje a los resultados
+ * (`useIrAResultados`).
  */
 export function EstadoUbicacion({ botonPrincipal = 'b-line' }: { botonPrincipal?: 'b-line' | 'b-dark' }) {
-  const { status, locate, zona, elegirZona } = useLocation();
+  const { status, locate: ubicar, zona, elegirZona, marcarPedidoUbicacion } = useLocation();
+  const locate = () => {
+    ubicar();
+    marcarPedidoUbicacion();
+  };
   const { label, color, locateLabel } = useLocationLabels();
   const [panel, setPanel] = useState<'no' | 'zona' | 'compartir'>('no');
   const alternar = (p: 'zona' | 'compartir') => setPanel((a) => (a === p ? 'no' : p));
@@ -57,7 +63,14 @@ export function EstadoUbicacion({ botonPrincipal = 'b-line' }: { botonPrincipal?
         </details>
       )}
       <div id={idPanel}>
-        {panel === 'zona' && <ElegirZona onElegido={() => setPanel('no')} />}
+        {panel === 'zona' && (
+          <ElegirZona
+            onElegido={() => {
+              setPanel('no');
+              marcarPedidoUbicacion();
+            }}
+          />
+        )}
         {panel === 'compartir' && status === 'ok' && <CompartirUbicacion />}
       </div>
       {zona && status === 'zona' && panel === 'no' && (

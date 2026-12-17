@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { TYPES } from '@/data/content';
 import { useCercanos, useEnZona, useHayTipo } from '@/hooks/useDatos';
+import { useIrAResultados } from '@/hooks/useIrAResultados';
 import { RADIO_CERCA_KM, type Rectangulo } from '@/lib/celdas';
 import { fmt, miles } from '@/lib/format';
 import { LISTA_MAXIMA, partirLista, textoVerMas } from '@/lib/listaCercana';
@@ -62,6 +63,7 @@ export function VetsNearby() {
   const cerca = useCercanos();
   const enZona = useEnZona(zona);
   const [carga, reintentar] = zona ? enZona : cerca;
+  const resultados = useIrAResultados(carga.estado === 'cargando');
   const donde = zona ? 'en esta zona del mapa' : `a menos de ${RADIO_CERCA_KM} km`;
   const cambiarZona = (z: Rectangulo | null) => {
     setZonaElegida(z && { zona: z, desde: clavePos });
@@ -127,89 +129,91 @@ export function VetsNearby() {
   return (
     <>
       <AvisoDatos donde="mascotas" />
-      {zona && (
-        <div className="aviso-zona">
-          <p role="status" className="meta">
-            {carga.estado === 'listo'
-              ? vets.length > 0
-                ? 'Mostrando veterinarias de esta zona del mapa, del centro hacia afuera.'
-                : 'No hay veterinarias registradas en esta zona del mapa.'
-              : carga.estado === 'cargando'
-                ? 'Buscando veterinarias en esta zona del mapa…'
-                : 'No se pudo buscar en esta zona del mapa.'}
-          </p>
-          <button type="button" onClick={() => cambiarZona(null)} className="b b-sm b-line">
-            <LocateIcon size={16} />
-            <span>Volver a cerca de mí</span>
-          </button>
-        </div>
-      )}
-      <div className="cerca-rejilla">
-        <div className="cerca-mapa">
-          <MapView
-            label="Mapa de veterinarias cercanas"
-            markers={markers}
-            puntos={puntos}
-            user={pos}
-            fitKey={zona ? null : `pet|${verMas}|${pos.lat}|${pos.lon}|${carga.estado}`}
-            onSelect={toggle}
-            onBuscarZona={cambiarZona}
-            style={{ aspectRatio: '1/1', maxHeight: 560 }}
-          />
-          {vets.length > 0 && <LeyendaMapa tipos={['veterinaria']} hayPuntos={puntos.length > 0} />}
-        </div>
-        <div className="regla-arriba">
-          {carga.estado !== 'listo' && (
-            <EstadoCarga
-              estado={carga.estado}
-              tipoError={carga.estado === 'error' ? carga.tipo : undefined}
-              onReintentar={reintentar}
-              que={zona ? 'las veterinarias de esta zona' : 'las veterinarias cercanas'}
-            />
-          )}
-          {carga.estado === 'listo' && vets.length === 0 && (
-            <EstadoCarga
-              estado="vacio"
-              que="las veterinarias cercanas"
-              vacio={
-                <>
-                  <p className="estado-titulo">{`No tenemos veterinarias registradas ${donde}.`}</p>
-                  {zona && <p className="muted prose">Mueve o aleja el mapa y vuelve a buscar, o búscalas en Google Maps.</p>}
-                  <div className="fila">
-                    {zona && (
-                      <button type="button" onClick={() => cambiarZona(null)} className="b b-md b-dark">
-                        <LocateIcon size={16} />
-                        <span>Volver a cerca de mí</span>
-                      </button>
-                    )}
-                    <BuscarVeterinariasMaps />
-                  </div>
-                </>
-              }
-            />
-          )}
-          {enLista.map((p, i) => (
-            <PlaceRow key={p.id} place={p} n={i + 1} variant="vet" selected={sel === p.id} desdeUbicacionReal={real} onPick={() => toggle(p.id)} />
-          ))}
-          {textoBoton && (
-            <button
-              type="button"
-              onClick={() => {
-                setVerMas(!verMas);
-                setSel(null);
-              }}
-              aria-expanded={verMas}
-              className="b b-text cerca-ver-mas"
-            >
-              {textoBoton}
+      <div ref={resultados}>
+        {zona && (
+          <div className="aviso-zona">
+            <p role="status" className="meta">
+              {carga.estado === 'listo'
+                ? vets.length > 0
+                  ? 'Mostrando veterinarias de esta zona del mapa, del centro hacia afuera.'
+                  : 'No hay veterinarias registradas en esta zona del mapa.'
+                : carga.estado === 'cargando'
+                  ? 'Buscando veterinarias en esta zona del mapa…'
+                  : 'No se pudo buscar en esta zona del mapa.'}
+            </p>
+            <button type="button" onClick={() => cambiarZona(null)} className="b b-sm b-line">
+              <LocateIcon size={16} />
+              <span>Volver a cerca de mí</span>
             </button>
-          )}
-          {verMas && vets.length > LISTA_MAXIMA && (
-            <p className="muted meta cerca-mas">{`Hay ${miles(vets.length)} veterinarias ${donde}. Las demás están en el mapa como círculos.`}</p>
-          )}
-          <Link href="/directorio?tipo=veterinaria" className="b b-text cerca-ver-mas">
-            Buscar veterinarias en todo el Perú
-          </Link>
+          </div>
+        )}
+        <div className="cerca-rejilla">
+          <div className="cerca-mapa">
+            <MapView
+              label="Mapa de veterinarias cercanas"
+              markers={markers}
+              puntos={puntos}
+              user={pos}
+              fitKey={zona ? null : `pet|${verMas}|${pos.lat}|${pos.lon}|${carga.estado}`}
+              onSelect={toggle}
+              onBuscarZona={cambiarZona}
+              style={{ aspectRatio: '1/1', maxHeight: 560 }}
+            />
+            {vets.length > 0 && <LeyendaMapa tipos={['veterinaria']} hayPuntos={puntos.length > 0} />}
+          </div>
+          <div className="regla-arriba">
+            {carga.estado !== 'listo' && (
+              <EstadoCarga
+                estado={carga.estado}
+                tipoError={carga.estado === 'error' ? carga.tipo : undefined}
+                onReintentar={reintentar}
+                que={zona ? 'las veterinarias de esta zona' : 'las veterinarias cercanas'}
+              />
+            )}
+            {carga.estado === 'listo' && vets.length === 0 && (
+              <EstadoCarga
+                estado="vacio"
+                que="las veterinarias cercanas"
+                vacio={
+                  <>
+                    <p className="estado-titulo">{`No tenemos veterinarias registradas ${donde}.`}</p>
+                    {zona && <p className="muted prose">Mueve o aleja el mapa y vuelve a buscar, o búscalas en Google Maps.</p>}
+                    <div className="fila">
+                      {zona && (
+                        <button type="button" onClick={() => cambiarZona(null)} className="b b-md b-dark">
+                          <LocateIcon size={16} />
+                          <span>Volver a cerca de mí</span>
+                        </button>
+                      )}
+                      <BuscarVeterinariasMaps />
+                    </div>
+                  </>
+                }
+              />
+            )}
+            {enLista.map((p, i) => (
+              <PlaceRow key={p.id} place={p} n={i + 1} variant="vet" selected={sel === p.id} desdeUbicacionReal={real} onPick={() => toggle(p.id)} />
+            ))}
+            {textoBoton && (
+              <button
+                type="button"
+                onClick={() => {
+                  setVerMas(!verMas);
+                  setSel(null);
+                }}
+                aria-expanded={verMas}
+                className="b b-text cerca-ver-mas"
+              >
+                {textoBoton}
+              </button>
+            )}
+            {verMas && vets.length > LISTA_MAXIMA && (
+              <p className="muted meta cerca-mas">{`Hay ${miles(vets.length)} veterinarias ${donde}. Las demás están en el mapa como círculos.`}</p>
+            )}
+            <Link href="/directorio?tipo=veterinaria" className="b b-text cerca-ver-mas">
+              Buscar veterinarias en todo el Perú
+            </Link>
+          </div>
         </div>
       </div>
     </>

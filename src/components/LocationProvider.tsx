@@ -18,6 +18,9 @@ interface LocationState {
   requestOnce: () => void;
   /** Usa el centro de un distrito como ubicación (o lo olvida, con null). */
   elegirZona: (d: Distrito | null) => void;
+  /** Cuántas veces el usuario pidió ubicarse desde `EstadoUbicacion` (GPS o distrito). Ver `useIrAResultados`. */
+  pedidosUbicacion: number;
+  marcarPedidoUbicacion: () => void;
 }
 
 const Ctx = createContext<LocationState | null>(null);
@@ -49,6 +52,8 @@ export function LocationProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<LocStatus>('default');
   const [zona, setZona] = useState<Distrito | null>(null);
   const zonaRef = useRef<Distrito | null>(null);
+  const [pedidosUbicacion, setPedidosUbicacion] = useState(0);
+  const marcarPedidoUbicacion = useCallback(() => setPedidosUbicacion((n) => n + 1), []);
 
   const usarZona = useCallback((d: Distrito) => {
     zonaRef.current = d;
@@ -114,7 +119,10 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     );
   }, [locate, usarZona]);
 
-  const value = useMemo(() => ({ pos, acc, status, zona, locate, requestOnce, elegirZona }), [pos, acc, status, zona, locate, requestOnce, elegirZona]);
+  const value = useMemo(
+    () => ({ pos, acc, status, zona, locate, requestOnce, elegirZona, pedidosUbicacion, marcarPedidoUbicacion }),
+    [pos, acc, status, zona, locate, requestOnce, elegirZona, pedidosUbicacion, marcarPedidoUbicacion]
+  );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
