@@ -1369,6 +1369,19 @@ select.f-input {
 .pie-rotulo { font-size: var(--text-label); letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-neutral-700); margin-bottom: 4px; }
 .pie-final { padding-top: 16px; padding-bottom: 32px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; border-top: var(--borde); }
 .pie-final a { text-decoration: underline; text-underline-offset: 3px; }
+/* En tablet no caben cuatro columnas y "Legal" caía sola: la marca va arriba, a todo el ancho, y los enlaces debajo. */
+@media (max-width: 959.98px) {
+  .pie-columnas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pie-marca { grid-column: 1 / -1; }
+  .pie-descripcion { max-width: none; }
+}
+/* Donde está la barra inferior (BarraInferior), "Explorar" repetiría sus enlaces: se oculta, y los pocos que
+   quedan van en dos columnas sin rótulo. Mismo corte que .barra-inferior. */
+@media (max-width: 719px) {
+  .pie-columnas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; padding-bottom: 16px; }
+  .pie-explorar,
+  .pie-rotulo { display: none; }
+}
 
 /* Página de registro de instituciones (app/registrar/page.tsx). */
 .registro { display: flex; flex-wrap: wrap; gap: 40px 64px; align-items: flex-start; }

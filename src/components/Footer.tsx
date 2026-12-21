@@ -12,7 +12,7 @@ export function Footer() {
           </div>
           <span className="muted meta pie-descripcion">Directorio de servicios de emergencia del Perú.</span>
         </div>
-        <div className="pie-columna">
+        <div className="pie-columna pie-explorar">
           <span className="pie-rotulo">Explorar</span>
           <Link href="/#cerca" className="link-ink tap-coarse">Cerca de ti</Link>
           <Link href="/directorio" className="link-ink tap-coarse">Directorio nacional</Link>
