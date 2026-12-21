@@ -18,7 +18,7 @@ import { esUbicacionReal, useLocation } from './LocationProvider';
 
 /**
  * Directorio filtrado en el navegador. Con un departamento elegido se descarga solo su archivo;
- * "Todo el Perú" descarga todos (con datos reales conviene un índice de búsqueda, ver README).
+ * "Todo el Perú" descarga todos (con datos reales conviene un índice de búsqueda, ver docs/datos.md).
  */
 export function Directorio() {
   const filtros = leerFiltros(useSearchParams());
