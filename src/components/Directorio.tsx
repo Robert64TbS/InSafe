@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { useMemo } from 'react';
+import { Fragment, useMemo } from 'react';
 import { useCarga } from '@/hooks/useDatos';
 import { cargarDepartamento, cargarIndice, cargarTodo } from '@/lib/datos';
 import { botonesPaginacion, filtrarLugares, hrefDirectorio, leerFiltros, paginar } from '@/lib/filtros';
@@ -120,24 +120,35 @@ export function Directorio() {
           {pagina.total > 1 && (
             <nav aria-label="Paginación" className="segmentos dir-paginas">
               {botonesPaginacion(pagina.actual, pagina.total).map((b, i) => {
-                if (b.pagina === undefined) {
-                  return (
-                    <span key={i} aria-hidden className="segmento segmento-inactivo">
-                      {b.texto}
-                    </span>
-                  );
-                }
-                const on = b.pagina === pagina.actual && b.texto !== '←' && b.texto !== '→';
+                const esFlecha = b.texto === '←' || b.texto === '→';
+                const on = b.pagina === pagina.actual && !esFlecha;
+                // En móvil los números no caben en una fila: se ocultan y queda "← 1,200 de 1,382 →".
+                const clase = esFlecha ? 'segmento' : 'segmento pagina-numero';
                 return (
-                  <Link
-                    key={i}
-                    href={hrefDirectorio({ ...filtros, pagina: b.pagina + 1 })}
-                    aria-current={on ? 'page' : undefined}
-                    aria-label={b.texto === '←' ? 'Página anterior' : b.texto === '→' ? 'Página siguiente' : `Página ${b.texto}`}
-                    className="segmento"
-                  >
-                    {b.texto}
-                  </Link>
+                  <Fragment key={i}>
+                    {b.texto === '→' && (
+                      <span className="segmento pagina-resumen">
+                        <span>
+                          <span className="sr-only">Página </span>
+                          {`${miles(pagina.actual + 1)} de ${miles(pagina.total)}`}
+                        </span>
+                      </span>
+                    )}
+                    {b.pagina === undefined ? (
+                      <span aria-hidden className={`${clase} segmento-inactivo`}>
+                        {b.texto}
+                      </span>
+                    ) : (
+                      <Link
+                        href={hrefDirectorio({ ...filtros, pagina: b.pagina + 1 })}
+                        aria-current={on ? 'page' : undefined}
+                        aria-label={b.texto === '←' ? 'Página anterior' : b.texto === '→' ? 'Página siguiente' : `Página ${b.texto}`}
+                        className={clase}
+                      >
+                        {b.texto}
+                      </Link>
+                    )}
+                  </Fragment>
                 );
               })}
             </nav>

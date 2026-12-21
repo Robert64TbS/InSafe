@@ -927,7 +927,13 @@ select.f-input {
    teléfono queda encima como enlace propio para llamar. */
 .dir-cabeza { margin-bottom: 28px; }
 .dir-resumen { margin-bottom: 8px; }
-.dir-paginas { margin-top: 24px; }
+.dir-paginas { margin: 24px auto 0; }
+/* "1,200 de 1,382": solo en móvil, en lugar de los números, que ocupaban dos filas. */
+.dir-paginas .pagina-resumen { display: none; }
+@media (max-width: 719px) {
+  .dir-paginas .pagina-numero { display: none; }
+  .dir-paginas .pagina-resumen { display: inline-flex; }
+}
 .dir-fila {
   position: relative;
   display: flex;
@@ -948,6 +954,17 @@ select.f-input {
 .dir-fila-chips { flex: 1 1 120px; display: flex; flex-wrap: wrap; gap: 6px; }
 .dir-fila-tel { position: relative; z-index: 1; flex: 0 1 auto; font-weight: 700; }
 .dir-fila-flecha { flex: none; }
+/* En móvil y tablet la fila no cabe en una línea: nombre y flecha arriba, lugar en medio, y abajo el teléfono
+   con el tipo al otro extremo. Así cada dato cae siempre en el mismo sitio, haya teléfono o no. */
+@media (max-width: 959.98px) {
+  .dir-fila { gap: 8px 12px; }
+  .dir-fila-nombre { flex: 1 1 70%; }
+  .dir-fila-flecha { order: 1; }
+  .dir-fila-lugar { order: 2; flex: 1 1 100%; }
+  .dir-fila-tel { order: 3; }
+  .dir-fila .sin-telefono-fila { order: 3; flex: 0 1 auto; display: inline-flex; align-items: center; min-height: 44px; }
+  .dir-fila-chips { order: 4; flex: 0 1 auto; margin-left: auto; justify-content: flex-end; }
+}
 .ficha-titulo { font-size: clamp(34px, 4.6vw, 56px); line-height: 1.02; letter-spacing: -0.03em; margin: 0 0 16px; text-wrap: balance; overflow-wrap: anywhere; }
 .ficha-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 24px; }
 .ficha-acciones { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 32px; }
@@ -1319,8 +1336,23 @@ select.f-input {
 .filtro-buscar { flex: 2 1 260px; }
 .filtro-select { flex: 1 1 180px; }
 .filtro-campo { background: var(--color-bg); }
-.filtro-24h { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: var(--text-meta); cursor: pointer; }
-.filtro-limpiar { padding: 8px 14px; }
+/* Nombre del campo con su ícono, en gris: los colores son solo para los tipos de lugar. */
+.filtro-rotulo { display: inline-flex; align-items: center; gap: 6px; }
+.filtro-acciones { flex: 0 0 auto; display: flex; align-items: center; gap: 12px; }
+.filtro-limpiar { padding: 8px; }
+/* En móvil, orden fijo: buscador, los dos selectores en columnas iguales y los botones al final. */
+@media (max-width: 719px) {
+  .filtros-directorio { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 8px; padding: 12px; }
+  /* Menos margen interno: a 360 px, "Todos los tipos" tiene que caber entero. */
+  .filtro-select select.f-input { padding: 0 6px; }
+  .filtro-buscar,
+  .filtro-acciones { grid-column: 1 / -1; }
+  .filtro-acciones { justify-content: space-between; }
+}
+/* En pantallas muy angostas, dos columnas cortarían "Todos los tipos". */
+@media (max-width: 349px) {
+  .filtro-select { grid-column: 1 / -1; }
+}
 /* Campo con ícono a la izquierda (la lupa del buscador). El ícono no recibe clics: tocarlo enfoca el campo. */
 .campo-con-icono { position: relative; display: flex; }
 .campo-con-icono > svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--color-neutral-700); pointer-events: none; }
