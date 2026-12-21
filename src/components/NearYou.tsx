@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useMemo, useState, type CSSProperties } from 'react';
 import { NOTA_AMBULANCIAS, TYPES } from '@/data/content';
-import { fmt } from '@/lib/format';
+import { fmt, miles } from '@/lib/format';
 import { useCercanos, useEnZona } from '@/hooks/useDatos';
 import { useIrAResultados } from '@/hooks/useIrAResultados';
 import { RADIO_CERCA_KM, type Rectangulo } from '@/lib/celdas';
@@ -195,7 +195,7 @@ export function NearYou() {
                       </span>
                     )}
                     <span>{text}</span>
-                    <span className="segmento-cuenta">{count}</span>
+                    <span className="segmento-cuenta">{miles(count)}</span>
                   </button>
                 );
               })}
@@ -257,8 +257,8 @@ export function NearYou() {
             {showAll && filtered.length > LISTA_MAXIMA && (
               <p className="muted meta cerca-mas">
                 {zona
-                  ? `Hay ${filtered.length} lugares ${donde}. Para ver otros, acerca el mapa y vuelve a buscar, o `
-                  : `Hay ${filtered.length} lugares ${donde}. Para ver todos, `}
+                  ? `Hay ${miles(filtered.length)} lugares ${donde}. Para ver otros, acerca el mapa y vuelve a buscar, o `
+                  : `Hay ${miles(filtered.length)} lugares ${donde}. Para ver todos, `}
                 <Link href="/directorio">busca en el directorio</Link>.
               </p>
             )}

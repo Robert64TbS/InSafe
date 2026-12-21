@@ -77,6 +77,10 @@ describe('botonesPaginacion', () => {
     expect(botonesPaginacion(9, 20).map((b) => b.texto)).toEqual(['←', '1', '…', '9', '10', '11', '…', '20', '→']);
     expect(botonesPaginacion(19, 20).at(-1)?.pagina).toBeUndefined();
   });
+
+  it('desde mil, escribe las páginas con coma de miles', () => {
+    expect(botonesPaginacion(1381, 1382).map((b) => b.texto)).toEqual(['←', '1', '…', '1,381', '1,382', '→']);
+  });
 });
 
 describe('leerFiltros y hrefDirectorio', () => {

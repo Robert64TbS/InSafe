@@ -29,10 +29,10 @@ describe('hav y fmt', () => {
     expect(fmt(1.53)).toBe('1,5 km');
   });
 
-  it('agrupa las cifras grandes con espacio fino', () => {
-    expect(miles(13228)).toBe('13\u202f228');
-    expect(miles(1500)).toBe('1500');
-    expect(miles(1234567)).toBe('1\u202f234\u202f567');
+  it('agrupa las cifras grandes con coma de miles', () => {
+    expect(miles(13228)).toBe('13,228');
+    expect(miles(1500)).toBe('1,500');
+    expect(miles(1234567)).toBe('1,234,567');
   });
 
   it('estima los minutos por calles, no en línea recta', () => {

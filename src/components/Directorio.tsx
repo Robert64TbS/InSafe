@@ -70,7 +70,7 @@ export function Directorio() {
               ? 'Ningún resultado'
               : resultados.length === 1
                 ? '1 resultado'
-                : `${pagina.desde}–${pagina.hasta} de ${miles(resultados.length)} resultados${desde ? ', del más cercano al más lejano' : ''}`}
+                : `${miles(pagina.desde)}–${miles(pagina.hasta)} de ${miles(resultados.length)} resultados${desde ? ', del más cercano al más lejano' : ''}`}
           </div>
           <div className="regla-arriba">
             {pagina.filas.map((r) => (

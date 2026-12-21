@@ -17,13 +17,10 @@ export const fmt = (d: number): string =>
     : d.toFixed(1).replace(".", ",") + " km";
 
 /**
- * Números grandes al estilo de la RAE: con espacio fino cada tres cifras desde las cinco ("13 228") y sin
- * separador en las de cuatro ("1500"). El punto o la coma se confundirían con la coma decimal de "1,2 km".
+ * Números grandes con coma cada tres cifras, como se escriben en el Perú: "13,228" y "1,500".
+ * Solo para cantidades enteras: las distancias usan `fmt`, donde la coma es decimal ("1,2 km").
  */
-export const miles = (n: number): string => {
-  const s = String(Math.round(n));
-  return s.replace(/^-/, '').length < 5 ? s : s.replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f');
-};
+export const miles = (n: number): string => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 
 /**
  * Abre Google Maps con el lugar marcado, no con la ruta: quien está apurado ve primero dónde queda, y el botón

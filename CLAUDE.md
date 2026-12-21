@@ -70,7 +70,7 @@ Estas reglas describen el **estado objetivo**. El código actual todavía tiene 
 - Español del Perú, **tuteo**, tono **calmado y directo**: frases cortas, el verbo primero ("Llama al 106", "Comparte tu ubicación"). Nada de alarmismo ni signos de exclamación.
 - Botones que dicen lo que hacen ("Llamar 106", "Ver en el mapa"), no "Aceptar" o "Clic aquí".
 - Mensajes de error y vacíos que digan qué hacer después ("Prueba con menos palabras…").
-- Números y formatos locales: decimales con coma (`1,2 km`), teléfonos como `(01) 418-2200`, horas `8:00 a. m.`.
+- Números y formatos locales: decimales con coma (`1,2 km`), cantidades enteras con coma de miles (`13,815`, con `miles()`), teléfonos como `(01) 418-2200`, horas `8:00 a. m.`.
 - Las guías médicas llevan siempre la nota de contenido referencial hasta que un profesional las valide.
 
 ## Código
