@@ -5,7 +5,6 @@ import type { Place, PlaceType } from './types';
 
 export interface Detail {
   place: Place;
-  typeLabel: string;
   /** Enlace tel: del lugar, o "" si la fuente no trae un teléfono usable. */
   tel: string;
   /** Google Maps con el lugar marcado. */
@@ -55,7 +54,6 @@ export function textoUbicacion(p: Pick<Place, 'city' | 'dept'>): string {
 export function buildDetail(p: Place): Detail {
   return {
     place: p,
-    typeLabel: TYPES[p.type],
     tel: p.phone ? telOf(p.phone) : '',
     enMapa: urlEnMapa(p),
     alternativa: numeroAlternativo(p.type),

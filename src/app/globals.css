@@ -591,7 +591,17 @@ a:hover {
   align-items: center;
   gap: 5px;
 }
-.chip-tipo svg { flex: none; }
+/* Solo el ícono lleva el color del tipo (components/EtiquetaTipo.tsx), como en los filtros y el mapa. */
+.chip-tipo-icono {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-sm);
+  background: var(--tipo-bg);
+  color: var(--tipo-fg);
+}
 .chip-red {
   background: var(--color-accent-100);
   color: var(--color-accent-800);

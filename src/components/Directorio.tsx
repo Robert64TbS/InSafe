@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useMemo } from 'react';
-import { TYPES } from '@/data/content';
 import { useCarga } from '@/hooks/useDatos';
 import { cargarDepartamento, cargarIndice, cargarTodo } from '@/lib/datos';
 import { botonesPaginacion, filtrarLugares, hrefDirectorio, leerFiltros, paginar } from '@/lib/filtros';
@@ -13,7 +12,8 @@ import { hrefFicha, slugDepartamento } from '@/lib/ids';
 import { AvisoDatos } from './AvisoDatos';
 import { DirectoryFilters } from './DirectoryFilters';
 import { EstadoCarga } from './EstadoCarga';
-import { ArrowIcon, IconoTipo, PhoneIcon } from './Icons';
+import { EtiquetaTipo } from './EtiquetaTipo';
+import { ArrowIcon, PhoneIcon } from './Icons';
 import { esUbicacionReal, useLocation } from './LocationProvider';
 
 /**
@@ -88,10 +88,7 @@ export function Directorio() {
                   {r.d !== null && <span className="muted">{` · a ${fmt(r.d)}`}</span>}
                 </span>
                 <span className="dir-fila-chips">
-                  <span className="chip chip-tipo">
-                    <IconoTipo tipo={r.type} />
-                    {TYPES[r.type]}
-                  </span>
+                  <EtiquetaTipo tipo={r.type} />
                   {r.open24 && <span className="chip-red">24 h</span>}
                 </span>
                 {r.phone ? (
