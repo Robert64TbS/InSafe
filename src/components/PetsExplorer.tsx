@@ -159,7 +159,7 @@ export function VetsNearby() {
               onBuscarZona={cambiarZona}
               style={{ aspectRatio: '1/1', maxHeight: 560 }}
             />
-            {vets.length > 0 && <LeyendaMapa tipos={['veterinaria']} hayPuntos={puntos.length > 0} />}
+            {vets.length > 0 && <LeyendaMapa tipo="veterinaria" hayPuntos={puntos.length > 0} />}
           </div>
           <div className="regla-arriba">
             {carga.estado !== 'listo' && (

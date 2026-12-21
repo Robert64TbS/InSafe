@@ -973,12 +973,15 @@ select.f-input {
 .cerca-radio { margin: 0; }
 .cerca-aviso { margin-bottom: 24px; }
 .cerca-filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 24px; }
-/* Una sola fila que se desliza de lado: en móvil, seis filas de pestañas empujaban el mapa fuera de la vista. */
-.segmentos-fila {
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: thin;
+/* En móvil y tablet, una sola fila que se desliza de lado: varias filas de pestañas empujaban el mapa fuera
+   de la vista. En escritorio hay sitio y se ven todas. Con las dos clases para ganarle a .segmentos, que está más abajo. */
+@media (max-width: 959.98px) {
+  .segmentos.segmentos-fila {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+  }
 }
 .segmentos-fila .segmento { flex: none; white-space: nowrap; }
 .filtro-24[aria-pressed='true'] { background: var(--color-text); color: var(--color-bg); border-color: var(--color-text); }
@@ -1003,22 +1006,25 @@ select.f-input {
   text-align: left;
 }
 .leyenda-mapa { margin-top: 10px; }
-.leyenda-mapa ul { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 6px; padding: 0; list-style: none; }
+.leyenda-mapa ul { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 6px 0 0; padding: 0; list-style: none; }
 .leyenda-mapa li { display: inline-flex; align-items: center; gap: 6px; }
 .leyenda-mapa p { margin: 0; }
-.leyenda-yo { width: 14px; height: 14px; box-sizing: border-box; border-radius: 50%; background: var(--color-text); border: 2px solid var(--color-bg); box-shadow: 0 0 0 1px var(--color-text); }
-.leyenda-tipo {
+.leyenda-yo { flex: none; width: 14px; height: 14px; box-sizing: border-box; border-radius: 50%; background: var(--color-text); border: 2px solid var(--color-bg); box-shadow: 0 0 0 1px var(--color-text); }
+/* Mismas formas que en el mapa: cuadrado con número (.mk) y círculo con ícono (puntos). */
+.leyenda-numero,
+.leyenda-punto {
   display: grid;
   place-items: center;
+  flex: none;
   width: 20px;
   height: 20px;
   box-sizing: border-box;
   border: 1.5px solid var(--color-text);
-  border-radius: var(--radius-sm);
   background: var(--tipo-bg);
   color: var(--tipo-fg);
 }
-.leyenda-punto { width: 16px; height: 16px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid var(--color-text); background: var(--color-neutral-400); }
+.leyenda-numero { border-radius: var(--radius-sm); font-size: var(--text-label); font-weight: 700; line-height: 1; }
+.leyenda-punto { border-radius: 50%; }
 /* Aclaración de que las ambulancias de la lista no son el 106 (pestaña Ambulancias y su ficha). */
 .nota-ambulancias { margin: 0 0 20px; font-size: var(--text-meta); }
 
@@ -1052,6 +1058,9 @@ select.f-input {
   text-decoration: none;
   cursor: pointer;
 }
+/* Por dentro: el grupo recorta lo que sobresale. En el activo, con el color de su texto, para que se vea. */
+.segmento:focus-visible { outline-offset: -4px; }
+.segmento:is([aria-pressed='true'], [aria-current]):focus-visible { outline-color: var(--color-bg); }
 .segmento:last-child { border-right: 0; }
 .segmento:hover { background: var(--color-neutral-100); color: var(--color-text); }
 .segmento[aria-pressed="true"],

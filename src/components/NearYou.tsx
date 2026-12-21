@@ -227,7 +227,7 @@ export function NearYou() {
               onBuscarZona={cambiarZona}
               style={{ aspectRatio: '1/1' }}
             />
-            {hayLugares && <LeyendaMapa tipos={[...new Set(filtered.map((p) => p.type))]} hayPuntos={puntos.length > 0} />}
+            {filtered.length > 0 && <LeyendaMapa tipo={filtered[0].type} hayPuntos={puntos.length > 0} />}
           </div>
           <div className={hayLugares || carga.estado === 'cargando' ? 'regla-arriba' : undefined}>
             {(carga.estado === 'cargando' || buscandoUbicacion) && <EstadoCarga estado="cargando" que="los lugares cercanos" filas={5} />}
