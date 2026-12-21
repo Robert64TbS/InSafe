@@ -5,7 +5,7 @@
 # y el build de Vercel vuelve a descargar las fuentes que no se guardan en el repositorio (RENIPRESS, bomberos, veterinarias).
 #
 # Si una fuente falla, el build de Vercel falla y sigue publicada la versión anterior: el sitio nunca queda sin datos.
-# Las comisarías no se actualizan así (el MININTER no responde fuera del Perú): ver el README.
+# Las comisarías no se actualizan así (el MININTER no responde fuera del Perú): ver docs/datos.md.
 #
 # Requiere el secreto VERCEL_DEPLOY_HOOK con la URL del Deploy Hook (Vercel → Settings → Git → Deploy Hooks).
 

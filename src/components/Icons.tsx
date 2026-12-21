@@ -146,6 +146,15 @@ export function MenuIcon({ size = 22, ...p }: { size?: number } & SVGProps<SVGSV
   );
 }
 
+export function RelojIcon({ size = 18, ...p }: { size?: number } & SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} width={size} height={size} strokeWidth={2} {...p}>
+      <circle cx="12" cy="12" r="10" />
+      <path d="M12 6v6l4 2" />
+    </svg>
+  );
+}
+
 export function CerrarIcon({ size = 20, ...p }: { size?: number } & SVGProps<SVGSVGElement>) {
   return (
     <svg {...base} width={size} height={size} strokeWidth={2} {...p}>

@@ -1,5 +1,5 @@
 import { PAGE_SIZE } from '@/data/content';
-import { normalize } from './format';
+import { miles, normalize } from './format';
 import type { Place, PlaceType } from './types';
 
 export interface FiltrosDirectorio {
@@ -104,7 +104,7 @@ export function botonesPaginacion(actual: number, total: number): BotonPagina[] 
       if (btns[btns.length - 1].texto !== '…') btns.push({ texto: '…' });
       continue;
     }
-    btns.push({ texto: String(i + 1), pagina: i });
+    btns.push({ texto: miles(i + 1), pagina: i });
   }
   btns.push({ texto: '→', pagina: actual < total - 1 ? actual + 1 : undefined });
   return btns;

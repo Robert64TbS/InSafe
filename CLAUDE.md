@@ -70,7 +70,7 @@ Estas reglas describen el **estado objetivo**. El código actual todavía tiene 
 - Español del Perú, **tuteo**, tono **calmado y directo**: frases cortas, el verbo primero ("Llama al 106", "Comparte tu ubicación"). Nada de alarmismo ni signos de exclamación.
 - Botones que dicen lo que hacen ("Llamar 106", "Ver en el mapa"), no "Aceptar" o "Clic aquí".
 - Mensajes de error y vacíos que digan qué hacer después ("Prueba con menos palabras…").
-- Números y formatos locales: decimales con coma (`1,2 km`), teléfonos como `(01) 418-2200`, horas `8:00 a. m.`.
+- Números y formatos locales: decimales con coma (`1,2 km`), cantidades enteras con coma de miles (`13,815`, con `miles()`), teléfonos como `(01) 418-2200`, horas `8:00 a. m.`.
 - Las guías médicas llevan siempre la nota de contenido referencial hasta que un profesional las valide.
 
 ## Código
@@ -132,5 +132,5 @@ Estas reglas describen el **estado objetivo**. El código actual todavía tiene 
 - Lógica nueva en `src/lib/`: con test.
 - Nunca trabajes directo en `main`: usa una rama por cambio (`feat/…`, `fix/…`, `docs/…`, `estilo/…`).
 - Commits en español, en imperativo y cortos ("Agrega modo oscuro con interruptor"). Un cambio lógico por commit.
-- Actualiza el `README.md` cuando cambien las rutas, las variables de entorno, la arquitectura o los comandos.
+- Actualiza el `README.md` cuando cambien las rutas, las variables de entorno o los comandos; `docs/arquitectura.md` y `docs/datos.md`, cuando cambien la arquitectura o los datos.
 - Si una regla de este archivo choca con lo que se pide, avisa antes de romperla.

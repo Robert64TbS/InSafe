@@ -2,8 +2,7 @@
 
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { useMemo } from 'react';
-import { TYPES } from '@/data/content';
+import { Fragment, useMemo } from 'react';
 import { useCarga } from '@/hooks/useDatos';
 import { cargarDepartamento, cargarIndice, cargarTodo } from '@/lib/datos';
 import { botonesPaginacion, filtrarLugares, hrefDirectorio, leerFiltros, paginar } from '@/lib/filtros';
@@ -13,12 +12,13 @@ import { hrefFicha, slugDepartamento } from '@/lib/ids';
 import { AvisoDatos } from './AvisoDatos';
 import { DirectoryFilters } from './DirectoryFilters';
 import { EstadoCarga } from './EstadoCarga';
-import { ArrowIcon, IconoTipo, PhoneIcon } from './Icons';
+import { EtiquetaTipo } from './EtiquetaTipo';
+import { ArrowIcon, PhoneIcon } from './Icons';
 import { esUbicacionReal, useLocation } from './LocationProvider';
 
 /**
  * Directorio filtrado en el navegador. Con un departamento elegido se descarga solo su archivo;
- * "Todo el Perú" descarga todos (con datos reales conviene un índice de búsqueda, ver README).
+ * "Todo el Perú" descarga todos (con datos reales conviene un índice de búsqueda, ver docs/datos.md).
  */
 export function Directorio() {
   const filtros = leerFiltros(useSearchParams());
@@ -70,7 +70,7 @@ export function Directorio() {
               ? 'Ningún resultado'
               : resultados.length === 1
                 ? '1 resultado'
-                : `${pagina.desde}–${pagina.hasta} de ${miles(resultados.length)} resultados${desde ? ', del más cercano al más lejano' : ''}`}
+                : `${miles(pagina.desde)}–${miles(pagina.hasta)} de ${miles(resultados.length)} resultados${desde ? ', del más cercano al más lejano' : ''}`}
           </div>
           <div className="regla-arriba">
             {pagina.filas.map((r) => (
@@ -88,10 +88,7 @@ export function Directorio() {
                   {r.d !== null && <span className="muted">{` · a ${fmt(r.d)}`}</span>}
                 </span>
                 <span className="dir-fila-chips">
-                  <span className="chip chip-tipo">
-                    <IconoTipo tipo={r.type} />
-                    {TYPES[r.type]}
-                  </span>
+                  <EtiquetaTipo tipo={r.type} />
                   {r.open24 && <span className="chip-red">24 h</span>}
                 </span>
                 {r.phone ? (
@@ -123,24 +120,35 @@ export function Directorio() {
           {pagina.total > 1 && (
             <nav aria-label="Paginación" className="segmentos dir-paginas">
               {botonesPaginacion(pagina.actual, pagina.total).map((b, i) => {
-                if (b.pagina === undefined) {
-                  return (
-                    <span key={i} aria-hidden className="segmento segmento-inactivo">
-                      {b.texto}
-                    </span>
-                  );
-                }
-                const on = b.pagina === pagina.actual && b.texto !== '←' && b.texto !== '→';
+                const esFlecha = b.texto === '←' || b.texto === '→';
+                const on = b.pagina === pagina.actual && !esFlecha;
+                // En móvil los números no caben en una fila: se ocultan y queda "← 1,200 de 1,382 →".
+                const clase = esFlecha ? 'segmento' : 'segmento pagina-numero';
                 return (
-                  <Link
-                    key={i}
-                    href={hrefDirectorio({ ...filtros, pagina: b.pagina + 1 })}
-                    aria-current={on ? 'page' : undefined}
-                    aria-label={b.texto === '←' ? 'Página anterior' : b.texto === '→' ? 'Página siguiente' : `Página ${b.texto}`}
-                    className="segmento"
-                  >
-                    {b.texto}
-                  </Link>
+                  <Fragment key={i}>
+                    {b.texto === '→' && (
+                      <span className="segmento pagina-resumen">
+                        <span>
+                          <span className="sr-only">Página </span>
+                          {`${miles(pagina.actual + 1)} de ${miles(pagina.total)}`}
+                        </span>
+                      </span>
+                    )}
+                    {b.pagina === undefined ? (
+                      <span aria-hidden className={`${clase} segmento-inactivo`}>
+                        {b.texto}
+                      </span>
+                    ) : (
+                      <Link
+                        href={hrefDirectorio({ ...filtros, pagina: b.pagina + 1 })}
+                        aria-current={on ? 'page' : undefined}
+                        aria-label={b.texto === '←' ? 'Página anterior' : b.texto === '→' ? 'Página siguiente' : `Página ${b.texto}`}
+                        className={clase}
+                      >
+                        {b.texto}
+                      </Link>
+                    )}
+                  </Fragment>
                 );
               })}
             </nav>

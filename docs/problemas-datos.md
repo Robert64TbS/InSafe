@@ -206,3 +206,13 @@ Al resolver uno, márcalo como resuelto con la fecha y el commit, o bórralo.
 - **Ideas (pendientes, 14/12/2026):** numerar en Mascotas primero las que tienen teléfono; sumar
   veterinarias verificadas al registro manual (con fuente: llamada o web oficial); en las fichas sin
   teléfono, avisar que pueden haber cerrado y enlazar a Google Maps; más adelante, "avisar que cerró".
+
+### 14. Lugares de Lima con coordenadas en otro distrito
+
+- **Qué pasa:** el caso 1 trata de provincias ubicadas en Lima; también pasa entre distritos de Lima.
+- **Ejemplo:** `lima-00017099` Oftalmologos Contreras tiene dirección en San Isidro (Av. Javier Prado Este
+  1010) y coordenadas en el Cercado (`-12.04699842, -77.03290322`). Sale como el lugar más cercano a la
+  Plaza Mayor.
+- **Cuántos:** sin medir (visto el 21/12/2026 al preparar las capturas del README).
+- **Idea:** comparar cada lugar con el centro de su distrito (`distritos.json`) y revisar los que queden
+  demasiado lejos. La comprobación por departamento del caso 1 no los encuentra.

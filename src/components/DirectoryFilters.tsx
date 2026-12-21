@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { TYPES } from '@/data/content';
-import { BuscarIcon } from './Icons';
+import { BuscarIcon, CerrarIcon, IconoTipo, RelojIcon, UbicacionIcon } from './Icons';
 
 export interface DirFilters {
   q: string;
@@ -21,6 +21,8 @@ export function DirectoryFilters({ initial, departamentos }: { initial: DirFilte
   const pathname = usePathname();
   const [f, setF] = useState(initial);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const boton24 = useRef<HTMLButtonElement>(null);
+  const hayFiltros = Boolean(f.q.trim() || f.depto || f.tipo || f.h24);
   // Si la URL trae un departamento que aún no está en la lista (cargando o sin datos), se conserva como opción.
   const opcionesDepto = f.depto && !departamentos.includes(f.depto) ? [f.depto, ...departamentos] : departamentos;
 
@@ -75,7 +77,10 @@ export function DirectoryFilters({ initial, departamentos }: { initial: DirFilte
         </span>
       </label>
       <label className="f-field f-label filtro-select">
-        <span>Departamento</span>
+        <span className="filtro-rotulo">
+          <UbicacionIcon size={16} />
+          Departamento
+        </span>
         <select name="depto" value={f.depto} onChange={(e) => update({ depto: e.target.value })} className="f-input filtro-campo">
           <option value="">Todo el Perú</option>
           {opcionesDepto.map((d) => (
@@ -84,7 +89,10 @@ export function DirectoryFilters({ initial, departamentos }: { initial: DirFilte
         </select>
       </label>
       <label className="f-field f-label filtro-select">
-        <span>Tipo</span>
+        <span className="filtro-rotulo">
+          <IconoTipo tipo="hospital" size={16} />
+          Tipo
+        </span>
         <select name="tipo" value={f.tipo} onChange={(e) => update({ tipo: e.target.value })} className="f-input filtro-campo">
           <option value="">Todos los tipos</option>
           {Object.entries(TYPES).map(([k, label]) => (
@@ -92,13 +100,26 @@ export function DirectoryFilters({ initial, departamentos }: { initial: DirFilte
           ))}
         </select>
       </label>
-      <label className="filtro-24h">
-        <input type="checkbox" name="h24" value="1" checked={f.h24} onChange={(e) => update({ h24: e.target.checked })} className="f-check" />
-        <span>Solo 24 horas</span>
-      </label>
-      <button type="button" onClick={() => update({ q: '', depto: '', tipo: '', h24: false })} className="b b-md b-line filtro-limpiar">
-        Limpiar filtros
-      </button>
+      <div className="filtro-acciones">
+        <button ref={boton24} type="button" aria-pressed={f.h24} onClick={() => update({ h24: !f.h24 })} className="b b-md b-line filtro-24">
+          <RelojIcon size={16} />
+          <span>Solo 24 horas</span>
+        </button>
+        {hayFiltros && (
+          <button
+            type="button"
+            onClick={() => {
+              update({ q: '', depto: '', tipo: '', h24: false });
+              // Este botón desaparece al limpiar: el foco pasa al de al lado para no perderse.
+              boton24.current?.focus();
+            }}
+            className="b b-md b-text filtro-limpiar"
+          >
+            <CerrarIcon size={16} />
+            <span>Limpiar filtros</span>
+          </button>
+        )}
+      </div>
     </form>
   );
 }

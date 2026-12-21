@@ -11,6 +11,7 @@ import { fechaLegible } from '@/lib/resumenDatos';
 import { TYPE_COLOR } from '@/lib/typeColors';
 import type { LatLon } from '@/lib/types';
 import { AvisoDatos } from './AvisoDatos';
+import { EtiquetaTipo } from './EtiquetaTipo';
 import { IconoTipo, PhoneIcon } from './Icons';
 import { MapView, type MapMarker } from './MapView';
 import { BuscarVeterinariasMaps } from './PetsExplorer';
@@ -54,10 +55,7 @@ export function InstitutionView({ det, nearby, user = null }: Props) {
         <AvisoDatos donde="ficha" origen={p.fuente === 'ejemplo' ? 'ejemplo' : 'real'} numeroEmergencia={det.alternativa?.numero} />
         <h1 className="ficha-titulo">{p.name}</h1>
         <div className="ficha-chips">
-          <span className="chip chip-tipo">
-            <IconoTipo tipo={p.type} />
-            {det.typeLabel}
-          </span>
+          <EtiquetaTipo tipo={p.type} />
           {p.open24 && <span className="chip-red">Atiende 24 horas</span>}
         </div>
         {ambulancia && <p className="prose nota-ambulancias">{NOTA_AMBULANCIAS}</p>}

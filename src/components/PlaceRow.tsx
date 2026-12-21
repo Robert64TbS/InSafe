@@ -1,11 +1,11 @@
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
-import { TYPES } from '@/data/content';
 import { carMin, fmt, telOf, urlEnMapa, walkMin } from '@/lib/format';
 import { hrefFicha } from '@/lib/ids';
 import { TYPE_COLOR } from '@/lib/typeColors';
 import type { NearPlace } from '@/lib/types';
-import { IconoTipo, PhoneIcon } from './Icons';
+import { EtiquetaTipo } from './EtiquetaTipo';
+import { PhoneIcon } from './Icons';
 
 interface Props {
   place: NearPlace;
@@ -47,12 +47,7 @@ export function PlaceRow({ place: p, n, selected, onPick, variant = 'general', d
           <span className="fila-lugar-dist">{desdeUbicacionReal ? fmt(p.d) : `a ${fmt(p.d)}`}</span>
         </div>
         <div className="fila-lugar-chips">
-          {!vet && (
-            <span className="chip chip-tipo">
-              <IconoTipo tipo={p.type} />
-              {TYPES[p.type]}
-            </span>
-          )}
+          {!vet && <EtiquetaTipo tipo={p.type} />}
           {p.open24 && <span className="chip-red">Atiende 24 horas</span>}
           {!ambulancia && desdeUbicacionReal && (
             <span className="muted meta">
